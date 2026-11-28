@@ -38,7 +38,21 @@ Misses:
     reason while a sibling row still cites the same fact is caught only by the empty-reason test;
   * lines without a typed anchor inside the main step ("Hence ...") are judged together, by the
     declaration's own term.
-Cost: one binder scan per declaration and one use scan per step (memoised); no walk.
+Cost: one binder scan per declaration and one use scan per step (memoised).
+
+Axes (claude-20, SPLIT-R1, 2026-11-28).  The reason's prefix is unchanged; an axis is appended as
+", <axis>: <value>" so the sub-rule patterns (subrules.tsv) still match.
+  * "uses (n)=<h>, not cited" + ", walk: premise | not-premise | unknown": is (n) (any tag of h) among
+    the premises of the walk's Step for the step (walk_once.walk, matched by binder name; for the main
+    step, the root list's Steps the page does not anchor)?  premise: the walk collected the fact and the
+    sentence dropped it; not-premise: the walk never collected it; unknown: no matching Step, or the
+    walk failed or ran over its alarm.
+  * "uses module lemma <C>, not named" + ", position: head | inner": is C the head constant of the
+    step's value after the transports the walk strips (term_walk._transport_terminal)?  Then
+    ", walk: premise | not-premise | unknown": is C the matching Step's species_head, proof_head_name,
+    head_theorem, or among its premises?
+  * "no reason; its proof is <C>" (R1.5, retired) gets the same position and walk bits.
+The walk runs only for a record that has one of these flags.
 """
 import re
 
@@ -332,6 +346,120 @@ def _empty_rows(zone_lines):
     return out
 
 
+# ---- SPLIT-R1 axes (claude-20) -------------------------------------------------------------------
+#: walk deadline: this share of what is left of the runner's per-record alarm (or WALK_ALARM alone)
+WALK_ALARM = 120.0
+WALK_SHARE = 0.6
+_TAGS_IN = re.compile(r"\((\d+)\)")
+
+
+class _WalkTimeout(BaseException):  # not an Exception: the walk's fallbacks must not swallow it
+    pass
+
+
+def _walk_steps(row, constants):
+    """Every Step of the record's walk, as (all steps, root steps), or None when the walk fails."""
+    import signal, time
+    import walk_once
+
+    def _alarm(*_a):
+        raise _WalkTimeout("walk over its alarm")
+    runner_left, runner_every = signal.getitimer(signal.ITIMER_REAL)
+    budget = min(WALK_ALARM, WALK_SHARE * runner_left) if runner_left else WALK_ALARM
+    t0 = time.time()
+    old = signal.signal(signal.SIGALRM, _alarm)
+    signal.setitimer(signal.ITIMER_REAL, max(0.01, budget), 5)
+    try:
+        got = walk_once.walk(row, constants)
+    except _WalkTimeout:
+        got = None
+    except Exception:
+        got = None
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+        if runner_left:
+            signal.setitimer(signal.ITIMER_REAL, max(0.01, runner_left - (time.time() - t0)), runner_every)
+    if not got:
+        return None
+    layouts, _sentences = got
+    seen, every = set(), []
+    for lst in layouts:
+        for st in lst:
+            if id(st) not in seen:
+                seen.add(id(st))
+                every.append(st)
+    return every, list(layouts[-1])
+
+
+def _premise_keys(step):
+    """The walk's premises of a Step: tag numbers ("(n)" labels, after the citation pass), names of
+    premise Steps still unlabelled, and constant names."""
+    nums, names = set(), set()
+    for p in list(getattr(step, "premises", ()) or ()) + list(getattr(step, "head_premises", ()) or ()):
+        if isinstance(p, str):
+            nums |= set(_TAGS_IN.findall(p))
+            names.add(p)
+        else:
+            nm = getattr(p, "name", "")
+            if nm:
+                names.add(nm)
+    return nums, names
+
+
+def _matching_steps(walked, name, is_main, shown):
+    if walked is None:
+        return []
+    every, root = walked
+    if is_main:
+        return [st for st in root if getattr(st, "name", "") not in shown]
+    return [st for st in every if getattr(st, "name", "") == name]
+
+
+def _strip(n):
+    from mfuton.lean.blueprint_render.paper_proof_walk import term_walk as TW
+    return TW._strip_const(n) if n else ""
+
+
+def _walk_fact(steps, loc_nums, loc):
+    if not steps:
+        return "unknown"
+    for st in steps:
+        nums, names = _premise_keys(st)
+        if (nums & loc_nums) or loc in names:
+            return "premise"
+    return "not-premise"
+
+
+def _walk_lemma(steps, c):
+    if not steps:
+        return "unknown"
+    sc, tail = _strip(c), c.split(".")[-1]
+    for st in steps:
+        _nums, names = _premise_keys(st)
+        heads = {getattr(st, "species_head", "") or "", getattr(st, "head_theorem", "") or ""}
+        phn = getattr(st, "proof_head_name", "") or ""
+        if (sc in {_strip(h) for h in heads if h} or c in names or sc in names
+                or (phn and (_strip(phn) == sc or (phn == tail) or sc.endswith("." + phn)))):
+            return "premise"
+    return "not-premise"
+
+
+def _terminal_head(value):
+    """The constant heading a proof term after term_walk._transport_terminal, or ""."""
+    from mfuton.lean.blueprint_render.paper_proof_walk import term_walk as TW
+    try:
+        head, _args = TW._spine(TW._transport_terminal(value))
+    except Exception:
+        return ""
+    return _strip(_expr.const_name(head)) if _expr.ctor_of(head) == "const" else ""
+
+
+def _position(cands, c):
+    heads = {_terminal_head(v) for v, _nm in cands}
+    return "head" if _strip(c) in heads else "inner"
+
+
 def check(row, const, constants):
     proof = row.get("proof") or ""
     if not proof.strip():
@@ -365,8 +493,9 @@ def check(row, const, constants):
             continue
         i += 1
     hits, unmeasured = [], []
+    pending = []  # (name, is_main, cands, anchor, reason, kind, arg)
 
-    def judge(name, cands, zone_lines, anchor, bare_line=None):
+    def judge(name, cands, zone_lines, anchor, bare_line=None, is_main=False):
         text = "\n".join(zone_lines)
         nums, named, defined = _cited(text)
         per = [_expanded(v, nm, binds, shown) for v, nm in cands]
@@ -380,7 +509,7 @@ def check(row, const, constants):
             if ns is None or loc == name:
                 continue
             if not (ns & nums) and STATEMENTS.get(loc) not in restated:
-                found.append(f"uses ({min(ns, key=int)})={loc}, not cited")
+                found.append((f"uses ({min(ns, key=int)})={loc}, not cited", "fact", (frozenset(ns), loc)))
         missing = [c for c in sorted(_module_lemmas(consts, mod_consts, decl))
                    if c not in named and not _definition_lemma(c, defined)]
         # "Lemma k" printed without its \\leanref (inside a row's \\text): the page numbers lemmas per
@@ -389,7 +518,7 @@ def check(row, const, constants):
             re.findall(r"\\leanref\{Lemma (\d+)\}", text))
         if len(missing) > len(plain):
             for c in missing:
-                found.append(f"uses module lemma {c}, not named")
+                found.append((f"uses module lemma {c}, not named", "lemma", c))
         citable = bool(locs & set(tag_of)) or bool(_module_lemmas(consts, mod_consts, decl)) or any(
             c not in PLUMBING and not c.startswith(TACTIC_NS) for c in consts)
         if citable:
@@ -409,9 +538,14 @@ def check(row, const, constants):
                     k = mod_consts.get(hc) if hc else None
                     if (hc and hc not in PLUMBING and not hc.startswith(TACTIC_NS) and k is None
                             and not AUX_LEMMA.search(hc) and hc not in named and "._" not in hc):
-                        found.append(f"no reason; its proof is {hc}")
-        for f in dict.fromkeys(found):
-            hits.append({"reason": f"step {name}: {f}", "anchor": anchor})
+                        found.append((f"no reason; its proof is {hc}", "lemma", hc))
+        done = set()
+        for f in found:
+            text, kind, arg = f if isinstance(f, tuple) else (f, None, None)
+            if text in done:
+                continue
+            done.add(text)
+            pending.append((name, is_main, cands, anchor, f"step {name}: {text}", kind, arg))
 
     for name, i, end in steps:
         cands = binds.get(name)
@@ -428,7 +562,18 @@ def check(row, const, constants):
                 body = _expr.mdata_child(body)
             else:
                 names, body = names + (_expr.binder_name(body) or "_",), _expr.binder_body(body)
-        judge(decl.split(".")[-1], [(body, names)], main_lines, "")
+        judge(decl.split(".")[-1], [(body, names)], main_lines, "", is_main=True)
+    walked = None
+    if any(kind for *_x, kind, _a in pending):
+        walked = _walk_steps(row, constants)
+    for name, is_main, cands, anchor, reason, kind, arg in pending:
+        if kind == "fact":
+            ns, loc = arg
+            reason += ", walk: " + _walk_fact(_matching_steps(walked, name, is_main, shown), set(ns), loc)
+        elif kind == "lemma":
+            reason += (", position: " + _position(cands, arg)
+                       + ", walk: " + _walk_lemma(_matching_steps(walked, name, is_main, shown), arg))
+        hits.append({"reason": reason, "anchor": anchor})
     if unmeasured and not hits:
         return [{"reason": "unmeasured: " + "; ".join(unmeasured[:3]), "anchor": ""}]
     return hits

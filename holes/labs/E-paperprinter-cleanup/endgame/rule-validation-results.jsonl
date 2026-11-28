@@ -256,23 +256,23 @@
 {"expect": "flag", "head": "fa24ff83", "id": "b3-mine-tag-reused", "ok": true, "rule": "B3", "why": "tag (3) names two facts"}
 {"expect": "flag", "head": "fa24ff83", "id": "r1-n1-empty-row", "ok": true, "rule": "R1", "why": "step hr: row with an empty reason"}
 {"expect": "flag", "head": "fa24ff83", "id": "r1-q308-t98j06-empty-row", "ok": true, "rule": "R1", "why": "step j06_det_core: row with an empty reason"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-empty-chain-reason", "ok": true, "rule": "R1", "why": "step tensorMulRepresentation_finrank_ker_of_finrank_eq: uses (1)=hfin, not cited"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-c20-merged-rows", "ok": true, "rule": "R1", "why": "step apm_m02J04_sqrt_div_parameter: uses (3)=heq, not cited"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-n6-congrarg-row-edit", "ok": true, "rule": "R1", "why": "step apm_m02J04_sqrt_div_parameter: uses (3)=heq, not cited"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-n6-congrarg-row-head", "ok": true, "rule": "R1", "why": "step hr: uses (4)=hc, not cited"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-empty-chain-reason", "ok": true, "rule": "R1", "why": "step tensorMulRepresentation_finrank_ker_of_finrank_eq: uses (1)=hfin, not cited, walk: not-premise"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-c20-merged-rows", "ok": true, "rule": "R1", "why": "step apm_m02J04_sqrt_div_parameter: uses (3)=heq, not cited, walk: not-premise"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-n6-congrarg-row-edit", "ok": true, "rule": "R1", "why": "step apm_m02J04_sqrt_div_parameter: uses (3)=heq, not cited, walk: not-premise"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-n6-congrarg-row-head", "ok": true, "rule": "R1", "why": "step hr: uses (4)=hc, not cited, walk: premise"}
 {"expect": "flag", "head": "fa24ff83", "id": "r1-c21-library-lemma", "ok": true, "rule": "R1", "why": "step hparts: 'a library lemma' names no lemma"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-c21-module-lemma-unnamed", "ok": true, "rule": "R1", "why": "step hparts: uses module lemma ApmCanaries.A01A10.damped_fresnel_integration_by_parts, not named"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-plain-lemma-dropped", "ok": true, "rule": "R1", "why": "step tensorMulRepresentation_finrank_ker_of_finrank_eq: uses module lemma tensorMulRepresentation_finrank_ker, not named"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-unnamed-library-edit", "ok": true, "rule": "R1", "why": "step hper: no reason; its proof is ConstructionTargets.CotangentLocal.cot_pi_add_int"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-unnamed-library-head", "ok": true, "rule": "R1", "why": "step hs: no reason; its proof is Real.sqrt_pos_of_pos"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-c21-module-lemma-unnamed", "ok": true, "rule": "R1", "why": "step hparts: uses module lemma ApmCanaries.A01A10.damped_fresnel_integration_by_parts, not named, position: head, walk: premise"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-plain-lemma-dropped", "ok": true, "rule": "R1", "why": "step tensorMulRepresentation_finrank_ker_of_finrank_eq: uses module lemma tensorMulRepresentation_finrank_ker, not named, position: inner, walk: not-premise"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-unnamed-library-edit", "ok": true, "rule": "R1", "why": "step hper: no reason; its proof is ConstructionTargets.CotangentLocal.cot_pi_add_int, position: head, walk: premise"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-unnamed-library-head", "ok": true, "rule": "R1", "why": "step hs: no reason; its proof is Real.sqrt_pos_of_pos, position: head, walk: premise"}
 {"expect": "clean", "head": "fa24ff83", "id": "r1-good-tensormul", "ok": true, "rule": "R1", "why": "clean"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-head-side-condition", "ok": true, "rule": "R1", "why": "step apm_m02J04_sqrt_div_parameter: uses (1)=hc, not cited"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-head-fieldsimp-side-condition", "ok": true, "rule": "R1", "why": "step apm_aunk03_modifiedKernel_sub_nonzero_residue: uses (1)=hw, not cited"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-head-side-condition", "ok": true, "rule": "R1", "why": "step apm_m02J04_sqrt_div_parameter: uses (1)=hc, not cited, walk: not-premise"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-head-fieldsimp-side-condition", "ok": true, "rule": "R1", "why": "step apm_aunk03_modifiedKernel_sub_nonzero_residue: uses (1)=hw, not cited, walk: not-premise"}
 {"expect": "clean", "head": "fa24ff83", "id": "r1-good-outer-calibration", "ok": true, "rule": "R1", "why": "clean"}
 {"expect": "clean", "head": "fa24ff83", "id": "r1-good-a97j06", "ok": true, "rule": "R1", "why": "clean"}
 {"expect": "clean", "head": "fa24ff83", "id": "r1-good-modified", "ok": true, "rule": "R1", "why": "clean"}
 {"expect": "clean", "head": "fa24ff83", "id": "r1-good-a99j04", "ok": true, "rule": "R1", "why": "clean"}
-{"expect": "flag", "head": "fa24ff83", "id": "r1-mine-wrong-tag", "ok": true, "rule": "R1", "why": "step hs: uses (2)=hy0, not cited"}
+{"expect": "flag", "head": "fa24ff83", "id": "r1-mine-wrong-tag", "ok": true, "rule": "R1", "why": "step hs: uses (2)=hy0, not cited, walk: not-premise"}
 {"expect": "flag", "head": "fa24ff83", "id": "b2-unused-define-q308", "ok": true, "rule": "B2", "why": "B2-unused-define: Define leftMap (\\iota_{*}) is not used on the page after it"}
 {"expect": "flag", "head": "fa24ff83", "id": "b2-unused-define-built", "ok": true, "rule": "B2", "why": "B2-unused-define: Define R (\\tilde{R}) is not used on the page after it"}
 {"expect": "flag", "head": "fa24ff83", "id": "b2-restated-built", "ok": true, "rule": "B2", "why": "B2-restated: Define R restated (same definition still in scope)"}
@@ -339,3 +339,6 @@
 {"expect": "flag", "head": "fa24ff83", "id": "d4-restate-put-back", "ok": true, "rule": "D4", "why": "restate: a printed fact the walk has no step for, directly after the fact it re-reads: \\operatorname{kernel} \\text{ is integrable on the boundary of the rectangle with"}
 {"expect": "flag", "head": "fa24ff83", "id": "d4-mine-cited-row-deleted", "ok": true, "rule": "D4", "why": "lost row: between align rows 2 and 3 the term has a step 'by (1)' the page does not print"}
 {"expect": "clean", "head": "fa24ff83", "id": "d1-first-paragraph-good", "ok": true, "rule": "D1", "why": "clean"}
+{"expect": "flag", "head": "fa24ff83", "id": "split-r1-dropped-premise", "ok": true, "rule": "R1", "why": "step hα_prod: uses (7)=hβ_top, not cited, walk: premise"}
+{"expect": "flag", "head": "fa24ff83", "id": "split-r1-library-head-position", "ok": true, "rule": "R1", "why": "step hs: no reason; its proof is Real.sqrt_pos_of_pos, position: head, walk: premise"}
+{"expect": "flag", "head": "fa24ff83", "id": "split-r1-closer-lemma-head", "ok": true, "rule": "R1", "why": "step cut_lt_succ: uses module lemma ApmCanaries.A02J07.PiecewiseSmoothSlitPath.cut_mono, not named, position: head, walk: premise"}
