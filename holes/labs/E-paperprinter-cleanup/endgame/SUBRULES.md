@@ -89,12 +89,16 @@ reason, and the reason given is what justifies it and points to a fact on the pa
 
 ### R1 Every fact or lemma a step uses is cited
 - **R1.1** A tagged local fact the step's term uses is cited in its zone. V 8,191 / 2,341
-  (local steps 5,805, the main step 2,386). ready: split(is the fact in Step.premises?):
-  in premises means the printer dropped it; not in premises means the walk never collected it.
-  check_R1 must emit that bit first.
+  (local steps 5,805, the main step 2,386). Split by `walk:` (check_R1 from SPLIT-R1, 30e10eb):
+  **R1.1 premise** 2,466 (the walk listed the fact, so the printer dropped it; wave 3 W3-R1P);
+  **R1.1 not-premise** 5,687 (the walk never collected it; a walk packet, after W3-R1P shows which
+  premises a sentence can carry without reading worse); unknown 38.
 - **R1.2** A module lemma the step's term uses is named. V 5,292 / 2,757 (main step 3,049,
-  local 2,243). ready: split(the lemma is the term's head vs an argument inside it): the head
-  takes "by Lemma k"; an inner use needs its own sentence or clause.
+  local 2,243). Split by `position:` and `walk:`: **R1.2 head** 117 (premise 33, not-premise 84;
+  the form is "by Lemma k"); **R1.2 inner** 5,175 (5,117 not-premise; the walk does not record
+  lemmas used inside a term). The head part includes compiler auxiliaries the check should exclude
+  (b94J01 `…_unary`, t00J07 `attachRel.casesOn`): a precision fix to check_R1 comes before a build.
+  The inner part needs a design decision first: which inner uses a reader expects named.
 - **R1.3** retired into R2.1.2 (V measure).
 - **R1.4** No placeholder "a library lemma". V 0. ready: closed.
 - **R1.5** retired into R2.1.1 (V measure: a fact with no reason whose proof is a named library
