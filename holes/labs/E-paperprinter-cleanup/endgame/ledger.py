@@ -3,7 +3,7 @@
 
   ledger.py HEAD_DIR [OUT.tsv]
 
-HEAD_DIR is ~/storage/apm-endgame/head-<sha>/ (census shards *h-k-0?.jsonl and rule-flags.jsonl,
+HEAD_DIR is ~/storage/apm-endgame/head-<sha>/ (census shards *h-k-[0-9][0-9].jsonl and rule-flags.jsonl,
 written by accept_head.py).  Writes OUT.tsv (default HEAD_DIR/grammar-ledger.tsv) and prints it.
 
 Joe, 2026-11-28: nothing goes to mfuton-share until the grammar is solid, with all the checks and
@@ -50,7 +50,7 @@ def main(head_dir, out_path=None):
     head_dir = os.path.abspath(os.path.expanduser(head_dir))
     head = os.path.basename(head_dir).removeprefix("head-")
     records = set()
-    for path in sorted(glob.glob(os.path.join(head_dir, "*h-k-0?.jsonl"))):
+    for path in sorted(glob.glob(os.path.join(head_dir, "*h-k-[0-9][0-9].jsonl"))):
         for row in jsonl(path):
             records.add((row["module"], row["declaration"]))
     total = len(records)

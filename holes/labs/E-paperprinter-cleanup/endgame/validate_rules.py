@@ -43,7 +43,7 @@ def main(head_dir):
         cases = [r for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE) if not r["rule"].startswith("#")]
     wanted = {(c["module"], c["declaration"]) for c in cases}
     rows = {}
-    for path in sorted(glob.glob(os.path.join(head_dir, "*h-k-0?.jsonl"))):
+    for path in sorted(glob.glob(os.path.join(head_dir, "*h-k-[0-9][0-9].jsonl"))):
         with open(path, encoding="utf-8") as f:
             for line in f:
                 r = json.loads(line)

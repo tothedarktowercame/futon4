@@ -12,7 +12,7 @@ internal contradiction (hygienic binder) or from genuinely inconsistent case hyp
 
 Run from a git-archive snapshot of the census head with the gate environment
 (PYTHONPATH=src:.:test/mfuton, MFUTON_TYPED_TEST_CORPUS, ...):
-    python3 typed_flags.py '<dir>/qNNNh-k-0?.jsonl' <dir>/typed-flags.jsonl
+    python3 typed_flags.py '<dir>/qNNNh-k-[0-9][0-9].jsonl' <dir>/typed-flags.jsonl
 ink.py reads <dir>/typed-flags.jsonl when it sits beside the shards.
 """
 import functools

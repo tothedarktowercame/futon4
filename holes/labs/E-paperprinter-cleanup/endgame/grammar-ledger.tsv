@@ -1,15 +1,15 @@
 rule	family	level	check	cases	precision	decided	violating	exceptions	text_marks	head
-B1	binding	1 checked	rules/check_B1.py	4/5 pass	not read	8778/8778 (100.0%)	1748 (19.9%)	0	13	c8415d75
-B2	binding	3 covered	rules/check_B2.py	11/11 pass	15/15 real	8777/8778 (100.0%)	583 (6.6%)	0	0	c8415d75
-B3	binding	3 covered	rules/check_B3.py	11/11 pass	13/15 real	8776/8778 (100.0%)	645 (7.3%)	0	0	c8415d75
-B4	binding	0 unchecked	"none (a97J06 ""Define γ = 2"" is the first case; GEN-EXT prints it a)"	none	not read	-	unknown	0	0	c8415d75
-R1	reference	3 covered	rules/check_R1.py	19/19 pass	15/15 real	8713/8778 (99.3%)	5125 (58.4%)	0	0	c8415d75
-R2	reference	1 checked	rules/check_R2.py	none	not read	8608/8778 (98.1%)	68 (0.8%)	0	0	c8415d75
-D1	discourse	3 covered	rules/check_D1.py	9/9 pass	13/15 real	8449/8778 (96.3%)	92 (1.0%)	0	1	c8415d75
-D2	discourse	3 covered	rules/check_D2.py	21/21 pass	18/18 real	8757/8778 (99.8%)	1678 (19.1%)	0	2	c8415d75
-D3	discourse	3 covered	rules/check_D3.py	13/13 pass	11/11 real (every flag)	8776/8778 (100.0%)	11 (0.1%)	0	0	c8415d75
-D4	discourse	3 covered	rules/check_D4.py	12/12 pass	16/17 real	8501/8778 (96.8%)	793 (9.0%)	0	0	c8415d75
-L1	locality	1 checked	rules/check_L1.py	none	not read	8651/8778 (98.6%)	46 (0.5%)	0	1	c8415d75
-V1	vocabulary	3 covered	rules/check_V1.py	11/11 pass	14/15 real	8778/8778 (100.0%)	271 (3.1%)	0	0	c8415d75
-T1	truth	1 checked	rules/check_T1.py	none	not read	6900/8778 (78.6%)	13 (0.1%)	0	0	c8415d75
-T2	truth	1 checked	rules/check_T2.py	none	not read	7844/8778 (89.4%)	43 (0.5%)	0	0	c8415d75
+B1	binding	1 checked	rules/check_B1.py	4/5 pass	not read	8778/8778 (100.0%)	1762 (20.1%)	0	13	fa24ff83
+B2	binding	3 covered	rules/check_B2.py	11/11 pass	15/15 real	8777/8778 (100.0%)	574 (6.5%)	0	0	fa24ff83
+B3	binding	3 covered	rules/check_B3.py	11/11 pass	13/15 real	8776/8778 (100.0%)	642 (7.3%)	0	0	fa24ff83
+B4	binding	0 unchecked	"none (a97J06 ""Define γ = 2"" is the first case; GEN-EXT prints it a)"	none	not read	-	unknown	0	0	fa24ff83
+R1	reference	3 covered	rules/check_R1.py	19/19 pass	15/15 real	8690/8778 (99.0%)	4192 (47.8%)	0	0	fa24ff83
+R2	reference	1 checked	rules/check_R2.py	none	not read	8608/8778 (98.1%)	68 (0.8%)	0	11	fa24ff83
+D1	discourse	3 covered	rules/check_D1.py	9/9 pass	13/15 real	8468/8778 (96.5%)	92 (1.0%)	0	1	fa24ff83
+D2	discourse	3 covered	rules/check_D2.py	21/21 pass	18/18 real	8778/8778 (100.0%)	1761 (20.1%)	0	2	fa24ff83
+D3	discourse	3 covered	rules/check_D3.py	13/13 pass	11/11 real (every flag)	8776/8778 (100.0%)	11 (0.1%)	0	0	fa24ff83
+D4	discourse	3 covered	rules/check_D4.py	12/12 pass	16/17 real	8463/8778 (96.4%)	775 (8.8%)	0	0	fa24ff83
+L1	locality	1 checked	rules/check_L1.py	none	not read	8629/8778 (98.3%)	44 (0.5%)	0	1	fa24ff83
+V1	vocabulary	3 covered	rules/check_V1.py	11/11 pass	14/15 real	8778/8778 (100.0%)	271 (3.1%)	0	5	fa24ff83
+T1	truth	1 checked	rules/check_T1.py	none	not read	6900/8778 (78.6%)	13 (0.1%)	0	0	fa24ff83
+T2	truth	1 checked	rules/check_T2.py	none	not read	7844/8778 (89.4%)	43 (0.5%)	0	0	fa24ff83
