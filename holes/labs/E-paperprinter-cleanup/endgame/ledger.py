@@ -25,6 +25,9 @@ A level needs every level below it.  The push gate is level 4 on every rule in g
 """
 import collections, csv, glob, gzip, json, os, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import subrules  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 COVERAGE = 0.95          # provisional bar for level 3 (claude-16, 2026-11-28); revisit with Joe
 PRECISION = (13, 15)     # the discovery-sample bar used since 2026-11-26
@@ -57,10 +60,28 @@ def main(head_dir, out_path=None):
     if not total:
         sys.exit(f"no census shards in {head_dir}")
 
+    # Sub-rules (subrules.tsv, Joe 2026-11-28): a flag counts under the parent of its sub-rule, so a
+    # sub-rule moved to another rule (D4 restate -> B2.6) or retired into another (R1.5 -> R2.1.1)
+    # is counted where the grammar puts it.  A flag no sub-rule matches stays with its check's rule
+    # (subrules.py lists it as unassigned).  Gap markers (rule GAP) are counted per rule apart:
+    # they are completeness, not violations.
+    S = subrules.Subrules()
     violating, undecided = collections.defaultdict(set), collections.defaultdict(set)
+    gapped = collections.defaultdict(set)
+    gap_count = collections.Counter()
     for f in jsonl(os.path.join(head_dir, "rule-flags.jsonl")):
         key = (f["module"], f["declaration"])
-        (undecided if f.get("unmeasured") else violating)[f["rule"]].add(key)
+        if f["rule"] == "GAP":
+            mid = f["reason"].removeprefix("gap: ").split(" ", 1)[0]
+            parent = mid.split(".", 1)[0]
+            gapped[parent].add(key)
+            gap_count[parent] += 1
+            continue
+        if f.get("unmeasured") in (True, "True") or f["reason"].startswith("unmeasured"):
+            undecided[f["rule"]].add(key)
+            continue
+        sid = S.flag(f["rule"], f["reason"])
+        violating[S.parent(S.counted(sid)) if sid else f["rule"]].add(key)
 
     # The checks that ran at this head: rule-flags.jsonl.rules (rule_checks.py, from 2026-11-28);
     # for older heads, a rule with at least one row.  A check written after the census has not
@@ -136,6 +157,7 @@ def main(head_dir, out_path=None):
             "violating": f"{len(viol)} ({100 * len(viol) / total:.1f}%)" if measured else "unknown",
             "exceptions": str(len(exceptions[rule] & violating[rule])),
             "text_marks": str(len(marked[rule])),
+            "gaps": f"{gap_count[rule]} in {len(gapped[rule])}",
             "head": head,
         })
     out_path = out_path or os.path.join(head_dir, "grammar-ledger.tsv")

@@ -11,11 +11,19 @@ The work may stay open-ended; what must not happen is losing track of what each 
 | family | rules | what they protect |
 |---|---|---|
 | binding | B1–B4 | names: every name is introduced before use, nothing is introduced that is unused, a name keeps one meaning, and a definition introduces a new object |
-| reference | R1–R2 | citations: every fact a step uses is cited, and the citation is the real justification |
-| discourse | D1–D4 | the shape of the argument: goals before their proofs, each goal closed once, proof forms named as they are, calculations in order |
+| reference | R1–R2 | citations: every fact a step uses is cited, every step gives its reason, and the reason is the real justification |
+| discourse | D1–D4 | the shape of the argument: goals before their proofs, each goal closed once, proof forms named as they are, calculations in order with each step once |
 | locality | L1 | a sentence sits with its own step and under its own assumptions |
 | vocabulary | V1 | mathematics, not Lean |
 | truth | T1–T2 | what is printed means what Lean means, and is true as ordinary mathematics |
+
+Each rule divides into numbered sub-rules (`subrules.tsv`, `SUBRULES.md`; Joe, 2026-11-28): R2.1.4
+"a closing step gives its reason", D2.5 "a reduction at the end is closed". A sub-rule names its
+unit, the typed condition it judges, and its neighbours. Precedence rules put every occurrence
+under exactly one sub-rule, and `subrules.py` reports any flag or gap marker that no sub-rule
+claims. Gap markers carry the sub-rule id. The ledger counts each flag under its sub-rule's rule.
+A packet names one sub-rule, or one part of one, so that a sub-rule is closed in a few dispatches.
+Ids are never renumbered. They can be split further, as R2.1 and R2.2 already are.
 
 `class-rules.tsv` maps every class in `classes.tsv` to one rule, or to `-` (not a defect, or a
 process problem such as speed). A class is a known way of breaking a rule; the rule is what is

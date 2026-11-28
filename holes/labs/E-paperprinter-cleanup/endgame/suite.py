@@ -320,6 +320,11 @@ def load_head(hd):
 _GAP = re.compile(r"\\grammargap\{([^}]*)\}")
 
 
+def _of_rule(marker_id, rule):
+    """A gap marker belongs to `rule` when it names the rule or one of its sub-rules (R2.1.4 is R2)."""
+    return marker_id == rule or marker_id.startswith(rule + ".")
+
+
 def decide(row, recs, flags, rules, cache):
     rule = row["rule"]
     key = (row["module"], row["declaration"])
@@ -366,7 +371,7 @@ def decide(row, recs, flags, rules, cache):
 
     if kind in ("found", "partial"):
         g = sorted({m for m in _GAP.findall(vis[item[0]:item[1]])} |
-                   {m for m in _GAP.findall(vis[reg[0]:reg[1]]) if m == rule})
+                   {m for m in _GAP.findall(vis[reg[0]:reg[1]]) if _of_rule(m, rule)})
         if g:
             return "gapped", f"anchor {kind}; gap {','.join(g)} at it"
         hit = at(real)
@@ -386,8 +391,8 @@ def decide(row, recs, flags, rules, cache):
         hit = at(real)
         if hit:
             return "failing", f"typed locator; {hit[0]['reason'][:90]}"
-        rg = [f for f, _ in gaps_rec if f["reason"].startswith(f"gap: {rule} ")] or \
-             [m for m in _GAP.findall(vis) if m == rule]
+        rg = [f for f, _ in gaps_rec if f["reason"].startswith((f"gap: {rule} ", f"gap: {rule}."))] or \
+             [m for m in _GAP.findall(vis) if _of_rule(m, rule)]
         if rg:
             return "gapped", f"typed locator; record carries a {rule} gap and no matching flag"
         if at([p for p in mine if p[0].get("unmeasured")]):

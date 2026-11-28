@@ -1,0 +1,195 @@
+# Sub-rules (approved by Joe 2026-11-28; counts at head fa24ff83)
+
+The table is subrules.tsv; subrules.py assigns every flag and gap marker to one sub-rule and writes HEAD_DIR/subrule-ledger.tsv. Counts come from
+subrules.py (rule-flags.jsonl and the `\grammargap` markers of the head pages).
+
+## How to read an item
+
+Each sub-rule is one property of a page, judged against the typed term it prints.
+
+- **unit**: what one occurrence is (a sentence, a calculation row, a Define, a name use). One
+  occurrence belongs to exactly one sub-rule; the precedence rules below settle the overlaps.
+- **violation**: the typed condition. Text is used only to find where something printed.
+- **not this**: the neighbouring sub-rule an occurrence might be mistaken for.
+- **form**: what the generator prints when the form's typed precondition holds.
+- **gap**: what it prints when no form holds, `\grammargap{<id>}{<reason>}`.
+- **measure**: V = the check's flags (the page printed something wrong, or printed nothing
+  where it should have printed a reason or a gap); G = gap markers (the generator knows it has no form).
+- **ready**: `one` = one site and one fix known, one dispatch; `split(axis)` = a named typed
+  axis first, then one dispatch per part; `closed` = 0 at this head with a case pinning it;
+  `unchecked` = no measure.
+
+Level 4 for a sub-rule: V = 0 on the census, with a validation case that fails without the fix.
+G is the completeness count and is reported beside the ledger, not inside it.
+Ids are never renumbered; a retired id stays in the table, marked retired. Gap markers carry the sub-rule id from cand48; older heads print the parent id, and subrules.py maps those by their reason text.
+
+## Precedence (how an occurrence is assigned)
+
+1. **Absent, wrong, or incomplete reason.** A step that gives no reason is R2.1. A step whose
+   reason is given but does not justify it is R2.2. A step whose reason is given but does not cite a
+   fact or lemma its term uses is R1. (Previously the gaps were "R2" and the absent-reason checks
+   were split across R1 and D4.)
+2. **Calculation rows.** A row with no reason is R2.1.2, whichever check sees it. D4 keeps order,
+   once-only and joining. D4.5 ("row without a reason") and R1.3 ("row with an empty reason")
+   become the V measure of R2.1.2; their ids are retired.
+3. **A fact printed twice** is B2.6 (stated, not used again), not D4: D4 is about calculations.
+   A closing sentence printed twice stays D2.6; a Define restated stays B2.5.
+4. **Missing closers.** If the walk has no closing step, the occurrence is D2.3. If the walk
+   has one and the page does not print it, the occurrence is D2.4.
+5. **Definitions.** The Define of a literal or an existing object is B4.1. Later printings of its
+   value where the name should stand are B3.4.
+6. **Gaps carry the sub-rule id** (`\grammargap{R2.1.4}{...}`), so G is counted by id, not by
+   reason text.
+
+Rule wording (approved 2026-11-28, now in grammar.tsv): R2 reads "Every step gives its
+reason, and the reason given is what justifies it and points to a fact on the page"; D4 reads
+"A calculation shows each step once and in order".
+
+## Items
+
+### B1 A name is introduced before it is used
+- **B1.1** Every local a line uses has an introduction in scope. unit: a (line, local) use.
+  violation: the term's binder for a displayed local has no Let/Suppose/Define/Obtain/Take line
+  open at that point. not this: B3.1 (introduced, but two binders share the display).
+  form: the introduction the binder's origin calls for. V 4,688 in 1,762 records.
+  ready: split(the binder's origin in the term: statement forall, lambda, let, match, obtain).
+  check_B1 must emit the origin first; each origin is one printing site.
+- **B1.2** The statement shows every hypothesis the proof uses. ready: unchecked.
+
+### B2 Nothing is stated that the proof does not use
+- **B2.1** A Define is used on the page after it. V 326 / 254.
+- **B2.2** A let the term never uses is not printed. V 13 / 13.
+- **B2.3** A fact the term never uses is not printed. V 385 / 288.
+- **B2.4** A Define does not rename a local already named. V 27 / 23. Also the GEN-CARD alias
+  card gap (paper_lemmas.py `_ALIAS_GAP`), which moves to this id.
+- **B2.5** A Define is not restated while it is in scope. V 34 / 20.
+- **B2.6** (from D4.6) A fact is printed once: no restatement of a fact already printed, either
+  as stated (shape A) or as its transport re-reads it (shape B). V 973 / 752 (A 613, B 356, other 4).
+  ready: split(shape), two dispatches.
+- **B2.7** (from D4.7) Consecutive facts that each restate one fact print as one step. V 9 / 9.
+  ready: one.
+- B2.1–B2.5 ready: one each (the check names the binder); B2.1 and B2.3 are the larger ones.
+
+### B3 One name, one object
+- **B3.1** Two binders do not share one display (check_B3 a). V 247 / 203. ready: one (the
+  display-disambiguation site).
+- **B3.2** One binder keeps one display (b). V 9 / 5. ready: one.
+- **B3.3** A formula does not show two objects with one letter (c). V 6 / 6. ready: one.
+- **B3.4** A defined name, not its value, is printed where it stands (d). V 640 / 482.
+  ready: split(where the value is printed: calc row, sentence formula, closer).
+- **B3.5** One tag names one fact (e). V 0. ready: closed.
+
+### B4 A definition introduces a new object
+- **B4.1** Define names something new. unit: a Define. violation: the let value is a literal,
+  a cast or anonymous constructor of one, or a variable in scope (GEN-EXT's
+  `_introduces_no_new_object`). forms (not built): substitute the value and drop the Define
+  (needs every place the name prints), or keep it as an abbreviation when the value is long.
+  G 169 / 128; V unchecked (the check is still to be written: the same typed test over the census).
+  ready: one for the check; the drop-and-substitute form is a discovery packet.
+
+### R1 Every fact or lemma a step uses is cited
+- **R1.1** A tagged local fact the step's term uses is cited in its zone. V 8,191 / 2,341
+  (local steps 5,805, the main step 2,386). ready: split(is the fact in Step.premises?):
+  in premises means the printer dropped it; not in premises means the walk never collected it.
+  check_R1 must emit that bit first.
+- **R1.2** A module lemma the step's term uses is named. V 5,292 / 2,757 (main step 3,049,
+  local 2,243). ready: split(the lemma is the term's head vs an argument inside it): the head
+  takes "by Lemma k"; an inner use needs its own sentence or clause.
+- **R1.3** retired into R2.1.2 (V measure).
+- **R1.4** No placeholder "a library lemma". V 0. ready: closed.
+- **R1.5** retired into R2.1.1 (V measure: a fact with no reason whose proof is a named library
+  theorem; 47 / 39 at this head).
+
+### R2 Every step gives its reason, and the reason justifies it
+R2.1 absent reasons (gaps, plus the checks' measure of bare sentences):
+- **R2.1.1** A step's sentence gives its reason. unit: a Hence / We have / part sentence.
+  forms (GEN-HENCE, GEN-IMM): cite the numbered premises; the head's data reading; the
+  witness; a trivial head's reading under its precondition. G 5,972 / 3,184 (We have 3,579,
+  Hence 1,619, First/Second 446, Hence the claim 215). V 47 (from R1.5).
+  ready: split(the step's typed head has a reading: no / head unknown), then one data packet per
+  head family (readings are data, not code).
+- **R2.1.2** A calculation row gives its reason. forms (GEN-ALG): ring normalisation and numeral
+  evaluation from data. G 2,613 / 1,372. V: D4.5's and R1.3's checks (0 now). ready: split(the
+  row records a lemma: no (84% in GEN-ALG's sample) / lemma with only the "algebra" reading).
+  The "no lemma" part is a discovery packet: where the row's justification is lost.
+- **R2.1.3** An extensionality step names its pointwise reason. form (GEN-EXT): "since the two
+  sides agree at every point (by (n))" / "since they have the same elements (by (n))".
+  G 722 / 600. ready: one (pointwise proofs that are not a bare local fact).
+- **R2.1.4** A closing step gives its reason. form (GEN-CLOSER): the procedure read from the
+  closing term's head (closer-procedures.json). G 722 / 697. ready: split(head family:
+  continuity, positivity, function-property automation, withheld theorem), one data packet each.
+- **R2.1.5** A computation is a typed evaluation. form (GEN-IMM): "by evaluating both sides"
+  when the goal has no variable. G 416 / 327. ready: one (computations with variables: say what is
+  computed or cite).
+R2.2 wrong reasons (check_R2):
+- **R2.2.1** "this is (n)" cites a fact the value uses. V 49 / 37.
+- **R2.2.2** "by definition of x" covers what the value uses. V 21 / 18.
+- **R2.2.3** A cited (n) is used by the value. V 32 / 13.
+- **R2.2.4** A cited Lemma is mentioned by the value. V 0. closed.
+- R2.2.1–R2.2.3 ready: one each.
+
+### D1 A goal is stated before it is reduced or proved
+- **D1.1** A part printed "Second" has a First. V 3 / 3. ready: one.
+- **D1.2** A sufficiency target is a proposition. V 0. closed.
+- **D1.3** A calculation's goal is stated before the chain. V 121 / 90. ready: one.
+
+### D2 Every announced goal is proved under it and closed once
+- **D2.1** A claim announced has something under it. V 1 / 1. ready: one.
+- **D2.2** No empty sentence. V 2 / 2. ready: one.
+- **D2.3** A block ends on its closer (the walk has none). V 999 / 662 (the block ends on an
+  intro 314, witness 294, assume 217, obtain 129, define 40). ready: split(the last Step's kind),
+  about four dispatches.
+- **D2.4** The walk's closer is printed. V 53 / 46. ready: one.
+- **D2.5** A reduction at the end of a proof or block is closed. V 968 / 771 (proof end 503,
+  block end 431, reason in the walk not printed 34). ready: split(proof / block / unprinted reason).
+- **D2.6** A goal is closed once. V 371 / 228. ready: one.
+- **D2.7** A closer comes after its proof. V 156 / 101. ready: one.
+- **D2.8** A block opens on its own goal, not a stale one. V 437 / 335 (intro 277, assume 158).
+  ready: split(intro / assume).
+- **D2.9** A walk cut by its budget does not read as complete. V 0. closed.
+
+### D3 A proof form reads as what it is
+- **D3.1** A case split names its alternatives once. V 1. **D3.2** A proof by contradiction states its
+  supposition. V 8. **D3.3** A decision procedure's refutation is not an argument. V 2.
+  **D3.4** No numeral compared strictly with itself. V 0, closed. D3.1–D3.3 ready: one each, or one
+  dispatch together (11 records).
+
+### D4 A calculation shows each step once and in order
+- **D4.1** No row repeated. V 6. **D4.2** Rows in the term's order. V 0, closed.
+  **D4.3** Each row follows from the one before. V 13 / 12. **D4.4** No term step lost between rows.
+  V 3 / 2. ready: one each.
+- **D4.5** retired into R2.1.2. **D4.6**, **D4.7** moved to B2.6, B2.7.
+
+### L1 A sentence appears with its step, under its assumptions
+- **L1.1** A step is recorded under the hypotheses it depends on (check_L1 a; off by default:
+  36 of 47 flags false on t01A03 + a96A07). ready: unchecked until its precision is fixed.
+- **L1.2** A fact's sub-claim sits where the walk put it (b). V 3 / 3. ready: one.
+- **L1.3** A rewrite piece belongs to its sentence's goal (c). V 54 / 41. ready: one.
+
+### V1 Mathematical words only
+- **V1.1** No Lean name cut into words. V 402 / 211. ready: one data packet (readings for the
+  names: 39 names in all; three give 328 of the 514 V1 flags: apm_t00a05_IsC2 154,
+  apm_m98a06_InH10Pi 100, APMM02A03Plane 74).
+- **V1.2** No raw Lean name. V 112 / 60. ready: same packet.
+
+### T1 A formula denotes what the term denotes
+- **T1.1** Grouping read by ordinary precedence is the term's. V 10 / 8. **T1.2** No minus sign
+  directly before a negation. V 4 / 4. **T1.3** A pointwise power applied to an argument prints as the
+  power of the value. V 1. ready: one dispatch together. (T1 decides on only 6,900 of 8,778
+  records; the 1,878 unmeasured are the larger problem.)
+
+### T2 No fact holds only by a Lean convention
+- **T2.1** in the statement. V 7 / 7. **T2.2** in a proof fact. V 52 / 39. ready: one each
+  (form: the mathematical side condition, e.g. the sum over n ≥ 1).
+
+## Dispatch plan
+- Two check changes first, so the large items split by cause: check_B1 emits the binder origin;
+  check_R1 emits premise-or-not and head-or-inner. One packet.
+- Rough count of build dispatches to bring every V to 0: about 45. Most small items are one
+  dispatch each, and several can share one (D3, T1, V1).
+- The large items, after their splits: B1.1 ≈ 5, R1.1 2, R1.2 2, B2.6 2, B3.4 3, D2.3 4,
+  D2.5 3, D2.8 2.
+- Reducing G is data work on R2.1.1, R2.1.2 and R2.1.4: readings per head family. It is
+  reported apart from the push gate.
+- FORM-TAGS (gen3) records which site printed each sentence; with it, every split above
+  becomes a count instead of a check change.

@@ -1,0 +1,63 @@
+id	parent	status	counted_as	statement	measure	pattern	note
+B1.1	B1	active		Every local a line uses has an introduction in scope.	flag:B1	^uses .* with no introduction	
+B1.2	B1	unchecked		The statement shows every hypothesis the proof uses.	none		
+B2.1	B2	active		A Define is used on the page after it.	flag:B2	^B2-unused-define	
+B2.2	B2	active		A let the term never uses is not printed.	flag:B2	^B2-dead-let	
+B2.3	B2	active		A fact the term never uses is not printed.	flag:B2	^B2-dead-fact	
+B2.4	B2	active		A Define does not rename a local already named.	flag:B2	^B2-alias	the definition-card alias gap (paper_lemmas.py) prints under this id
+B2.5	B2	active		A Define is not restated while it is still in scope.	flag:B2	^B2-restated	
+B2.6	B2	active		A fact is printed once: not restated as stated (shape A) or as its transport re-reads it (shape B).	flag:D4	^restate	was D4.6 in draft 2; measured by check_D4
+B2.7	B2	active		Consecutive facts that each restate one fact print as one step.	flag:D4	^parallel steps	was D4.7 in draft 2; measured by check_D4
+B3.1	B3	active		Two binders do not share one display (check_B3 a).	flag:B3	^two binders printed as	
+B3.2	B3	active		One binder keeps one display (check_B3 b).	flag:B3	^one binder .* printed as	
+B3.3	B3	active		A formula does not show two objects with one letter (check_B3 c).	flag:B3	^formula binds	
+B3.4	B3	active		A defined name, not its value, is printed where the name stands (check_B3 d).	flag:B3	^value of .* printed where	
+B3.5	B3	active		One tag names one fact (check_B3 e).	flag:B3	^tag .* names two facts	
+B4.1	B4	active		Define names something new: not a literal, a cast or anonymous constructor of one, or a variable in scope.	gap	definition introduces no new object	no check yet; G only
+R1.1	R1	active		A tagged local fact the step's term uses is cited in the step's zone.	flag:R1	^step .*: uses .*=.*, not cited	
+R1.2	R1	active		A module lemma the step's term uses is named in the step's zone.	flag:R1	^step .*: uses module lemma	
+R1.3	R1	retired	R2.1.2	(retired into R2.1.2: a display row with an empty reason)	flag:R1	row with an empty reason	counted as R2.1.2
+R1.4	R1	active		No placeholder 'a library lemma' where the term uses a theorem.	flag:R1	a library lemma	
+R1.5	R1	retired	R2.1.1	(retired into R2.1.1: a fact with no reason whose proof is a named library theorem)	flag:R1	no reason; its proof is	counted as R2.1.1
+R2.1.1	R2	active		A step's sentence gives its reason.	gap	no typed reason for this step	V measure: R1.5's check
+R2.1.2	R2	active		A calculation row gives its reason.	gap	no typed reason for this calculation row	V measure: R1.3's and D4.5's checks
+R2.1.3	R2	active		An extensionality step names its pointwise reason.	gap	extensionality with no pointwise reason	
+R2.1.4	R2	active		A closing step gives its reason.	gap	closing step has no typed reason	
+R2.1.5	R2	active		A computation is shown as a typed evaluation.	gap	no typed reason for this computation	
+R2.2.1	R2	active		'this is (n)' cites a fact the value uses.	flag:R2	^'this is	
+R2.2.2	R2	active		'by definition of x' covers what the value uses.	flag:R2	^'by definition of	
+R2.2.3	R2	active		A cited (n) is used by the value.	flag:R2	^cites \(	
+R2.2.4	R2	active		A cited Lemma is mentioned by the value.	flag:R2	^cites Lemma	
+D1.1	D1	active		A part printed Second has a First.	flag:D1	^second without first	
+D1.2	D1	active		A sufficiency target is a proposition.	flag:D1	^sufficiency target is not a proposition	
+D1.3	D1	active		A calculation's goal is stated before the chain.	flag:D1	^calculation with no statement	
+D2.1	D2	active		A claim announced has something under it.	flag:D2	^empty claim	
+D2.2	D2	active		No empty sentence.	flag:D2	^empty sentence	
+D2.3	D2	active		A block ends on its closer (the walk has no closing step).	flag:D2	^missing closer	
+D2.4	D2	active		The walk's closing step is printed.	flag:D2	^closer missing from the page	
+D2.5	D2	active		A reduction at the end of a proof or block is closed.	flag:D2	^sufficiency end	
+D2.6	D2	active		A goal is closed once.	flag:D2	^closed twice	
+D2.7	D2	active		A closer comes after its proof.	flag:D2	^closer before its proof	
+D2.8	D2	active		A block opens on its own goal, not a stale one.	flag:D2	^stale goal	
+D2.9	D2	active		A walk cut by its budget does not read as complete.	flag:D2	^truncated walk	
+D3.1	D3	active		A case split names its alternatives once.	flag:D3	^(alternative|split)	
+D3.2	D3	active		A proof by contradiction states its supposition.	flag:D3	^supposition	
+D3.3	D3	active		A decision procedure's refutation is not presented as an argument.	flag:D3	^procedure	
+D3.4	D3	active		No numeral is compared strictly with itself.	flag:D3	^self-comparison	
+D4.1	D4	active		No row is repeated.	flag:D4	^repeated row	
+D4.2	D4	active		Rows are in the term's order.	flag:D4	^row out of order	
+D4.3	D4	active		Each row follows from the one before.	flag:D4	^row does not follow	
+D4.4	D4	active		No term step is lost between rows.	flag:D4	^lost row	
+D4.5	D4	retired	R2.1.2	(retired into R2.1.2: a row with no reason)	flag:D4	^row without a reason	counted as R2.1.2
+D4.6	D4	moved		(moved to B2.6)	none		
+D4.7	D4	moved		(moved to B2.7)	none		
+L1.1	L1	unchecked		A step is recorded under the hypotheses it depends on (check_L1 a, off by default).	flag:L1	^L1a	
+L1.2	L1	active		A fact's sub-claim sits where the walk put it (check_L1 b).	flag:L1	^L1b	
+L1.3	L1	active		A rewrite piece belongs to its sentence's goal (check_L1 c).	flag:L1	^L1c	
+V1.1	V1	active		No Lean name cut into words.	flag:V1	^name words	
+V1.2	V1	active		No raw Lean name.	flag:V1	^raw name	
+T1.1	T1	active		Grouping read by ordinary precedence is the term's.	flag:T1	^read by ordinary precedence	
+T1.2	T1	active		No minus sign directly before a negation.	flag:T1	minus sign directly before	
+T1.3	T1	active		A pointwise power applied to an argument prints as the power of the value.	flag:T1	^a pointwise power applied	
+T2.1	T2	active		No fact in the statement holds only by a Lean convention.	flag:T2	^statement	
+T2.2	T2	active		No proof fact holds only by a Lean convention.	flag:T2	^(proof|have)	

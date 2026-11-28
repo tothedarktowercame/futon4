@@ -10,7 +10,7 @@ per marker, with the rule the marker names, so the ledger can count gaps per rul
   reason  "gap: <rule> <why>"     (for example "gap: R2 no typed reason for this step")
   anchor  the sentence the marker sits in (text before it on its line, up to 160 characters)
 
-A marker whose rule is not a grammar.tsv id, or whose braces do not close, is reported as
+A marker whose rule is not a grammar.tsv or subrules.tsv id, or whose braces do not close, is reported as
 "gap: malformed marker", so a broken emitter shows up instead of disappearing from the count.
 
 How.  A brace-aware scan of `row["proof"]` (the census proof field) and `row["body"]` for the
@@ -34,6 +34,10 @@ import os as _os
 with open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "grammar.tsv"),
           encoding="utf-8") as _f:
     _RULES = frozenset(line.split("\t", 1)[0] for line in _f if line.strip() and not line.startswith("rule\t"))
+# Sub-rule ids (subrules.tsv, Joe 2026-11-28): a marker may name a sub-rule (R2.1.4) as well as a rule.
+with open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "subrules.tsv"),
+          encoding="utf-8") as _f:
+    _RULES = _RULES | frozenset(line.split("\t", 1)[0] for line in _f if line.strip() and not line.startswith("id\t"))
 
 
 def _braced(text, start):
