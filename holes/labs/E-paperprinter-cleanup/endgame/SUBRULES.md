@@ -52,8 +52,18 @@ reason, and the reason given is what justifies it and points to a fact on the pa
   violation: the term's binder for a displayed local has no Let/Suppose/Define/Obtain/Take line
   open at that point. not this: B3.1 (introduced, but two binders share the display).
   form: the introduction the binder's origin calls for. V 4,688 in 1,762 records.
-  ready: split(the binder's origin in the term: statement forall, lambda, let, match, obtain).
-  check_B1 must emit the origin first; each origin is one printing site.
+  Split by `origin:` × `walk:` (check_B1 from SPLIT-B1, claude-23, with the statement origin
+  limited to the type's leading binders; totals unchanged, 4,688):
+  **lambda** 2,996 (no step 2,351, step 645): an intro'd binder the page never Lets;
+  **match** 703 (590 / 113); **obtain** 745 (365 / 380); **let** 118 (5 / 113);
+  **other** 110 (103 / 7: a binder of a quantifier nested in the statement or the term);
+  **statement** 16 (all with a step; check_B1 puts the statement's binders in scope from the
+  first line, so these are likely shadowing errors, see b94J01 below). "step" means the walk has a Step naming the local, so the
+  printer dropped its introduction; "no step" means the walk never collected the binder.
+  The statement cell was 2,074 before the fix: 1,457 of those locals are lambda-bound in the
+  proof and share a name with a quantifier in the statement. Known false flag: b94J01
+  `invariantFactors_append` flags n although its opening Let introduces n: the claim heading
+  `\forall n' \in ...` seems to hide n (check precision).
 - **B1.2** The statement shows every hypothesis the proof uses. ready: unchecked.
 
 ### B2 Nothing is stated that the proof does not use

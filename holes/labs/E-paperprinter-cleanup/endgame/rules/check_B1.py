@@ -17,6 +17,20 @@ Text part (the census record carries only text): where each name is introduced a
     x ↦, d x) and not inside \\text/\\operatorname/\\mathrm/… or a constant's atomic symbol.
 A use with no introduction in scope is a violation; anchor = that line.
 Not covered: the rule's second half (the statement shows every hypothesis the proof uses).
+
+Axes (claude-23, SPLIT-B1; appended to the reason, the prefix is unchanged):
+  ", origin: O": how the typed term binds the local (the name's binders in the elaborated
+      constant): `statement` (one of the type's leading binders, or one of the value's leading
+      lambdas that introduce them; a quantifier nested in a hypothesis or the conclusion is
+      `other`), `obtain` (a lambda arm of Exists/And/Sigma/
+      PSigma/Subtype .casesOn/.rec/.elim), `let` (letE, or the lambda of a letFun), `match` (a
+      lambda arm of another .casesOn/.rec/.recOn/.brecOn or a match_ auxiliary), `lambda` (any
+      other proof lambda: an intro), `other` (a forall in the value, or a binder in a binder's
+      domain), `unknown` (no binder of that name found).  A name bound at several sites takes
+      the first of statement, obtain, let, match, lambda, other.
+  ", walk: W": `step` if a Step of the record's walk (walk_once.walk, every laid-out list and
+      its case follow-ups) has that binder as its name, so the printer omitted its line;
+      `no-step` if none does, so the walk dropped it; `unknown` if the walk failed.
 """
 import re
 
@@ -439,6 +453,148 @@ def check(row, const, constants):
                     continue
                 reported.add(key)
                 hits.append({"reason": f"uses {d} (local {disp[d]}) with no introduction in scope",
-                             "anchor": raw.strip()[:200]})
+                             "anchor": raw.strip()[:200], "_local": disp[d]})
         scopes[-1] |= intro
+    if hits:
+        origins = _origins(const)
+        named = _walk_names(row)
+        for h in hits:
+            n = h.pop("_local")
+            o = next((k for k in _ORIGIN_ORDER if k in origins.get(n, ())), "unknown")
+            w = "unknown" if named is None else ("step" if n in named else "no-step")
+            h["reason"] += f", origin: {o}, walk: {w}"
     return hits
+
+
+# ---------------------------------------------------------------- axes (SPLIT-B1)
+_ORIGIN_ORDER = ("statement", "obtain", "let", "match", "lambda", "other")
+_OBTAIN_ROOTS = ("Exists", "And", "Sigma", "PSigma", "Subtype")
+_ELIMS = ("casesOn", "rec", "recOn", "elim")
+_MATCH_ELIMS = ("casesOn", "rec", "recOn", "brecOn")
+
+
+def _arm_origin(head):
+    """Origin of a lambda passed as an argument to an application whose head is `head`."""
+    from mfuton.lean.latex_pp import _expr
+    if not _expr.is_const(head):
+        return None
+    name = str(_expr.const_name(head))
+    parts = name.split(".")
+    if name == "letFun":
+        return "let"
+    if len(parts) >= 2 and parts[-1] in _ELIMS and parts[-2] in _OBTAIN_ROOTS:
+        return "obtain"
+    if parts[-1] in _MATCH_ELIMS or any(p.startswith("match_") for p in parts):
+        return "match"
+    return None
+
+
+def _origins(const):
+    """name -> set of origins of its binders in the declaration's type and value."""
+    from mfuton.lean.latex_pp import _expr
+    out = {}
+
+    def add(e, origin):
+        n = str(_expr.binder_name(e) or "")
+        if n:
+            out.setdefault(n, set()).add(origin)
+
+    t = getattr(const, "type_expression", None)
+    if t is not None:
+        # claude-16 review: only the type's LEADING binders are the statement's objects (the page
+        # introduces them with Let/Suppose); a binder nested in a formula (a quantifier inside a
+        # hypothesis or the conclusion) is bound by that formula: `other`.
+        lead_ids = set()
+        e = t
+        while e is not None and _expr.ctor_of(e) == "forallE":
+            lead_ids.add(id(e))
+            e = _expr.binder_body(e)
+        stack, seen = [t], set()
+        while stack:
+            e = stack.pop()
+            if e is None or id(e) in seen:
+                continue
+            seen.add(id(e))
+            if _expr.ctor_of(e) in _BINDER_CTORS:
+                add(e, "statement" if id(e) in lead_ids else "other")
+            try:
+                stack.extend(c for c in e.children() if c is not None)
+            except Exception:
+                pass
+    v = getattr(const, "value_expression", None)
+    if v is None:
+        return out
+    # the value's leading lambdas introduce the type's leading binders
+    lead = 0
+    e = t
+    while e is not None and _expr.ctor_of(e) == "forallE":
+        lead += 1
+        e = _expr.binder_body(e)
+    stack, seen = [(v, "statement" if lead else None, lead)], set()
+    while stack:
+        e, chain, left = stack.pop()   # chain: origin of a lambda chain in progress
+        if e is None or (id(e), chain) in seen:
+            continue
+        seen.add((id(e), chain))
+        k = _expr.ctor_of(e)
+        if k == "mdata":
+            stack.append((_expr.mdata_child(e), chain, left))
+            continue
+        if k == "lam":
+            o = chain or "lambda"
+            add(e, o)
+            nleft = left - 1 if o == "statement" else 0
+            nxt = o if (o != "statement" or nleft > 0) else None
+            stack.append((_expr.binder_domain(e), "other", 0))
+            stack.append((_expr.binder_body(e), nxt, nleft))
+            continue
+        if k == "letE":
+            add(e, "let")
+            stack.append((_expr.let_value(e), None, 0))
+            stack.append((_expr.binder_domain(e), "other", 0))
+            stack.append((_expr.binder_body(e), None, 0))
+            continue
+        if k == "forallE":
+            add(e, "other")
+            stack.append((_expr.binder_domain(e), "other", 0))
+            stack.append((_expr.binder_body(e), "other", 0))
+            continue
+        if k == "app":
+            head, args = _expr.app_spine(e)
+            arm = _arm_origin(head)
+            stack.append((head, None, 0))
+            for a, _bi in args:
+                stack.append((a, arm, 0))
+            continue
+        try:
+            stack.extend((c, None, 0) for c in e.children() if c is not None)
+        except Exception:
+            pass
+    return out
+
+
+def _walk_names(row):
+    """Names of every Step of the record's walk, or None when the walk fails."""
+    try:
+        import typed_flags
+        import walk_once
+        walked = walk_once.walk(row, typed_flags.constants)
+    except Exception:
+        return None
+    except BaseException as ex:  # the runner's CheckTimeout: the axis is unknown, the flags stand
+        if type(ex).__name__ != "CheckTimeout":
+            raise
+        return None
+    if not walked:
+        return None
+    names, stack = set(), [s for steps in walked[0] for s in steps]
+    seen = set()
+    while stack:
+        s = stack.pop()
+        if id(s) in seen:
+            continue
+        seen.add(id(s))
+        if getattr(s, "name", ""):
+            names.add(str(s.name))
+        stack.extend(getattr(s, "case_followups", None) or [])
+    return names
