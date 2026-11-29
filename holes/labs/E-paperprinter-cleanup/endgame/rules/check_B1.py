@@ -249,7 +249,11 @@ _NOT_A_USE = (r"(?![A-Za-z])"
 
 
 def _display_rx(alts):
-    rx = re.compile(r"(?<![A-Za-z\\])(" + "|".join(re.escape(d) for d in alts) + r")" + _NOT_A_USE)
+    # W5-B1INTRO (claude-24): `\\mathrm{d}` is the printer's integral differential, kept whole by
+    # `_clean` only so `_bound_tokens` can read the integration variable after it; a local's display
+    # is never the content of `\\mathrm{}` (every other `\\mathrm{...}` is already §).  Before this,
+    # a declaration with any binder named `d` read each integral's differential as a use of it.
+    rx = re.compile(r"(?<![A-Za-z\\])(?<!\\mathrm\{)(" + "|".join(re.escape(d) for d in alts) + r")" + _NOT_A_USE)
     return rx
 
 

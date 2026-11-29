@@ -49,7 +49,7 @@ Axes (claude-20, SPLIT-R1, 2026-11-28).  The reason's prefix is unchanged; an ax
     walk failed or ran over its alarm.
   * "uses module lemma <C>, not named" + ", position: head | inner": is C the head constant of the
     step's value after the transports the walk strips (term_walk._transport_terminal)?  Then
-    ", walk: premise | not-premise | unknown": is C the matching Step's species_head, proof_head_name,
+    ", walk: premise | not-premise | unplaced | unknown": is C the matching Step's species_head, proof_head_name,
     head_theorem, or among its premises?
   * "no reason; its proof is <C>" (R1.5, retired) gets the same position and walk bits.
 The walk runs only for a record that has one of these flags.
@@ -57,6 +57,7 @@ The walk runs only for a record that has one of these flags.
 import re
 
 from mfuton.lean.latex_pp import _expr
+from mfuton.lean.blueprint_render.paper_proof_walk.uses import AUX_LEMMA as _uses_AUX_LEMMA, TACTIC_NS as _uses_TACTIC_NS
 
 RULE = "R1"
 #: CHK-R1Z: run the per-Step listed-premise pass (env R1_LISTED=0 turns it off)
@@ -68,7 +69,7 @@ TAG = re.compile(r"⟦(\d+)⟧")
 PAREN_TAG = re.compile(r"\\\) \((\d+)\)")
 STEP = re.compile(r"^(?:\\item )?(?:We have|We claim) \\leanref\{\}\{local:([^}]*)\}")
 LEMMA_REF = re.compile(r"\\leanref\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}\{([^{}]+)\}")
-AUX_LEMMA = re.compile(r"\._(proof|simp|auxLemma|unfold)_|\.(eq_\d+|eq_def|match_\d+|proof_\d+)$|\._@\.")
+AUX_LEMMA = _uses_AUX_LEMMA
 #: proof constants that transport, unfold or assemble, not reasons of their own
 PLUMBING = {"Eq.mpr", "Eq.mp", "id", "congrArg", "congrFun", "congr", "Eq.refl", "rfl", "Eq.trans",
             "Eq.symm", "of_eq_true", "eq_self", "propext", "Iff.rfl", "Iff.refl", "Eq.ndrec", "Eq.rec",
@@ -77,135 +78,14 @@ PLUMBING = {"Eq.mpr", "Eq.mp", "id", "congrArg", "congrFun", "congr", "Eq.refl",
             "implies_congr", "forall_congr", "absurd", "False.elim", "Or.inl", "Or.inr", "Exists.intro",
             "And.left", "And.right", "Classical.byContradiction", "Not.elim", "le_refl", "le_rfl",
             "Subtype.mk", "Subtype.property", "Exists.choose_spec", "Classical.choose_spec"}
-TACTIC_NS = ("Mathlib.Tactic.", "Lean.", "Linarith.", "Std.Tactic.", "Mathlib.Meta.", "Nat.decEq",
-             "Decidable.", "instDecidable", "Real.Ioo", "Batteries.")
+TACTIC_NS = _uses_TACTIC_NS
 
 
-def _children(e):
-    c = _expr.ctor_of(e)
-    if c in ("lam", "forallE"):
-        return [(_expr.binder_domain(e), None), (_expr.binder_body(e), _expr.binder_name(e) or "_")]
-    if c == "letE":
-        return [(_expr.binder_domain(e), None), (_expr.let_value(e), None),
-                (_expr.binder_body(e), _expr.binder_name(e) or "_")]
-    if c == "mdata":
-        return [(_expr.mdata_child(e), None)]
-    if c == "proj":
-        return [(_expr.proj_struct(e), None)]
-    if c == "app":
-        head, args = _expr.app_spine(e)
-        out = [] if _expr.ctor_of(head) in ("const", "bvar") else [(head, None)]
-        return out + [(a, None) for a, _bi in args]
-    return []
+from mfuton.lean.blueprint_render.paper_proof_walk import uses as _uses  # W5-R1USE-a: shared with the walk
 
-
-_BIND_CACHE = {}
-
-
-def _bindings(key, value):
-    """name -> [(value, binder stack)] for letE binders and letFun continuations (memoised per decl)."""
-    got = _BIND_CACHE.get(key)
-    if got is not None and got[0] is value:
-        return got[1]
-    found, seen, work = {}, {}, [(value, ())]
-    while work:
-        x, nm = work.pop()
-        if (id(x), nm) in seen:
-            continue
-        seen[(id(x), nm)] = x
-        c = _expr.ctor_of(x)
-        if c == "letE":
-            found.setdefault(_expr.binder_name(x), []).append((_expr.let_value(x), nm))
-        elif c == "app":
-            head, args = _expr.app_spine(x)
-            if (_expr.ctor_of(head) == "const" and _expr.const_name(head) == "letFun"
-                    and len(args) >= 4 and _expr.ctor_of(args[3][0]) == "lam"):
-                found.setdefault(_expr.binder_name(args[3][0]), []).append((args[2][0], nm))
-        for child, pushed in _children(x):
-            work.append((child, nm + (pushed,) if pushed is not None else nm))
-    _BIND_CACHE[key] = (value, found)
-    return found
-
-
-_USE_CACHE = {}
-
-
-def _own_uses(value, names, shown):
-    """(proof locals, proof-head constants) of the value, not descending into the values of anchored
-    (shown) binders inside it: those are steps of their own.  Only occurrences in PROOF POSITION count:
-    under a data or proposition node (an argument of a definition, `f α hα`; a binder's type; the
-    statement inside a transport) or inside a tactic's own certificate (Lean.Omega, Mathlib.Tactic...)
-    a hypothesis is a parameter or a captured context entry, not a fact the step uses."""
-    k = (id(value), names)
-    got = _USE_CACHE.get(k)
-    if got is not None and got[0] is value:
-        return got[1]
-    locs, consts, seen = set(), set(), {}
-    work = [(value, names, True)]
-    while work:
-        x, nm, live = work.pop()
-        if (id(x), nm, live) in seen:
-            continue
-        seen[(id(x), nm, live)] = x
-        c = _expr.ctor_of(x)
-        if c == "mdata":
-            work.append((_expr.mdata_child(x), nm, live))
-            continue
-        if c in ("lam", "forallE"):
-            work.append((_expr.binder_domain(x), nm, False))
-            work.append((_expr.binder_body(x), nm + (_expr.binder_name(x) or "_",),
-                         live and _expr.is_proof(x) is not False))
-            continue
-        if c == "letE":
-            bn = _expr.binder_name(x) or "_"
-            if bn not in shown:
-                v = _expr.let_value(x)
-                work.append((v, nm, live and _expr.is_proof(v) is not False))
-            work.append((_expr.binder_body(x), nm + (bn,), live))
-            continue
-        head, args = _expr.app_spine(x) if c == "app" else (x, [])
-        hc = _expr.ctor_of(head)
-        proof = _expr.is_proof(x) is True
-        if live and proof:
-            if hc == "bvar":
-                i = _expr.bvar_index(head)
-                if i < len(nm):
-                    locs.add(nm[-(i + 1)])
-            if hc == "const":
-                consts.add(_expr.const_name(head))
-        if c != "app":
-            continue
-        hn = _expr.const_name(head) if hc == "const" else ""
-        if (hn == "letFun" and len(args) >= 4 and _expr.ctor_of(args[3][0]) == "lam"
-                and (_expr.binder_name(args[3][0]) or "") in shown):
-            work.append((args[3][0], nm, live))  # the continuation; the anchored value is its own step
-            continue
-        child_live = live and proof and not hn.startswith(TACTIC_NS)
-        if hc not in ("const", "bvar"):
-            work.append((head, nm, child_live))
-        for a2, bi in args:
-            if _expr.binder_info_name(bi) != "instImplicit":
-                work.append((a2, nm, child_live and _expr.is_proof(a2) is not False))
-    out = (locs, consts)
-    _USE_CACHE[k] = (value, out)
-    return out
-
-
-def _expanded(value, names, binds, shown, depth=0, seen=None):
-    """Own uses with hidden intermediaries (binders the page never anchors) replaced by their uses."""
-    seen = set() if seen is None else seen
-    locs, consts = _own_uses(value, names, shown)
-    out_l, out_c = set(), set(consts)
-    for n in locs:
-        if n in shown or n not in binds or n in seen or depth > 6:
-            out_l.add(n)
-            continue
-        seen.add(n)
-        for v, nm in binds[n]:
-            l2, c2 = _expanded(v, nm, binds, shown, depth + 1, seen)
-            out_l |= l2
-            out_c |= c2
-    return out_l, out_c
+_bindings = _uses.bindings
+_own_uses = _uses.own_uses
+_expanded = _uses.expanded
 
 
 def _tag_names(proof):
@@ -286,16 +166,7 @@ def _definition_lemma(name, defined):
     return False
 
 
-def _module_lemmas(consts, module_constants, decl):
-    out = set()
-    for n in consts:
-        k = module_constants.get(n)
-        if (k is not None and n != decl and not AUX_LEMMA.search(n)
-                and getattr(k, "constructor", None) is None and getattr(k, "recursor", None) is None
-                and _expr.is_prop(k.type_expression) is True):
-            # a constructor of the module's inductive predicate is its definition, not a lemma
-            out.add(n)
-    return out
+_module_lemmas = _uses.module_lemmas  # W5-R1USE-a: shared with the walk
 
 
 def _head_const(value):
@@ -445,6 +316,8 @@ def _walk_lemma(steps, c):
         if (sc in {_strip(h) for h in heads if h} or c in names or sc in names
                 or (phn and (_strip(phn) == sc or (phn == tail) or sc.endswith("." + phn)))):
             return "premise"
+    if any(c in (getattr(st, "unplaced_lemmas", ()) or ()) for st in steps):
+        return "unplaced"  # W5-R1USE-a: the walk records the use, but no kept closer's term holds it
     return "not-premise"
 
 
@@ -725,6 +598,20 @@ def check(row, const, constants):
                 flagged.add((m.group(1), h["anchor"]))
         extra, _unloc = _listed_premise_hits(walked, lines, tags, flagged)
         hits += [{"reason": r, "anchor": a} for r, a in extra]
+    # W5-R1USE-b (claude-22): a used fact the walk found stated after the citing step and outside its
+    # block is left out of the citation list (no citation points forward); the render records it in
+    # the census row (`r1_forward_used_facts`, "step <- fact") and it counts here under R1.1.
+    for entry in row.get("r1_forward_used_facts") or ():
+        step_name, _arrow, fact = entry.partition(" <- ")
+        hits.append({"reason": f"step {step_name}: uses (forward)={fact}, not cited, walk: forward",
+                     "anchor": ""})
+    # W5-GATEFIX-22 (claude-22): a used fact of a closer re-cited after labelling that carries no
+    # tag cannot be cited without renumbering the page; the render records it
+    # (`r1_untagged_used_facts`, "step <- fact") and it counts here under R1.1.
+    for entry in row.get("r1_untagged_used_facts") or ():
+        step_name, _arrow, fact = entry.partition(" <- ")
+        hits.append({"reason": f"step {step_name}: uses (untagged)={fact}, not cited, walk: untagged",
+                     "anchor": ""})
     if unmeasured and not hits:
         return [{"reason": "unmeasured: " + "; ".join(unmeasured[:3]), "anchor": ""}]
     return hits

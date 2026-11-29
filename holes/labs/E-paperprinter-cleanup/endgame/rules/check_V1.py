@@ -219,6 +219,10 @@ def check(row, const, constants):
         seen.add(key)
         hits.append({"reason": reason, "anchor": _line(proof, pos) if field == "proof" else ""})
 
+    # V1.4 (W5-R1USE-b): module vs library is the record's own module's declaration table; a table
+    # that cannot be read raises (the check is unmeasured), never a silent "library"
+    own_module = set(constants(row["module"]) or ())
+
     for field, text in (("body", body), ("proof", proof)):
         named = []
         for start, end, disp, target, _k in _anchors(text):
@@ -226,7 +230,11 @@ def check(row, const, constants):
                 continue
             if _named_citation(disp, target):
                 named.append((start, end))
-                add(f"named citation: {target} is cited by its Lean name (library lemma, reading deferred)", field, start)
+                if target in own_module:
+                    add(f"module lemma by name: {target} is cited by its Lean name (a module lemma the "
+                        "page never numbers, reading deferred)", field, start)
+                else:
+                    add(f"named citation: {target} is cited by its Lean name (library lemma, reading deferred)", field, start)
                 continue
             st = _status(target)
             if st is None:

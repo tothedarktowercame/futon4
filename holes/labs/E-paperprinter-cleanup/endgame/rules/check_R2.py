@@ -26,11 +26,14 @@ import re
 
 from mfuton.lean.latex_pp import _expr
 from mfuton.lean.blueprint_render.paper_proof_walk import restated as _restated
+from mfuton.lean.blueprint_render.paper_proof_walk import uses as _uses_mod
 
 RULE = "R2"
 
 ANCHOR = re.compile(r"\\leanref\{\}\{local:([^}]*)\}")
 TAG = re.compile(r"⟦(\d+)⟧")
+#: inline math: a "(2)" inside \( v(2) \) is an argument, not a citation
+MATH = re.compile(r"\\\(.*?\\\)")
 PAREN_TAG = re.compile(r"\\\) \((\d+)\)")
 FACT = re.compile(r"^(?:\\item )?We have \\leanref\{\}\{local:([^}]*)\}")
 LEMMA = re.compile(r"\\leanref\{Lemma \d+\}\{([^}]*)\}")
@@ -403,7 +406,7 @@ def check(row, const, constants):
         if not m:
             continue
         reason = _reason(line)
-        cites = re.findall(r"\((\d+)\)", reason) if ("by (" in reason or "using (" in reason
+        cites = re.findall(r"\((\d+)\)", MATH.sub("", reason)) if ("by (" in reason or "using (" in reason
                                                      or "this is (" in reason) else []
         lemmas = LEMMA.findall(reason)
         defined = []
@@ -470,8 +473,10 @@ def check(row, const, constants):
             target = tags.get(n)
             if target is None:
                 unmeasured.append(f"fact {name}: tag ({n}) unresolved")
-            elif not any(target in _expanded(locs, binds, shown) or target in _inner_names(v)
-                         for (locs, _c), (v, _nm) in zip(uses, cands)):
+            elif not any(target in _uses_mod.expanded(v, nm, binds, shown, positions="any")[0]
+                         or target in _inner_names(v) for v, nm in cands):
+                # W5-R1USE-a: the shared predicate (paper_proof_walk.uses), every position; the walk
+                # cites from its proof positions, a subset, so a walk citation cannot fail here
                 if any(_internal(n) for locs, _c in uses for n in _expanded(locs, binds, shown)):
                     # the value rests on an anonymous (hygienic) binder, e.g. an obtain/intro pattern
                     # variable; it may carry (n), and the binder stack cannot say which fact it is
