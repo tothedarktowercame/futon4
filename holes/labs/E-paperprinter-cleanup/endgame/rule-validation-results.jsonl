@@ -837,3 +837,4 @@
 {"expect": "flag", "head": "946f561c", "id": "r2-221-module-lemma", "ok": true, "rule": "R2", "why": "'this is (1)' but the value of hx rewrites with module lemma apm_t00a05_radialHomeomorph_apply"}
 {"expect": "flag", "head": "946f561c", "id": "r2-221-linarith", "ok": true, "rule": "R2", "why": "'this is (9)' but the value of hre is not (9)=habs (its head is not a local fact; also rests on hnorm)"}
 {"expect": "clean", "head": "946f561c", "id": "r2-221-data-witness", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "clean", "head": "946f561c", "id": "r1z-stale-pass", "ok": true, "rule": "R1", "why": "clean"}

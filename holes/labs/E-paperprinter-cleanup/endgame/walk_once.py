@@ -4,7 +4,7 @@ per-proof memo tables off (they are opened by `ApmPaperPrinter.proof_walk`, whic
 through and the checks did not), so a record cost two uncached walks.
 
 walk(row, constants) -> (layouts, sentences): every Step list `_layout` laid out (the last is the
-proof's final list) and the sentence `_sentence` made for each Step, by id(step).  The result, or
+proof's final list) of the render's LAST pass, and the sentence `_sentence` made for each Step, by id(step).  The result, or
 the exception the walk raised (a timeout included), is kept for the record last walked, so the
 second check reuses it instead of walking again."""
 RULE = None
@@ -62,9 +62,19 @@ def _walk(row, constants):
         sentences[id(step)] = out
         return out
 
-    R._gather_prelude, R._sentence = gp, sentence
+    orig_pass = R._proof_body_pass
+
+    def one_pass(*a, **k):
+        # R1Z-OFF (claude-26, 2026-11-29): since W4-LOCAL the render may run a second pass (a fact
+        # numbered but cited by no printed line is excluded and the body re-rendered).  The page is
+        # the last pass; an earlier pass's Steps carry stale numbers, so keep only the last.
+        cap.clear()
+        sentences.clear()
+        return orig_pass(*a, **k)
+
+    R._gather_prelude, R._sentence, R._proof_body_pass = gp, sentence, one_pass
     try:
         ApmPaperPrinter.proof_walk(ci, layer, source, const_table=table, dep_table=_MOD["__lib__"])
     finally:
-        R._gather_prelude, R._sentence = orig_gp, orig_s
+        R._gather_prelude, R._sentence, R._proof_body_pass = orig_gp, orig_s, orig_pass
     return (cap, sentences) if cap else None
