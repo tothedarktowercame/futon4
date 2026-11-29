@@ -108,7 +108,12 @@ reason, and the reason given is what justifies it and points to a fact on the pa
   the form is "by Lemma k"); **R1.2 inner** 5,175 (5,117 not-premise; the walk does not record
   lemmas used inside a term). The head part includes compiler auxiliaries the check should exclude
   (b94J01 `…_unary`, t00J07 `attachRel.casesOn`): a precision fix to check_R1 comes before a build.
-  The inner part needs a design decision first: which inner uses a reader expects named.
+  Decided (Joe, 2026-11-29, via claude-27): every inner use is named, R1.2 as written: "we can always
+  hide or compress such references later as a stylistic measure ... however only if we gather the
+  info can we do this judiciously." Two packets: (a) the walk records on each Step every module
+  lemma its term uses, with its path (direct argument / automation argument / inside a rewrite /
+  under a binder); (b) the printer names them. If one pass over the term can also collect the local
+  facts of R1.1 not-premise (same cause), (a) serves both.
 - **R1.3** retired into R2.1.2 (V measure).
 - **R1.4** No placeholder "a library lemma". V 0. ready: closed.
 - **R1.5** retired into R2.1.1 (V measure: a fact with no reason whose proof is a named library
