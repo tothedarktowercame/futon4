@@ -47,7 +47,11 @@ def measure(head_dir, S):
             sid = S.flag(r["rule"], r["reason"])
             k = (r["module"], r["declaration"])
             if sid and k in pages:
-                pages[k]["v"][S.counted(sid)] += 1
+                sid = S.counted(sid)
+                # a deferred sub-rule (V1.3: library lemmas cited by name until their readings, Joe
+                # 2026-11-29) is completeness still owed, like a gap, not a wrong sentence
+                deferred = S.by_id.get(sid, {}).get("status") == "deferred"
+                pages[k]["g" if deferred else "v"][sid] += 1
     levels = {}
     lp = os.path.join(head_dir, "grammar-ledger.tsv")
     if os.path.exists(lp):
