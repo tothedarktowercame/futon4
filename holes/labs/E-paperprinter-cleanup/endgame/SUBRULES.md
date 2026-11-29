@@ -146,7 +146,10 @@ gap-proof-classes.json); subrules.py assigns it one class row (measure gapclass)
 R2.1.1-.5. A packet fixes one class at every site. Projected G at q312 from the 320-page sample:
 - **R2.1.a** lemma ~3,960: "by Lemma k" / the lemma's reading; precondition: the head has a citation
   reading or number and its instantiated statement is the claim. Split by namespace first.
-- **R2.1.b** trans ~1,520: "combining (i) and (j)"; both sides non-rfl, typed middle term shared.
+- **R2.1.b** trans ~1,520, "A rewrite chain names the lemmas it rewrites with": "rewriting with L₁
+  and L₂". W4-TRANS found 0 of 100 sample trans gaps combine two numbered facts: they are simp/rw
+  proof terms (30 one lemma + eq_self, now classed lemma by c0efef163; 26 several lemmas + eq_self;
+  9 lemma chains). GRAMMAR.md rejects "by simplification", so the form waits on R2.1.a's readings.
 - **R2.1.c** local ~1,130: "this is (n)"; the head is a bound fact Step in scope.
 - **R2.1.d** rfl ~1,020: "by definition", or not printed when both sides print the same.
 - **R2.1.e** constructor ~780: "since A and B" (And.intro) / "witnessed by w" (Exists.intro).
@@ -156,6 +159,9 @@ R2.1.1-.5. A packet fixes one class at every site. Projected G at q312 from the 
 - **R2.1.i** field ~120: "since x ∈ S" (Subtype.property).
 - **R2.1.j** filter ~110: "eventually …, by (i)".
 - **R2.1.k** unrecorded / other:* ~330: instrumentation, not a form (record the row's term).
+- **R2.1.m** congr ~29/100 of trans, "A congruence step says what it applies the equation to".
+- **R2.1.n** local_rewrite ~6/100 of trans, "from (i), rewriting with L"; waits on R2.1.a readings.
+  m and n count under trans until gap_class emits those families (wordings recorded 2026-11-29).
 - **R2.1.l** the remaining classes (each under ~100). Each becomes its own sub-rule when it is
   fixed. A remainder of fewer than ~10 flags is easy to fix and may need its own rule, but it is
   never a raw "exception" to some other rule (Joe 2026-11-29).

@@ -25,7 +25,7 @@ R2.1.3	R2	active		An extensionality step names its pointwise reason.	gap	extensi
 R2.1.4	R2	active		A closing step gives its reason.	gap	closing step has no typed reason	
 R2.1.5	R2	active		A computation is shown as a typed evaluation.	gap	no typed reason for this computation	
 R2.1.a	R2	active		A step proved by a library or module lemma cites it.	gapclass	lemma	SPLIT-R21 projected ~3,960 at q312; split further by namespace
-R2.1.b	R2	active		A step proved by transitivity combines the two facts it chains.	gapclass	trans	~1,520
+R2.1.b	R2	active		A rewrite chain names the lemmas it rewrites with.	gapclass	trans	~1,520 (W4-TRANS: simp/rw proof terms, 0 of 100 combine two numbered facts); form "rewriting with L1 and L2", after R2.1.a readings
 R2.1.c	R2	active		A step that is a hypothesis in scope says which one.	gapclass	local	~1,130
 R2.1.d	R2	active		A step that holds by definition says so, or is not printed when both sides print the same.	gapclass	rfl	~1,020
 R2.1.e	R2	active		A conjunction or a witness gives each component's reason.	gapclass	constructor	~780
@@ -36,6 +36,8 @@ R2.1.i	R2	active		A membership fact from a subtype says what it is a member of.	
 R2.1.j	R2	active		An eventual fact names the fact it follows from.	gapclass	filter	~110
 R2.1.k	R2	active		The walk records the proof term of every gap step (instrumentation).	gapclass	unrecorded|other:.*	~330; not a form: the walk must record the term first
 R2.1.l	R2	active		Remaining proof classes (each under ~100 at q312).	gapclass	abel|bound|cases|contradiction|contrapose|decide|definition|ext|field_simp|gcongr|induction|linear_combination|norm_num|omega|positivity|projection|push_neg|simp|transport	split into their own sub-rules as they are fixed; each is a rule, not an exception (Joe 2026-11-29)
+R2.1.m	R2	active		A congruence step says what it applies the equation to.	gapclass	congr	~29 of 100 sample trans gaps; counted under trans until gap_class emits congr
+R2.1.n	R2	active		A step from a local fact names it and the lemmas it rewrites with (from (i), rewriting with L).	gapclass	local_rewrite	~6 of 100 sample trans gaps; after R2.1.a readings; counted under trans until gap_class emits local_rewrite
 R2.2.1	R2	active		'this is (n)' cites a fact the value uses.	flag:R2	^'this is	
 R2.2.2	R2	active		'by definition of x' covers what the value uses.	flag:R2	^'by definition of	
 R2.2.3	R2	active		A cited (n) is used by the value.	flag:R2	^cites \(	
