@@ -71,7 +71,7 @@ L1.3	L1	active		A rewrite piece belongs to its sentence's goal (check_L1 c).	fla
 V1.1	V1	active		No Lean name cut into words.	flag:V1	^name words	
 V1.2	V1	active		No raw Lean name.	flag:V1	^raw name	
 V1.3	V1	deferred		A library lemma cited by its Lean name gets a reading.	flag:V1	^named citation	W4-LEMMA prints \leanref{\texttt{N}}{N} for a library lemma with no reading; readings deferred until everything else is done (Joe 2026-11-29)
-V1.4	V1	deferred		A module lemma the page never numbers gets a reading.	flag:V1	^module lemma by name	claude-16 2026-11-29 from W5-R1USE-b (claude-22: 121 of 129 remaining R1.2 flags): an unnumbered module lemma with no reading is cited with the same \\leanref{\\texttt{N}}{N} marker as V1.3 and counted here, apart from library lemmas; module vs library is decided on the record's declaration data, not the name; readings go in citation-readings.json
+V1.4	V1	deferred		A module lemma the page never numbers gets a reading.	flag:V1	^module lemma by name	claude-16 2026-11-29 from W5-R1USE-b (claude-22: 121 of 129 remaining R1.2 flags): an unnumbered module lemma with no reading is cited with the same \leanref{\texttt{N}}{N} marker as V1.3 and counted here, apart from library lemmas; module vs library is decided on the record's declaration data, not the name; readings go in citation-readings.json
 T1.1	T1	active		Grouping read by ordinary precedence is the term's.	flag:T1	^read by ordinary precedence	
 T1.2	T1	active		No minus sign directly before a negation.	flag:T1	minus sign directly before	
 T1.3	T1	active		A pointwise power applied to an argument prints as the power of the value.	flag:T1	^a pointwise power applied	
