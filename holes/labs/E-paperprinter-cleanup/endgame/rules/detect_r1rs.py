@@ -217,7 +217,7 @@ def run_module(args):
         table = {c.name.dotted(): c for c in constants}
         layer = with_module_namespaces(project_display_layer("apm-proofs", home=T.REPO), constants)
         pid = module.split(".")[1]
-        lib = LibraryStatements(T.LIBRARY)
+        lib = LibraryStatements(__import__("pathlib").Path(__import__("os").environ["MFUTON_TYPED_TEST_LIBRARY"]))
     except Exception as exc:
         return [dict(module=module, error="load: " + repr(exc)[:200])]
     for decl in decls:

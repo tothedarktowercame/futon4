@@ -21,7 +21,7 @@ def _module(module, constants):
         table = constants(module)
         layer = with_module_namespaces(project_display_layer("apm-proofs", home=T.REPO), list(table.values()))
         if "__lib__" not in _MOD:
-            _MOD["__lib__"] = LibraryStatements(T.LIBRARY)
+            _MOD["__lib__"] = LibraryStatements(__import__("pathlib").Path(__import__("os").environ["MFUTON_TYPED_TEST_LIBRARY"]))
         for k in [k for k in _MOD if k != "__lib__"]:  # one module at a time: shards are module-sorted
             del _MOD[k]
         hit = _MOD[module] = (table, layer, T.SOURCE / module.split(".")[1] / "lean/Main.lean")

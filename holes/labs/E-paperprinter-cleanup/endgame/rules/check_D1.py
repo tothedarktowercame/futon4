@@ -54,7 +54,7 @@ def _module_env(module, constants):
     layer = with_module_namespaces(project_display_layer("apm-proofs", home=T.REPO), list(table.values()))
     pid = module.split(".")[1]
     if "lib" not in _cache:
-        _cache["lib"] = LibraryStatements(T.LIBRARY)
+        _cache["lib"] = LibraryStatements(__import__("pathlib").Path(__import__("os").environ["MFUTON_TYPED_TEST_LIBRARY"]))
     env = (table, layer, T.SOURCE / pid / "lean/Main.lean")
     if len(_cache) > 6:
         for k in [k for k in _cache if k != "lib"][:3]:

@@ -78,7 +78,7 @@ def _module(module, constants):
         layer = with_module_namespaces(project_display_layer("apm-proofs", home=T.REPO), list(table.values()))
         lib = _MOD.get("__lib__")
         if lib is None:
-            lib = _MOD["__lib__"] = LibraryStatements(T.LIBRARY)
+            lib = _MOD["__lib__"] = LibraryStatements(__import__("pathlib").Path(__import__("os").environ["MFUTON_TYPED_TEST_LIBRARY"]))
         hit = _MOD[module] = (table, layer, lib, T.SOURCE / module.split(".")[1] / "lean/Main.lean")
     return hit
 
