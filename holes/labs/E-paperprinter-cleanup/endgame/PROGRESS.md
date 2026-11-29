@@ -1,17 +1,17 @@
-# PaperPrinter residual — 2026-11-28
+# PaperPrinter residual — 2026-11-29
 
 **Status: rendering works; informalisation validation is in progress** (`READINESS.md`: six gates, one met). The ink figures below are an audit surface, not a share of correct proofs.
 
 ## Finish line
 
 - Frozen classes: **71**: 30 done, 2 not defects, 34 open, 5 unknown.
-- Corpus gate: 8,778 records; accepted head with a full census: `fa24ff83`.
+- Corpus gate: 8,778 records; accepted head with a full census: `81f70fde`.
 - Proof errors: 0 at the accepted head. Performance class: closed.
 - N1 (rows with an empty reason): **0 records** at this head, down from 1,035 records at the full-corpus freeze.
 - C4 (blocks with a repeated left side, scanner count): **0 records**.
-- Residual ink (audit surface; 29/39 open-or-unknown classes have markup, extractor precision not yet reviewed): **0.398%** of reader-visible proof-source characters, in 33 records; see `INK.md`.
-- Ink change since `c8415d75`: union +0.138 points; C6 +5 records, C16 +10 records, C26 +1 records.
-- Largest colors: P-claim-binders-unintroduced 0.22%, C16 0.12%, P-missing-subproof 0.03%, C26 0.02%.
+- Residual ink (audit surface; 29/39 open-or-unknown classes have markup, extractor precision not yet reviewed): **0.257%** of reader-visible proof-source characters, in 17 records; see `INK.md`.
+- Ink change since `fa24ff83`: union -0.141 points; C6 -5 records, C16 -10 records, C26 -1 records.
+- Largest colors: P-claim-binders-unintroduced 0.22%, P-missing-subproof 0.03%, C23 0.01%, P-second-without-first 0.00%.
 
 ## Work now
 

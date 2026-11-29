@@ -43,8 +43,14 @@ W = re.compile(r"(?<![\\A-Za-z])[A-Za-z][A-Za-z0-9']*(?:[._][A-Za-z][A-Za-z0-9']
                r"|\\operatorname\{[a-z]+ [a-z ]+\}|\bmatch \d|\bself\b|\.\d\b")
 ALLOW = {"a.e", "C_b"}
 
+#: claude-16, 2026-11-29: a gap marker's id (``\\grammargap{R2.1.1}{why}``) is a sub-rule number, not
+#: page text; since q312 the ids carry dots and ``\.\d`` read them as Lean projections (C7 +36%).
+GAP_ID = re.compile(r"\\grammargap\{[^{}]*\}")
+
+
 def hits(text):
-    text = re.sub(r"\\seqsplit\{([^}]*)\}", r"\1", visible(text or ""))
+    text = GAP_ID.sub(r"\\grammargap{}", visible(text or ""))
+    text = re.sub(r"\\seqsplit\{([^}]*)\}", r"\1", text)
     return {h for h in W.findall(text) if h not in ALLOW}
 
 def main(path):

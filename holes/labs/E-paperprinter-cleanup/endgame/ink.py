@@ -21,7 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from leanism_scan_p1 import hits, visible
+from leanism_scan_p1 import GAP_ID, hits, visible
 from scan import align_rows
 
 PALETTE = {
@@ -256,10 +256,13 @@ def class_intervals(text, declaration=None):
             if cls == "C23" and c23_proved_by_display(text, hit.start()):
                 continue
             found[cls].append(paragraph(text, hit.start(), hit.end()))
+    gap_ids = [(m.start(), m.end()) for m in GAP_ID.finditer(text)]
     for word in hits(text):
         if LOCAL.match(word):
             continue
         for hit in re.finditer(re.escape(word), text):
+            if any(a <= hit.start() < b for a, b in gap_ids):
+                continue  # inside a gap marker's sub-rule id, not page text
             found["C7"].append(paragraph(text, hit.start(), hit.end()))
     for block in ALIGN.finditer(text):
         rows = [r.strip() for r in align_rows(block.group(1)) if r.strip()]
