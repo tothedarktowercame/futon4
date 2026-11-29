@@ -192,6 +192,21 @@ def _line(text, pos):
     return text[a:b if b >= 0 else len(text)]
 
 
+_TT = re.compile(r"\\texttt\{((?:[^{}\\]|\\_)+)\}\Z")
+
+
+def _named_citation(disp, target):
+    """W4-LEMMA's deferred form (Joe 2026-11-29: library lemmas with no reading are cited by name for
+    now): the display is exactly \\texttt{<the target's own name>}.  Counted as its own sub-rule
+    (sub-rule V1.3, deferred until the end), not as V1.2 raw name."""
+    m = _TT.match(disp)
+    if not m:
+        return False
+    name, full = m.group(1).replace("\\_", "_"), _printer()[1]._erase_private_prefix(target)
+    # the printer drops an opened namespace (MeasureTheory.Integrable.indicator -> Integrable.indicator)
+    return name in (target, full) or full.endswith("." + name)
+
+
 def check(row, const, constants):
     proof = row.get("proof") or ""
     body = row.get("body") or ""
@@ -205,8 +220,13 @@ def check(row, const, constants):
         hits.append({"reason": reason, "anchor": _line(proof, pos) if field == "proof" else ""})
 
     for field, text in (("body", body), ("proof", proof)):
+        named = []
         for start, end, disp, target, _k in _anchors(text):
             if not target or target.startswith("local:"):
+                continue
+            if _named_citation(disp, target):
+                named.append((start, end))
+                add(f"named citation: {target} is cited by its Lean name (library lemma, reading deferred)", field, start)
                 continue
             st = _status(target)
             if st is None:
@@ -235,7 +255,10 @@ def check(row, const, constants):
             add("raw name: \\seqsplit marker (the printer's unruled-name fallback) on the page", field, m.start())
         tagged = {t for _s, _e, _d, t, _k in _anchors(body + proof) if t and not t.startswith("local:")}
         if True:
-            outside = _outside_targets(text)
+            blank = text
+            for a, b in reversed(named):
+                blank = blank[:a] + " " * (b - a) + blank[b:]
+            outside = _outside_targets(blank)
             for c in (_term_consts(const) if const is not None else set()) | tagged:
                 if "." not in c or c.startswith("_private") or "._" in c:
                     continue
