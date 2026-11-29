@@ -146,6 +146,9 @@ gap-proof-classes.json); subrules.py assigns it one class row (measure gapclass)
 R2.1.1-.5. A packet fixes one class at every site. Projected G at q312 from the 320-page sample:
 - **R2.1.a** lemma ~3,960: "by Lemma k" / the lemma's reading; precondition: the head has a citation
   reading or number and its instantiated statement is the claim. Split by namespace first.
+  Joe 2026-11-29: a library lemma with no reading is cited by its Lean name for now
+  (`\leanref{\texttt{N}}{N}`, counted per census by that mark); readings of Mathlib are deferred
+  until everything else is done, since they would mean reading Mathlib recursively.
 - **R2.1.b** trans ~1,520, "A rewrite chain names the lemmas it rewrites with": "rewriting with L₁
   and L₂". W4-TRANS found 0 of 100 sample trans gaps combine two numbered facts: they are simp/rw
   proof terms (30 one lemma + eq_self, now classed lemma by c0efef163; 26 several lemmas + eq_self;
