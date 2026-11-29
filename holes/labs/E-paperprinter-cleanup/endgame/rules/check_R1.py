@@ -59,6 +59,9 @@ import re
 from mfuton.lean.latex_pp import _expr
 
 RULE = "R1"
+#: CHK-R1Z: run the per-Step listed-premise pass (env R1_LISTED=0 turns it off)
+import os as _os
+LISTED = _os.environ.get("R1_LISTED", "1") != "0"
 
 ANCHOR = re.compile(r"\\leanref\{\}\{local:([^}]*)\}")
 TAG = re.compile(r"⟦(\d+)⟧")
@@ -389,7 +392,7 @@ def _walk_steps(row, constants):
             if id(st) not in seen:
                 seen.add(id(st))
                 every.append(st)
-    return every, list(layouts[-1])
+    return every, list(layouts[-1]), layouts, _sentences
 
 
 def _premise_keys(step):
@@ -410,7 +413,7 @@ def _premise_keys(step):
 def _matching_steps(walked, name, is_main, shown):
     if walked is None:
         return []
-    every, root = walked
+    every, root = walked[0], walked[1]
     if is_main:
         return [st for st in root if getattr(st, "name", "") not in shown]
     return [st for st in every if getattr(st, "name", "") == name]
@@ -458,6 +461,146 @@ def _terminal_head(value):
 def _position(cands, c):
     heads = {_terminal_head(v) for v, _nm in cands}
     return "head" if _strip(c) in heads else "inner"
+
+
+# ---- CHK-R1Z (claude-22, 2026-11-29): listed premises the sentence leaves out ----------------------
+# The zone test above counts (n) cited when ANY line of the zone cites it, so a sentence that drops a
+# premise the walk listed on its own Step passes whenever another line of the same zone cites (n) (a
+# part with no block, a rewrite fact, an auxiliary closer, a case split: all inside the main zone or a
+# claim's zone).  This pass decides per Step, on typed data: the Step's numbered premises (the walk's
+# `premises` / `head_premises`, after the labeller), less the numbers the Steps of its block cite (a
+# heading with a block cites only what its block does not: claude-19's descendant rule) and the
+# numbers its own rewrite rows cite (their `premise_steps` tags).  The page text is used only to find
+# the Step's line (its walk sentence, with any citation clause taken out) and to read what that line
+# and its display block cite.
+_USING = re.compile(r"(?:\s*—\s*|,\s*)using (?:\(\d+\)(?:,? and |, )?)+")
+_LINE_TAG = re.compile(r"\s*⟦\d+⟧\s*$")
+
+
+def _locate_key(text):
+    t = text.split("\n")[0]
+    t = re.sub(r"^\\item ", "", t.strip())
+    t = _LINE_TAG.sub("", t)
+    t = _USING.sub("", t)
+    return re.sub(r"\s+", " ", t).strip().rstrip(".:")
+
+
+def _numbered(ps):
+    out = set()
+    for p in ps or ():
+        if isinstance(p, str) and len(p) > 2 and p[0] == "(" and p[-1] == ")" and p[1:-1].isdigit():
+            out.add(p[1:-1])
+        elif getattr(p, "tag", 0) and getattr(p, "tag", 0) > 0 and not isinstance(p, str):
+            out.add(str(p.tag))
+    return out
+
+
+def _row_cited(step):
+    nums = set()
+    for piece in [step, *(getattr(step, "rewrite_pieces", ()) or ())]:
+        for row in getattr(piece, "rewrite_chain", ()) or ():
+            for pr in getattr(row, "premise_steps", ()) or ():
+                if getattr(pr, "tag", 0) and pr.tag > 0:
+                    nums.add(str(pr.tag))
+    return nums
+
+
+def _block_of(lst, i):
+    d = getattr(lst[i], "depth", 0)
+    out = []
+    for st in lst[i + 1:]:
+        if getattr(st, "depth", 0) <= d:
+            break
+        out.append(st)
+    return out
+
+
+def _form(step, has_block):
+    if getattr(step, "auxiliary_proof_class", ""):
+        return "aux closer"
+    if has_block:
+        return "heading with a block"
+    if step.kind in ("split", "cases") or getattr(step, "species", "") in ("cases", "structural_cases"):
+        return "split"
+    if step.kind == "part":
+        return "part with no block"
+    if getattr(step, "rewrite_chain", None) or getattr(step, "rewrite_pieces", None):
+        return "rewrite fact"
+    return "other"
+
+
+def _listed_premise_hits(walked, lines, tags, flagged_nums):
+    """[(reason, anchor)] for numbered premises a Step's own sentence leaves out (see above)."""
+    if walked is None or len(walked) < 4:
+        return [], 0
+    _every, _root, layouts, sentences = walked
+    keys = {}
+    for k, ln in enumerate(lines):
+        keys.setdefault(_locate_key(ln), []).append(k)
+    hits, unlocated, seen = [], 0, set()
+    for lst in layouts:
+        for i, st in enumerate(lst):
+            if id(st) in seen:
+                continue
+            seen.add(id(st))
+            if st.kind == "silent" or getattr(st, "case_closure", "") == "suppress":
+                continue
+            # `premises` only: `head_premises` of an assembling closer ("Both parts are shown") or a
+            # reduction ("It suffices to show") are the facts its parts / its continuation cite
+            want = _numbered(st.premises)
+            own = str(st.tag) if getattr(st, "tag", 0) else None
+            want.discard(own)
+            if not want:
+                continue
+            sent = sentences.get(id(st))
+            if not sent:
+                continue
+            at = keys.get(_locate_key(sent))
+            if not at:
+                unlocated += 1
+                continue
+            block = _block_of(lst, i)
+            blk = set()
+            for d in block:
+                if d.kind == "silent" or getattr(d, "case_closure", "") == "suppress":
+                    continue
+                blk |= _numbered(d.premises) | _numbered(getattr(d, "head_premises", ())) | _row_cited(d)
+            want -= blk | _row_cited(st)
+            if not want:
+                continue
+            best = None
+            # a line that already prints a grammar gap is counted by R2.1 (no typed reason), not here
+            at = [k for k in at if "\\grammargap{" not in lines[k]]
+            if not at:
+                continue
+            for k in at:
+                zone = lines[k:_zone_end_align(lines, k)]
+                text = "\n".join(zone)
+                nums, _c, _d = _cited(text)
+                restated = _restated(text)
+                miss = {n for n in want if n not in nums
+                        and not (tags.get(n) and STATEMENTS.get(tags[n]) in restated)}
+                if best is None or len(miss) < len(best[0]):
+                    best = (miss, lines[k])
+            miss, anchor = best
+            for n in sorted(miss, key=int):
+                key = (n, anchor)
+                if key in seen or key in flagged_nums:
+                    continue
+                seen.add(key)
+                hits.append((f"step {st.name or '?'}: uses ({n})={tags.get(n, '?')}, not cited, walk: premise, "
+                             f"listed: {_form(st, bool(block))}", anchor))
+    return hits, unlocated
+
+
+def _zone_end_align(lines, i):
+    """Index after line i and the display block (align) right after it: a sentence's own rows."""
+    j = i + 1
+    if j < len(lines) and lines[j].startswith("\\begin{align"):
+        while j < len(lines) and not lines[j].startswith("\\end{align"):
+            j += 1
+        j += 1
+    return j
 
 
 def check(row, const, constants):
@@ -564,7 +707,7 @@ def check(row, const, constants):
                 names, body = names + (_expr.binder_name(body) or "_",), _expr.binder_body(body)
         judge(decl.split(".")[-1], [(body, names)], main_lines, "", is_main=True)
     walked = None
-    if any(kind for *_x, kind, _a in pending):
+    if any(kind for *_x, kind, _a in pending) or LISTED:
         walked = _walk_steps(row, constants)
     for name, is_main, cands, anchor, reason, kind, arg in pending:
         if kind == "fact":
@@ -574,6 +717,14 @@ def check(row, const, constants):
             reason += (", position: " + _position(cands, arg)
                        + ", walk: " + _walk_lemma(_matching_steps(walked, name, is_main, shown), arg))
         hits.append({"reason": reason, "anchor": anchor})
+    if LISTED:
+        flagged = set()  # (n, anchor line) the zone test already flags: the same defect, not counted twice
+        for h in hits:
+            m = re.match(r"step .*: uses \((\d+)\)=", h["reason"])
+            if m:
+                flagged.add((m.group(1), h["anchor"]))
+        extra, _unloc = _listed_premise_hits(walked, lines, tags, flagged)
+        hits += [{"reason": r, "anchor": a} for r, a in extra]
     if unmeasured and not hits:
         return [{"reason": "unmeasured: " + "; ".join(unmeasured[:3]), "anchor": ""}]
     return hits
