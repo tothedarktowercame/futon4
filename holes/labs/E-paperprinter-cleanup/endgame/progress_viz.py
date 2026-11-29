@@ -15,7 +15,7 @@ Panels:
      whole problems.
 Reads HEAD_DIR/*h-k-NN.jsonl, rule-flags.jsonl, grammar-ledger.tsv; sub-rule assignment is subrules.py.
 """
-import collections, csv, glob, html, json, os, sys
+import collections, csv, glob, html, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -23,6 +23,10 @@ import subrules as SR  # noqa: E402
 
 FAMILY = {"B": "binding", "R": "reasons", "D": "derivation", "L": "language", "V": "vocabulary",
           "T": "typesetting"}
+
+
+#: a check's answer that it did not judge the page at all (as opposed to one fact on it)
+_WHOLE_PAGE = re.compile(r"re-walk cap|re-render failed|no elaborated value|laid out no Steps|check raised")
 
 
 def measure(head_dir, S):
@@ -39,10 +43,15 @@ def measure(head_dir, S):
                         sid = S.gap(mid, why)
                         if sid:
                             pg["g"][S.counted(sid)] += 1
+    unmeasured = set()  # (page, check) pairs a check could not decide (a re-walk over its cap, ...)
     with open(os.path.join(head_dir, "rule-flags.jsonl"), encoding="utf-8") as f:
         for line in f:
             r = json.loads(line)
-            if r["rule"] == "GAP" or r.get("unmeasured") in (True, "True") or r["reason"].startswith("unmeasured"):
+            if r["rule"] != "GAP" and (r.get("unmeasured") in (True, "True") or r["reason"].startswith("unmeasured")):
+                if _WHOLE_PAGE.search(r["reason"]):  # not a per-fact "unmeasured: fact h: ..."
+                    unmeasured.add(((r["module"], r["declaration"]), r["rule"]))
+                continue
+            if r["rule"] == "GAP":
                 continue
             sid = S.flag(r["rule"], r["reason"])
             k = (r["module"], r["declaration"])
@@ -82,7 +91,8 @@ def measure(head_dir, S):
         pstate["clean" if ss <= {"clean"} else "no violations" if "violations" not in ss else "violations"] += 1
     return {"head": os.path.basename(head_dir).removeprefix("head-"), "pages": len(pages), "state": state,
             "dist": dist, "sub_v": sub_v, "sub_g": sub_g, "flags_v": flags_v, "flags_g": flags_g, "levels": levels, "problems": len(prob),
-            "pstate": pstate}
+            "pstate": pstate, "page_flags": {k: pg["v"] + pg["g"] for k, pg in pages.items()},
+            "unmeasured": unmeasured}
 
 
 CSS = """
@@ -248,6 +258,22 @@ def flag_panel(heads, S):
     last = heads[-1]
     prev = heads[-2] if len(heads) > 1 else None
     rows = []
+    # like-for-like: the re-walk checks (D4, L1) skip a page whose census render ran over their cap,
+    # and render time moves with load, so the same page can be measured at one head and not the next.
+    # The change over pages present at both heads and measured there by the sub-rule's check.
+    check_of = {sid: chk for chk, pats in S.flag_rows.items() for sid, _p in pats}
+
+    def same_basis(sid):
+        if not prev:
+            return 0
+        chk = check_of.get(sid)
+        d = 0
+        for k, cb in last["page_flags"].items():
+            ca = prev["page_flags"].get(k)
+            if ca is None or (chk and ((k, chk) in prev["unmeasured"] or (k, chk) in last["unmeasured"])):
+                continue
+            d += cb.get(sid, 0) - ca.get(sid, 0)
+        return d
     for kind, fk, pk, what in (("flags", "flags_v", "sub_v", "check flags"), ("gaps", "flags_g", "sub_g", "gap markers")):
         ids = set(last[fk]) | (set(prev[fk]) if prev else set())
         for sid in ids:
@@ -255,8 +281,13 @@ def flag_panel(heads, S):
             b = last[fk].get(sid, 0)
             pa = prev[pk].get(sid, 0) if prev else 0
             pb = last[pk].get(sid, 0)
-            rows.append((kind, sid, a, b, pa, pb, what))
+            rows.append((kind, sid, a, b, pa, pb, what, same_basis(sid) if kind == "flags" else None))
     mx = max([max(r[2], r[3]) for r in rows] or [1]) or 1
+
+    def like(n):
+        if not prev or n is None:
+            return "<td></td>" if prev else ""
+        return f'<td style="color:var({"--good" if n < 0 else "--crit" if n > 0 else "--ink2"})">{n:+,}</td>'
 
     def bar(n, var):
         return (f'<div style="height:6px;margin:1px 0;border-radius:3px;background:var({var});'
@@ -268,14 +299,14 @@ def flag_panel(heads, S):
     ph = esc(prev["head"]) if prev else ""
     lh = esc(last["head"])
     head = ("<tr><th>sub-rule</th><th>kind</th>" + (f"<th>{ph}</th>" if prev else "") + f"<th>{lh}</th>"
-            + ("<th>change</th>" if prev else "") + (f"<th>pages {ph}</th>" if prev else "") + f"<th>pages {lh}</th>"
+            + ("<th>change</th><th>change, both measured</th>" if prev else "") + (f"<th>pages {ph}</th>" if prev else "") + f"<th>pages {lh}</th>"
             + ("<th>change</th>" if prev else "") + '<th style="width:30%">flags (grey: previous, blue: now)</th></tr>')
     body = []
-    for kind, sid, a, b, pa, pb, what in sorted(rows, key=lambda r: (r[3] - r[2], -r[3])):
+    for kind, sid, a, b, pa, pb, what, lk in sorted(rows, key=lambda r: (r[3] - r[2], -r[3])):
         stmt = S.by_id.get(sid, {}).get("statement", "")
         tip = f"<b>{esc(sid)}</b> · {esc(what)}<br>{esc(stmt)}"
         body.append(f'<tr data-tip="{esc(tip)}"><td>{esc(sid)}</td><td>{kind}</td>'
-                    + (f"<td>{a:,}</td>" if prev else "") + f"<td>{b:,}</td>" + delta(a, b)
+                    + (f"<td>{a:,}</td>" if prev else "") + f"<td>{b:,}</td>" + delta(a, b) + like(lk)
                     + (f"<td>{pa:,}</td>" if prev else "") + f"<td>{pb:,}</td>" + delta(pa, pb)
                     + "<td>" + (bar(a, "--grid") if prev else "") + bar(b, "--s1") + "</td></tr>")
     tf = lambda h, k: sum(h[k].values())
@@ -287,7 +318,9 @@ def flag_panel(heads, S):
     return ('<div class="card"><h2>Flags per sub-rule</h2><p class="sub">A page counts as violating until its last '
             'flag goes, so page counts hide most fixes. Here every flag and gap marker is counted, '
             + (f"{ph} against {lh}, " if prev else "") + 'largest fall first. A gap marker that becomes a citation '
-            'is a fall; a wrong sentence that becomes an honest gap is a check flag falling and a gap rising.</p>'
+            'is a fall; a wrong sentence that becomes an honest gap is a check flag falling and a gap rising. '
+            '"Change, both measured" counts only pages the sub-rule\'s check measured at both heads: the '
+            're-walk checks skip a page whose render ran over their time cap, which moves with load.</p>'
             + tiles + f"<table>{head}{''.join(body)}</table></div>")
 
 
