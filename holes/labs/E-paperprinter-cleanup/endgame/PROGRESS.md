@@ -5,13 +5,13 @@
 ## Finish line
 
 - Frozen classes: **71**: 30 done, 2 not defects, 34 open, 5 unknown.
-- Corpus gate: 8,778 records; accepted head with a full census: `946f561c`.
+- Corpus gate: 8,778 records; accepted head with a full census: `889ff380`.
 - Proof errors: 0 at the accepted head. Performance class: closed.
 - N1 (rows with an empty reason): **0 records** at this head, down from 1,035 records at the full-corpus freeze.
 - C4 (blocks with a repeated left side, scanner count): **0 records**.
-- Residual ink (audit surface; 29/39 open-or-unknown classes have markup, extractor precision not yet reviewed): **8.724%** of reader-visible proof-source characters, in 1615 records; see `INK.md`.
-- Ink change since `d6aabf87`: union +0.007 points; C7 +1 records.
-- Largest colors: C7 8.56%, P-claim-binders-unintroduced 0.22%, C16 0.10%, P-missing-subproof 0.03%.
+- Residual ink (audit surface; 29/39 open-or-unknown classes have markup, extractor precision not yet reviewed): **2.713%** of reader-visible proof-source characters, in 369 records; see `INK.md`.
+- Ink change since `946f561c`: union -6.011 points; C7 -1273 records, C16 +16 records, C17 +1 records, C21 +1 records, C26 +1 records, P-claim-binders-unintroduced -2 records.
+- Largest colors: C7 2.29%, P-claim-binders-unintroduced 0.21%, C16 0.21%, P-missing-subproof 0.03%.
 
 ## Work now
 

@@ -20,7 +20,7 @@ Two commands.
       The definition is frozen, so the states at two heads are comparable.
 
   suite.py state HEADDIR [--rows suite-rows.tsv] [--out DIR]
-      Reads HEADDIR's census records (q*-k-*.jsonl, field "proof" is the page) and rule-flags.jsonl
+      Reads HEADDIR's census records (*h-k-NN.jsonl, field "proof" is the page) and rule-flags.jsonl
       (GAP rows are the \\grammargap markers) and writes suite-<head>.tsv with a state per row, then
       prints the counts per rule.
 
@@ -224,7 +224,7 @@ def build(args):
     rows = []
     # census keys from the newest head, for the pin locator
     keys, pages = set(), defaultdict(list)
-    for fn in glob.glob(os.path.join(args.keys_head, "q*-k-*.jsonl")):
+    for fn in glob.glob(os.path.join(args.keys_head, "*h-k-[0-9][0-9].jsonl")):
         for l in open(fn):
             r = json.loads(l)
             keys.add((r["module"], r["declaration"]))
@@ -293,7 +293,7 @@ def build(args):
 # ---- state ------------------------------------------------------------------------------------
 def load_head(hd):
     recs = {}
-    for fn in sorted(glob.glob(os.path.join(hd, "q*-k-*.jsonl"))):
+    for fn in sorted(glob.glob(os.path.join(hd, "*h-k-[0-9][0-9].jsonl"))):
         for l in open(fn):
             r = json.loads(l)
             recs[(r["module"], r["declaration"])] = r.get("proof") or ""
