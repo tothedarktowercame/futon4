@@ -8,8 +8,10 @@ anchor carries tag n (⟦n⟧ on its line, or "(n)" after its statement), "\\lea
 
 Violations:
   * "by (n)" / "using (n)" where the name of (n) is not used by the value;
-  * "this is (n)" where the value does not use (n), or also rests on another fact the page tags, or on a
-    module lemma (library rewriting and transport are allowed: an unnamed library rewrite is R1);
+  * "this is (n)" where the value is not (n) by paper_proof_walk.restated.restates, the predicate the
+    printer uses to choose that form (R22-1): its head is not (n), or it is rewritten along another fact
+    the page shows (tagged or not), or along a module lemma, or, headed elsewhere, it uses a fact other
+    than (n) as a proof (library rewriting and transport are allowed: an unnamed library rewrite is R1);
   * hidden intermediaries (have binders the page never anchors) count as what they were built from;
   * "by Lemma k" where the value never mentions that constant.
   * "by definition of X" where the value's proof sub-terms use lemmas other than transport plumbing
@@ -23,6 +25,7 @@ returns "unmeasured".
 import re
 
 from mfuton.lean.latex_pp import _expr
+from mfuton.lean.blueprint_render.paper_proof_walk import restated as _restated
 
 RULE = "R2"
 
@@ -229,76 +232,31 @@ def _module_lemmas(consts, module_constants, decl):
     return out
 
 
-TRANSPORT = {"Eq.mp", "Eq.mpr", "cast"}
+def _scope(nm, binds, shown, tagged, mod_consts, decl):
+    """R22-1: this record's naming of a value's locals, for paper_proof_walk.restated."""
+    nm = tuple(nm)
 
+    def key(i):
+        return nm[-(i + 1)] if 0 <= i < len(nm) else None
 
-def _this_is(value, names):
-    """(head local, rewrite parts) of a value read as "this is (n)": the value is the fact (n), possibly
-    applied (instantiated, side conditions as arguments), possibly transported along rewrites.
-    Strips lambdas, mdata, `id x`, `id (fun h => B) a` (show/simpa: the binder is (n) again),
-    congrArg/congrFun, and Eq.mp/Eq.mpr/cast (whose equation proofs are the rewrite parts)."""
-    x, nm, parts = value, tuple(names), []
-    for _ in range(64):
-        c = _expr.ctor_of(x)
-        if c == "mdata":
-            x = _expr.mdata_child(x)
-            continue
-        if c == "lam":
-            nm, x = nm + (_expr.binder_name(x) or "_",), _expr.binder_body(x)
-            continue
-        if c == "letE":  # have-chain (e.g. inside show ... from): the step is the chain's last term
-            nm, x = nm + (_expr.binder_name(x) or "_",), _expr.binder_body(x)
-            continue
-        if c != "app":
-            break
-        head, args = _expr.app_spine(x)
-        hn = _expr.const_name(head) if _expr.ctor_of(head) == "const" else None
-        expl = [a for a, bi in args if _expr.binder_info_name(bi) == "default"]
-        if hn == "letFun" and len(args) >= 4 and _expr.ctor_of(args[3][0]) == "lam":
-            lam = args[3][0]
-            nm, x = nm + (_expr.binder_name(lam) or "_",), _expr.binder_body(lam)
-            continue
-        if hn == "id" and expl:
-            if len(expl) >= 2 and _expr.ctor_of(expl[0]) == "lam":
-                lam = expl[0]  # (fun h => B) a: B with h := a; h is named like the fact it receives
-                nm, x = nm + (_expr.binder_name(lam) or "_",), _expr.binder_body(lam)
-                parts.extend((a, nm[:-1]) for a in expl[1:])
-                continue
-            x = expl[0]  # id x a b: x applied to a b
-            continue
-        if hn in TRANSPORT and len(expl) >= 2:
-            # Eq.mp/Eq.mpr/cast (h : α = β) (a : α): a is transported; further arguments apply the result
-            parts.append((expl[0], nm))
-            x = expl[1]
-            continue
-        if hn == "Eq.symm" and expl:
-            x = expl[0]
-            continue
-        if hn == "Eq.trans" and len(expl) >= 2:
-            # one side is the fact (a local), the other a rewrite: follow the side headed by a local
-            heads = [_this_is(a, nm)[0] for a in expl[:2]]
-            k = 1 if heads[1] is not None and heads[0] is None else 0
-            if heads[k] is not None:
-                parts.append((expl[1 - k], nm))
-                x = expl[k]
-                continue
-        if hn in ("Iff.mp", "Iff.mpr") and expl:
-            x = expl[0]  # (n) used as an iff, applied to its side argument
-            continue
-        if hn in ("congrArg", "congrFun", "congrArg'", "congrFun'"):
-            proofs = [a for a in expl if _expr.is_proof(a) is not False and _expr.ctor_of(a) != "lam"]
-            if proofs:
-                x = proofs[-1] if hn.startswith("congrArg") else proofs[0]
-                continue
-        break
-    head = _expr.app_spine(x)[0] if _expr.ctor_of(x) == "app" else x
-    while _expr.ctor_of(head) == "mdata":
-        head = _expr.mdata_child(head)
-    if _expr.ctor_of(head) == "bvar":
-        i = _expr.bvar_index(head)
-        if i < len(nm):
-            return nm[-(i + 1)], parts
-    return None, parts
+    def expand(keys):
+        out = set()
+        for n in keys:
+            if n in shown or n not in binds:
+                out.add(n)
+            else:
+                for v, vn in binds[n]:
+                    out |= _expanded_proofs(v, vn, binds, shown)
+        return sorted(out)
+
+    def alias(k):
+        if k in shown or k not in binds:
+            return None
+        av, anm = binds[k][0]
+        return av, _scope(anm, binds, shown, tagged, mod_consts, decl)
+
+    return _restated.Scope(key=key, expand=expand, alias=alias, tagged=lambda k: k in tagged or k in shown,
+                           module_lemma=lambda n: bool(_module_lemmas({n}, mod_consts, decl)))
 
 
 _PLOC_CACHE = {}
@@ -346,43 +304,6 @@ def _expanded_proofs(value, names, binds, shown, depth=0):
             continue
         for v, nm in binds[n]:
             out |= _expanded_proofs(v, nm, binds, shown, depth + 1)
-    return out
-
-
-_REWRITE_WRAPPERS = {"congrArg", "congrFun", "congrArg'", "congrFun'", "propext", "id", "Eq.symm",
-                     "of_eq_true", "eq_true", "Eq.trans", "congr", "Iff.symm"}
-
-
-def _rewrite_heads(value, names):
-    """What a rewrite step rewrites WITH: the constant or local heading its equation, through congrArg/
-    congrFun/propext/id/Eq.symm/Eq.trans.  The arguments of that head (side conditions: abs_of_pos hw,
-    div_lt_iff₀ … hw_pos) are not rewrites."""
-    out, work = set(), [(value, tuple(names))]
-    for _ in range(256):
-        if not work:
-            break
-        x, nm = work.pop()
-        c = _expr.ctor_of(x)
-        if c == "mdata":
-            work.append((_expr.mdata_child(x), nm))
-            continue
-        if c == "lam":
-            work.append((_expr.binder_body(x), nm + (_expr.binder_name(x) or "_",)))
-            continue
-        head = _expr.app_spine(x)[0] if c == "app" else x
-        hc = _expr.ctor_of(head)
-        if hc == "const":
-            hn = _expr.const_name(head)
-            if hn in _REWRITE_WRAPPERS and c == "app":
-                expl = [a for a, bi in _expr.app_spine(x)[1] if _expr.binder_info_name(bi) == "default"]
-                proofs = [a for a in expl if _expr.is_proof(a) is not False]
-                work.extend((a, nm) for a in (proofs or expl))
-                continue
-            out.add(hn)
-        elif hc == "bvar":
-            i = _expr.bvar_index(head)
-            if i < len(nm):
-                out.add(nm[-(i + 1)])
     return out
 
 
@@ -523,34 +444,20 @@ def check(row, const, constants):
             verdicts = []
             for (locs, consts), (v, nm) in zip(uses, cands):
                 if len(targets) == 1:
-                    head, parts = _this_is(v, nm)
-                    for _ in range(4):  # a hidden alias (e.g. hαeval := hα ...) is what it was built from
-                        if head is None or head in shown or head == targets[0] or head not in binds:
-                            break
-                        hv, hnm = binds[head][0]
-                        head, more = _this_is(hv, hnm)
-                        parts = parts + more
+                    # R22-1: the predicate is the printer's own (paper_proof_walk.restated), on this
+                    # record's binder names
+                    vd = _restated.restates(v, targets[0], _scope(nm, binds, shown, tagged, mod_consts,
+                                                                    row["declaration"]), self_key=name)
                     why = []
-                    if head != targets[0]:
-                        # not (n) itself: still "(n) plus library reasoning" when (n) is the only fact
-                        # the value rests on and no module lemma is used (e.g. linarith from (n))
-                        pf = _expanded_proofs(v, nm, binds, shown) - {name}
-                        mods = _module_lemmas(consts, mod_consts, row["declaration"])
-                        if not (targets[0] in pf and not (pf - set(targets)) and not mods):
-                            other = sorted(pf - set(targets))
-                            why.append(f"is not ({cites[0]})={targets[0]} (its head is {head or 'not a local fact'}"
-                                       + (f"; also rests on {', '.join(other[:3])}" if other else "")
-                                       + (f"; uses module lemma {', '.join(sorted(mods)[:2])}" if mods else "") + ")")
-                    else:
-                        for pv, pn in parts:
-                            rh = _rewrite_heads(pv, pn)
-                            o = sorted({t for h in rh for t in _expanded({h}, binds, shown)} & tagged
-                                       - set(targets) - {name})
-                            ml = sorted(_module_lemmas(rh, mod_consts, row["declaration"]))
-                            if o:
-                                why.append(f"rewrites with tagged {', '.join(o)}")
-                            if ml:
-                                why.append(f"rewrites with module lemma {', '.join(ml)}")
+                    if not vd.holds and not vd.rewrites:
+                        why.append(f"is not ({cites[0]})={targets[0]} (its head is {vd.head or 'not a local fact'}"
+                                   + (f"; also rests on {', '.join(vd.others[:3])}" if vd.others else "")
+                                   + (f"; uses module lemma {', '.join(vd.lemmas[:2])}" if vd.lemmas else "") + ")")
+                    elif not vd.holds:
+                        if vd.others:
+                            why.append(f"rewrites with tagged {', '.join(vd.others)}")
+                        if vd.lemmas:
+                            why.append(f"rewrites with module lemma {', '.join(vd.lemmas)}")
                 else:  # "this is (1), (2), and (3)": the value combines exactly the cited facts
                     ex = _expanded(locs, binds, shown)
                     why = [f"does not use {t}" for t in targets if t not in ex]
