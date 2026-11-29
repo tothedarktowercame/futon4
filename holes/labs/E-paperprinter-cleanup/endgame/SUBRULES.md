@@ -140,6 +140,25 @@ R2.1 absent reasons (gaps, plus the checks' measure of bare sentences):
 - **R2.1.5** A computation is a typed evaluation. form (GEN-IMM): "by evaluating both sides"
   when the goal has no variable. G 416 / 327. ready: one (computations with variables: say what is
   computed or cite).
+R2.1 by proof class (second axis, Joe 2026-11-29 "yes to the dispatch"; SPLIT-R21, cand49). Every
+R2.1 marker ends in " (<family>)", the class of the step's proof term (gap_class.py, data
+gap-proof-classes.json); subrules.py assigns it one class row (measure gapclass) beside its site row
+R2.1.1-.5. A packet fixes one class at every site. Projected G at q312 from the 320-page sample:
+- **R2.1.a** lemma ~3,960: "by Lemma k" / the lemma's reading; precondition: the head has a citation
+  reading or number and its instantiated statement is the claim. Split by namespace first.
+- **R2.1.b** trans ~1,520: "combining (i) and (j)"; both sides non-rfl, typed middle term shared.
+- **R2.1.c** local ~1,130: "this is (n)"; the head is a bound fact Step in scope.
+- **R2.1.d** rfl ~1,020: "by definition", or not printed when both sides print the same.
+- **R2.1.e** constructor ~780: "since A and B" (And.intro) / "witnessed by w" (Exists.intro).
+- **R2.1.f** ring ~600: "by expanding and collecting terms".
+- **R2.1.g** linarith ~380: "by linear arithmetic from (i), (j)".
+- **R2.1.h** match ~210: "by cases on x" (casesOn head).
+- **R2.1.i** field ~120: "since x ∈ S" (Subtype.property).
+- **R2.1.j** filter ~110: "eventually …, by (i)".
+- **R2.1.k** unrecorded / other:* ~330: instrumentation, not a form (record the row's term).
+- **R2.1.l** the remaining classes (each under ~100). Each becomes its own sub-rule when it is
+  fixed. A remainder of fewer than ~10 flags is easy to fix and may need its own rule, but it is
+  never a raw "exception" to some other rule (Joe 2026-11-29).
 R2.2 wrong reasons (check_R2):
 - **R2.2.1** "this is (n)" cites a fact the value uses. V 49 / 37.
 - **R2.2.2** "by definition of x" covers what the value uses. V 21 / 18.

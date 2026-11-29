@@ -9,6 +9,11 @@ to exactly one sub-rule.
   (a regex, searched).  measure "gap": a `\\grammargap{<id>}{<why>}` marker whose id is this
   sub-rule, or whose id is the parent rule and whose why is `pattern` exactly (markers printed
   before the printer emitted sub-rule ids).
+- measure "gapclass": the second axis of R2.1 (Joe 2026-11-29, SPLIT-R21).  An R2.1.x marker's why
+  ends in " (<family>)", the class of the step's proof term; it is assigned to the one gapclass
+  row whose `pattern` (a regex) fullmatches the family.  Every R2.1 marker has one site sub-rule
+  (R2.1.1-.5, where the gap sits) and one class sub-rule (R2.1.a-, what proves it); a packet fixes
+  one class at every site.  Markers printed before the suffix are not on this axis.
 - Ids are never renumbered.  A flag or marker that matches no row, or more than one, is
   reported as unassigned, never guessed: the patterns follow the checks' reason texts until the
   checks emit the id themselves.
@@ -18,6 +23,7 @@ to exactly one sub-rule.
 import collections, csv, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+_CLASS = re.compile(r" \(([a-z_]+(?::[A-Za-z_]+)?)\)$")
 _MARKER = re.compile(r"\\grammargap\{([A-Z][0-9](?:\.[0-9]+)*)\}\{([^{}]*)\}")
 
 
@@ -32,11 +38,14 @@ class Subrules:
         self.by_id = {r["id"]: r for r in self.rows}
         self.flag_rows = collections.defaultdict(list)
         self.gap_by_why = {}
+        self.class_rows = []
         for r in self.rows:
             if r["measure"].startswith("flag:"):
                 self.flag_rows[r["measure"][5:]].append((r["id"], re.compile(r["pattern"])))
             elif r["measure"] == "gap":
                 self.gap_by_why[(r["parent"], r["pattern"])] = r["id"]
+            elif r["measure"] == "gapclass":
+                self.class_rows.append((r["id"], re.compile(r["pattern"])))
 
     def counted(self, sid):
         """The id an occurrence of `sid` is counted under (a retired id's successor)."""
@@ -55,6 +64,14 @@ class Subrules:
         if marker_id in self.by_id:
             return marker_id
         return self.gap_by_why.get((marker_id, why))
+
+    def gap_class(self, why):
+        """(class sub-rule id or None, family) of an R2.1 marker's why; (None, "") without a suffix."""
+        m = _CLASS.search(why)
+        if not m:
+            return None, ""
+        hits = [sid for sid, pat in self.class_rows if pat.fullmatch(m.group(1))]
+        return (hits[0] if len(hits) == 1 else None), m.group(1)
 
     def is_id(self, marker_id):
         return marker_id in self.by_id
@@ -96,6 +113,13 @@ def main(head_dir):
                         sid = S.counted(sid)
                         g[sid] += 1
                         grec[sid].add((r["module"], r["declaration"]))
+                        if sid.startswith("R2.1."):
+                            cid, family = S.gap_class(why)
+                            if cid is not None:
+                                g[cid] += 1
+                                grec[cid].add((r["module"], r["declaration"]))
+                            elif family:
+                                unassigned[("class " + sid, family)] += 1
     out = os.path.join(head_dir, "subrule-ledger.tsv")
     cols = ["id", "parent", "status", "V", "V_records", "G", "G_records", "statement", "head"]
     with open(out, "w", encoding="utf-8", newline="") as f:
