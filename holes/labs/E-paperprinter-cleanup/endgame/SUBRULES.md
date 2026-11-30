@@ -64,6 +64,14 @@ reason, and the reason given is what justifies it and points to a fact on the pa
   proof and share a name with a quantifier in the statement. Known false flag: b94J01
   `invariantFactors_append` flags n although its opening Let introduces n: the claim heading
   `\forall n' \in ...` seems to hide n (check precision).
+  Level 1 (W10-VAL1, claude-28, 2026-11-30): 12/13 cases with 4 new bad rows read real (used after
+  its scope closes b00J04, quantifier stripped by a reduction m02J06, used before its obtain t00A04,
+  never introduced a02J07); b1-t96j04-unnamed-w still fails. Precision 4/15 real (seed 20261204, 1,252
+  flags): 10 of the 11 false flags are names bound by notation the text parser does not know
+  (D[…]_{f = x}, 'as n → ∞', 'for infinitely many x', dμ(t), ∂_y, \widetilde{f}, t_{TR}, reading
+  letters), 1 the imaginary unit. Next: take uses from the printer's typed readings, not from text
+  (own packet). t96J04's `w` is a hygienic binder (w._@…_hyg); counting erased hygienic names catches
+  it but adds ≥ 47 flags on 21 records, those read false, so not adopted.
 - **B1.2** The statement shows every hypothesis the proof uses. ready: unchecked.
 
 ### B2 Nothing is stated that the proof does not use
@@ -271,6 +279,12 @@ R2.2 wrong reasons (check_R2):
 ### T2 No fact holds only by a Lean convention
 - **T2.1** in the statement. V 7 / 7. **T2.2** in a proof fact. V 52 / 39. ready: one each
   (form: the mathematical side condition, e.g. the sum over n ≥ 1).
+  Level 2 (W10-VAL1, claude-28, 2026-11-30): 10/10 cases (one bad case per reason the check emits,
+  two good cases where a hypothesis rules out the point); precision 13/15 real (seed 20261203, 59 flags
+  at ci-da8add3ff). The 2 not real are one check defect, both m00A06 `hsign_bound`: an a.e. fact whose
+  convention point (x = 0) is a null set for the fact's measure, so it holds on paper without 0⁻¹ = 0.
+  Open, check side: a typed test that the convention point is null for the measure; until then those
+  2 flags are known false, not a printer remainder.
 
 ## Dispatch plan
 - Two check changes first, so the large items split by cause: check_B1 emits the binder origin;

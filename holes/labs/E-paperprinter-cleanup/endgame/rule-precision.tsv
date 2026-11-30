@@ -162,3 +162,35 @@ L1	problems.t97J04.lean.Main	APMT97J04.cell_overlap_hequiv_aux_eq_of_eqvGen_aux_
 L1	problems.t00J03.lean.Main	apm_t00j03_projectiveLoop_fundamentalDomain_aux_surjective	L1c: … printed as its step's own reduction ((‖z‖)⁻¹·p̃₁ = sin arg z)	real	the vector equation's goal is reduced to its component 1 only, a component proof from an argument
 L1	problems.t00J03.lean.Main	apm_t00j03_projectiveLoop_fundamentalDomain_aux_surjective	L1c: … printed as its step's own reduction (z = 0 ∨ p̃₁ = 0)	real	a second reduction from inside the component argument, printed as the next item of the step's list
 L1	problems.t01A03.lean.Main	apm_t01a03_separating_circle_H1_zero_aux_inter_H0_inj_aux_N_pathConnected	L1c: … (proof_argument), printed as its step's own reduction	real	after 'Suppose e⁻¹(y) = 0', 'It suffices to show y = e(e⁻¹(y))' is printed as the reduction of the absurdity; it is the goal of an argument (y = e(0)), not a reduction of False
+# T2 read (claude-28, W10-VAL1, 2026-11-30): 15 of the 59 measured T2 flags at ci-da8add3ff, random.Random(20261203).sample over flags sorted by (module, declaration, reason, anchor) (draw.py T2 20261203 15): 13/15 real, BAR MET. The 2 not real are one class: a convention lemma used under an a.e. fact whose convention point is a null set (check defect, no patch written; see report).
+T2	problems.t96A06.lean.Main	T96A06Deg.T96A06_sqFun_continuous_aux_re	proof: uses div_zero (a / 0 = 0)	real	continuity of (p₁²−p₂²)/√(p₁²+p₂²) at p = 0 (Case 1) holds only with 0/0 = 0
+T2	problems.a95A07.lean.Main	sum_inv_sq_eq_pi_sq_div_six	have hrange: x/0	real	Σ_{i∈[0,1)} 1/i² = 0 is the single term 1/0² = 0
+T2	problems.a93J04.lean.Main	ApmCanaries.A93J04.tendsto_eLpNorm_atTop	have hupper: uses div_zero (a / 0 = 0)	real	∀ p : ℝ, ‖f‖_p ≤ ‖f‖_∞·μ(univ)^{1/p} includes p = 0, where 1/p is 1/0
+T2	problems.a95A07.lean.Main	sum_inv_sq_eq_pi_sq_div_six	have this: x/0	real	(Σ_{i∈[0,1)} 1/i²) + Σ 1/(i+1)² = Σ 1/i²: the sum over n ≥ 0 includes 1/0²
+T2	problems.m00A06.lean.Main	apm_m00A06_bridge_finitePart_eq_integral	have hsign_bound: uses inv_zero (0⁻¹ = 0)	not real	the page fact is 'for a.e. x, ‖|x|⁻¹·x‖ ≤ 1': x = 0 is a null set, so the fact holds on paper without 0⁻¹ = 0; the Lean proves it at every x
+T2	problems.m00A06.lean.Main	_private.problems.m00A06.lean.Main.0.apm_m00a06_inner_integrableOn	have hsign_bound: uses inv_zero (0⁻¹ = 0)	not real	as the row above, same a.e. fact
+T2	problems.t96A06.lean.Main	T96A06Deg.T96A06_sqFun_continuous_aux_im	proof: uses div_zero (a / 0 = 0)	real	as _re: 2p₁p₂/√(p₁²+p₂²) continuous at 0 only with 0/0 = 0
+T2	problems.a95A07.lean.Main	sum_inv_sq_eq_pi_sq_div_six	have hf0: uses div_zero (a / 0 = 0)	real	the page states 1/0² = 0 'by Lean's convention'
+T2	problems.m95A02.lean.Main	apm_m95A02_bridge_1	have hcmp: uses div_zero (a / 0 = 0)	real	Σ_i over ℤ of (1 − cos(i t))/i² includes i = 0, 0/0
+T2	problems.m94A03.lean.Main	apm_m94A03_bridge_logNorm_memLp_two_ball_fin_three	have hfun: uses Real.log_zero (log 0 = 0)	real	the function equality χ_B log‖·‖ = g(‖x‖) at x = 0 needs log 0 = 0
+T2	problems.t96A06.lean.Main	T96A06Deg.T96A06_sqFun_norm_half	proof: uses div_zero (a / 0 = 0)	real	‖sqFun(n, x)‖ = ‖x‖ for every x, x = 0 included, where the squaring function divides by ‖x‖
+T2	problems.m99J03.lean.Main	apm_m99j03_dilation_tendsto	have hdivR: uses div_zero (a / 0 = 0)	real	x/n ∈ B̄_R(0) for every n : ℕ, n = 0 included (x/0 = 0); the claim hdom ∀ n reads ψ(x/0)
+T2	problems.m95A02.lean.Main	m95A02_tsum_int_inv_sq	statement: x/0	real	F(n) = 1/n² over ℤ, the sum over all n includes n = 0
+T2	problems.m99A02.lean.Main	apm_m99A02_bridge_1	have hgrad_int: uses div_zero (a / 0 = 0)	real	Case 1 (x = 0) of the piecewise identity: 1/(9·0²·(−log 0)^{4/3}) = 0 'Hence the claim, from (24)' holds only by the conventions
+T2	problems.m94A03.lean.Main	apm_m94a03_invNorm_not_memLp_two_ball_fin_two	have hfun: uses inv_zero (0⁻¹ = 0)	real	χ_B ‖x‖⁻¹ = g(‖x‖) at x = 0 needs 0⁻¹ = 0
+# B1 read (claude-28, W10-VAL1, 2026-11-30): 15 of the 1252 measured B1 flags at ci-da8add3ff, random.Random(20261204).sample over flags sorted by (module, declaration, reason, anchor) (draw.py B1 20261204 15): 4/15 real, BAR NOT MET. 10 of the 11 not real are names bound by a notation or reading the text parser does not know (_{f = x}, 'as n → ∞', 'for infinitely many x', dμ(t), ∂_y, \widetilde{f}, t_{TR}, reading letters); 1 is the imaginary unit.
+B1	problems.t93A06.lean.Main	t93A06_primitive_calculus_aux_fderiv	uses f	not real	f is the variable of the derivative notation D[f(0)]_{f = x}, bound in the formula; B1's text binder list does not know _{f = x}
+B1	problems.a01A07.lean.Main	ApmCanaries.A01A07.L1_disk_convergence_analytic_upgrade	uses n	not real	n is bound by 'as n → +∞' inside the uniform-convergence reading
+B1	problems.t00A05.lean.Main	apm_t00a05_angularDensity_integral_of_two_lt_cut_le_four	uses t	not real	t_{TR}, t_{TL}, … are whole displays (named points); B1 reads the base letter t as the local t
+B1	problems.a98A07.lean.Main	apm_a98A07_cauchyTransform_error	uses t	not real	t is bound by the integral ∫ … dm_u(t); B1 knows d t but not dμ(t)
+B1	problems.m93J06.lean.Main	apm_m93j06_averagePartialY_mul_sub	uses y	not real	y is the subscript of the operator ∂_y (partialY), not a local
+B1	problems.m02J05.lean.Main	apm_m02J05_lux_definite_aux_nonzero_aux_young_lower	uses x	not real	x is the integration variable, printed d_{x} (a notation defect, not an unintroduced local)
+B1	problems.b00J04.lean.Main	apm_b00J04_isLocalization_denomSubmonoid	uses x	real	'It suffices to show 1·x = 1·y' after the itemize in which 'Let x ∈ R be given' closed: x and y are out of scope
+B1	problems.t96J07.lean.Main	apm_t96j07_map_fixedPoints	uses f	not real	f is inside \widetilde{f}, the display of the defined lift, introduced on that line
+B1	problems.t98A01.lean.Main	t98A01_torusWord_eq	uses a	not real	a, b are letters of the reading 'torus word a b a⁻¹ b⁻¹', not locals
+B1	problems.m93J05.lean.Main	apm_m93j05_weak_lsc_of_parts	uses x	not real	x is bound by 'for infinitely many x' (Frequently reading)
+B1	problems.t01A01.lean.Main	apm_t01A01_projectivePlane_circle_log	uses i	not real	i is the imaginary unit in e^{i c} (Circle.exp's reading)
+B1	problems.m02J06.lean.Main	apm_m02J06_continuous_of_sqrt_modulus	uses a	real	'It suffices to show |F(a) − F(b)| < η' uses a, b (and η) bound only in the previous formula's ∀; never introduced
+B1	problems.t98A01.lean.Main	apm_t98a01	uses a	not real	as t98A01_torusWord_eq: letters of the torus-word reading
+B1	problems.t00A04.lean.Main	t00A04_compactSupport_lift_aux_open_aux_compactBoundarySupport_aux_finite_aux_cycle	uses w	real	the calc row uses w; 'From (1), obtain w' comes after it
+B1	problems.a02J07.lean.Main	ApmCanaries.A02J07.PiecewiseSmoothSlitPath.exists_deriv_bound	uses B	real	B(i) is used and B is never introduced on the page (no local:…:B anchor)
