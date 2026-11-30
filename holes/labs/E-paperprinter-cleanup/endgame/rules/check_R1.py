@@ -686,7 +686,10 @@ def check(row, const, constants):
         if bare_line is not None and not found:
             reason = re.search(r"\\\)(?:\s*⟦\d+⟧|\s*\(\d+\))?\s*(.*)$", bare_line)
             tail = reason.group(1).strip() if reason else ""
-            if tail in ("", ".", ":") or tail.startswith(("— by simplification", ", by simplification")):
+            # a bare "by simplification" is no reason; "by simplification using <readings>" (a read
+            # simp chain, W9-LEMWRAP) names what it rewrites with and is one
+            if tail in ("", ".", ":") or (tail.startswith(("— by simplification", ", by simplification"))
+                                          and "by simplification using " not in tail):
                 hcs = {_head_const(v) for v, _nm in cands}
                 if len(hcs) == 1:
                     hc = hcs.pop()
