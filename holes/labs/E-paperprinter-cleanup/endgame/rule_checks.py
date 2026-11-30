@@ -16,7 +16,7 @@ those are written with "unmeasured": true and are not violations.
 Run like typed_flags.py: from a git-archive snapshot of the census head, with
 ~/notes/claude-16/coord/typed-flags-env.sh sourced.  rule_gate.py reads OUT.jsonl (GRAMMAR.md).
 """
-import glob, importlib.util, json, os, signal, sys, time
+import glob, hashlib, importlib.util, json, os, signal, sys, time
 from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +48,46 @@ class CheckTimeout(BaseException):
     a TimeoutError raised there is swallowed and the walk carries on with no alarm left armed."""
 
 
+#: claude-16, 2026-11-30 (Joe / claude-29: "check only pages whose text changed"): a flag cache.  A
+#: check's verdict on a record is reused when the record (every field but its timings), the check's own
+#: file, the rules dir's shared helpers and, for a check with a re-walk CAP, the over-cap bit are all the
+#: same.  The walk code of the snapshot is NOT in the key: a check that re-walks (D1, D4, R1) could in
+#: principle answer differently under new walk code for an unchanged page.  So the accept recheck runs
+#: with RULE_CHECK_CACHE=off (the measurement of record); packet AFTER renders and candidate censuses
+#: use the cache.  Unmeasured verdicts are never cached (alarms and caps depend on load).
+CACHE = os.environ.get("RULE_CHECK_CACHE", os.path.expanduser("~/storage/apm-endgame/flag-cache"))
+_TIMINGS = ("proof_seconds", "proof_cpu_seconds", "seconds")
+
+
+def _file_hash(paths):
+    h = hashlib.sha256()
+    for p in sorted(paths):
+        with open(p, "rb") as f:
+            h.update(f.read())
+    return h.hexdigest()
+
+
+def _check_keys(checks, rules_dir):
+    shared = [p for p in glob.glob(os.path.join(rules_dir, "*.py")) if not os.path.basename(p).startswith("check_")]
+    base = _file_hash(shared)
+    return {c.RULE: hashlib.sha256((base + _file_hash([c.__file__])).encode()).hexdigest() for c in checks}
+
+
+def _record_key(row):
+    return hashlib.sha256(json.dumps({k: v for k, v in row.items() if k not in _TIMINGS},
+                                     sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def _cache_path(rule, ckey, rkey, row, c):
+    cap = getattr(c, "CAP", None)
+    if cap is not None:
+        took = row.get("proof_cpu_seconds")
+        took = float(took if took is not None else (row.get("proof_seconds") or 0))
+        rkey += "-over" if took > cap else "-under"
+    k = hashlib.sha256((ckey + rkey).encode()).hexdigest()
+    return os.path.join(CACHE, rule, k[:2], k + ".json")
+
+
 def _over_alarm(*_a):
     raise CheckTimeout("check over its per-record alarm")
 
@@ -56,7 +96,9 @@ def run_shard(args):
     """One shard in its own process: constants are loaded once per module (typed_flags caches them)."""
     path, part, rules_dir = args
     checks = load_checks(rules_dir)
+    ckeys = _check_keys(checks, rules_dir) if CACHE != "off" else {}
     counts = {c.RULE: [0, 0, 0.0] for c in checks}  # violations, unmeasured, seconds
+    hits_cached = 0
     with open(part, "w", encoding="utf-8", buffering=1) as out:  # line-buffered: progress is visible
         for line in open(path, encoding="utf-8"):
             row = json.loads(line)
@@ -65,8 +107,16 @@ def run_shard(args):
             except Exception as ex:
                 print(f"ERROR constants {row['module']}: {str(ex)[:120]}", file=sys.stderr)
                 const = None
+            rkey = _record_key(row) if ckeys else ""
             for c in checks:
                 t0 = time.time()
+                cpath = _cache_path(c.RULE, ckeys[c.RULE], rkey, row, c) if ckeys else None
+                if cpath and os.path.exists(cpath):
+                    with open(cpath, encoding="utf-8") as f:
+                        hits = json.load(f)
+                    hits_cached += 1
+                    _emit(out, c, row, hits, counts)
+                    continue
                 signal.signal(signal.SIGALRM, _over_alarm)
                 # re-fires every 5 s until cleared: one swallowed alarm does not disarm the deadline
                 signal.setitimer(signal.ITIMER_REAL, max(ALARM_MIN, ALARM_MULT * (row.get("proof_seconds") or 0)), 5)
@@ -79,14 +129,26 @@ def run_shard(args):
                 finally:
                     signal.setitimer(signal.ITIMER_REAL, 0)
                 counts[c.RULE][2] += time.time() - t0
-                for h in hits:
-                    um = h["reason"].startswith("unmeasured")
-                    counts[c.RULE][1 if um else 0] += 1
-                    out.write(json.dumps({"rule": c.RULE, "module": row["module"],
-                                          "declaration": row["declaration"], "reason": h["reason"],
-                                          "anchor": h.get("anchor", ""), "unmeasured": um},
-                                         ensure_ascii=False, sort_keys=True) + "\n")
+                if cpath and not any(h["reason"].startswith("unmeasured") for h in hits):
+                    os.makedirs(os.path.dirname(cpath), exist_ok=True)
+                    tmp = f"{cpath}.{os.getpid()}"
+                    with open(tmp, "w", encoding="utf-8") as f:
+                        json.dump([{"reason": h["reason"], "anchor": h.get("anchor", "")} for h in hits], f,
+                                  ensure_ascii=False)
+                    os.replace(tmp, cpath)
+                _emit(out, c, row, hits, counts)
+    print(f"{os.path.basename(path)}: {hits_cached} verdicts from the flag cache", file=sys.stderr)
     return counts
+
+
+def _emit(out, c, row, hits, counts):
+    for h in hits:
+        um = h["reason"].startswith("unmeasured")
+        counts[c.RULE][1 if um else 0] += 1
+        out.write(json.dumps({"rule": c.RULE, "module": row["module"],
+                              "declaration": row["declaration"], "reason": h["reason"],
+                              "anchor": h.get("anchor", ""), "unmeasured": um},
+                             ensure_ascii=False, sort_keys=True) + "\n")
 
 
 def main(pattern, out_path, rules_dir):
