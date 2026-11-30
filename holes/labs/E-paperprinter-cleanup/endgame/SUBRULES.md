@@ -209,7 +209,13 @@ R2.2 wrong reasons (check_R2):
     (23 / 14), reflexivity (18 / 12), local fact (10 / 4), projection (8 / 5), inferred instance (5 / 1),
     other constructors (3 / 2). Each family is its own packet when ranked; under 10 they are fixed with
     a neighbour or get their own id.
-  The check emits one reason for all four ("sufficiency end"), so they are counted from the
+  - **D2.5e** The reduced goal's proof is printed, but above its reduction: a calc display comes before
+    the "It suffices to show" it proves, so the page ends on the reduction (W10-VAL1, claude-28: t96J05,
+    m93J06, t99A02 rp2Proj_factor_aux_continuous_edge_neg). W8's reorder pairs only a closer Step with its
+    reduction, not a display. Typed test: the reduction's after_expr matches an earlier display in the
+    same block. Not counted; these pages may sit in D2.5d's transitivity family, so count it from the
+    classification before ranking.
+  The check emits one reason for all five ("sufficiency end"), so they are counted from the
   classification, not from flags, until check_D2 emits the class (then a subrules.tsv row each).
 - **D2.6** A goal is closed once. V 371 / 228. ready: one.
 - **D2.7** A closer comes after its proof. V 156 / 101. ready: one.
@@ -234,10 +240,14 @@ R2.2 wrong reasons (check_R2):
   36 of 47 flags false on t01A03 + a96A07). ready: unchecked until its precision is fixed.
 - **L1.2** A fact's sub-claim sits where the walk put it (b). V 3 / 3. ready: one.
 - **L1.3** A rewrite piece belongs to its sentence's goal (c). V 54 / 41. ready: one.
+  W10-VAL1 (claude-28, 2026-11-30): an argument's rewrite is flagged only when it is printed as a
+  sufficiency reduction of the step (the piece has a goal-run row); a display in its own place is clean.
+  L1 29 -> 14 flags at ci-da8add3ff; read of all 14: 11 real, so L1 stays at level 1. Open: a reduction
+  that continues the one before it in the same step (t97J04 raw_mem) needs a typed continuity test.
 
 ### V1 Mathematical words only
 - **V1.1** No Lean name cut into words. V 402 / 211. ready: one data packet (readings for the
-  names: 39 names in all; three give 328 of the 514 V1 flags: apm_t00a05_IsC2 154,
+  names: 35 names in all (W10-V11, codex-12: 39 was a miscount; all 35 have a reading at 150153900); three give 328 of the 514 V1 flags: apm_t00a05_IsC2 154,
   apm_m98a06_InH10Pi 100, APMM02A03Plane 74).
 - **V1.2** No raw Lean name. V 112 / 60. ready: same packet.
 

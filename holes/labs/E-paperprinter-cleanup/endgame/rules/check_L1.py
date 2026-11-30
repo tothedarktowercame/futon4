@@ -185,7 +185,33 @@ def _anchor(text, proof):
         frag = text[:cut]
         if frag and frag in proof:
             return frag
+    # the re-render numbers module lemmas in its own order ("by Lemma 4" for the census's "by Lemma 1",
+    # t97J04): find the census's own text with the numbers left open
+    for cut in (len(text), 160, 100, 60):
+        frag = text[:cut]
+        pat = re.escape(frag)
+        pat = re.sub(r"Lemma\\ \d+", r"Lemma\\ \\d+", pat)
+        m = re.search(pat, proof) if frag else None
+        if m:
+            return m.group(0)
     return ""
+
+
+def _prints_reduction(piece) -> bool:
+    """W10-VAL1 (claude-16's L1c criterion): an argument's rewrite is a defect only when it is printed as a
+    sufficiency reduction ("It suffices to show <after>" / "It suffices to derive a contradiction"): the
+    piece has a row render._rewrite_piece_text puts in the goal run (a proposition row: after_is_prop, or
+    the typed row class "goal"; not a normal-form certificate row), which it prints with
+    _proposition_run_sentence.  Rows printed as a display or calculation in their own place (term rows,
+    class "side") are how the step is proved on paper, and are clean (m01J06 smoothClipped, b97J04,
+    t00A05 "b = square point at perimeter coordinate(s)")."""
+    try:
+        return any((row.after_is_prop is True or R._typed_rewrite_row_class(row) == "goal"
+                    or (row.after_is_prop is None and getattr(piece, "species", "") == "paper_equation_rewrite"))
+                   and not getattr(row, "normal_form_certificate", False)
+                   for row in piece.rewrite_chain)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def check(row, const, constants):
@@ -209,10 +235,16 @@ def check(row, const, constants):
         _STATE["active"] = False
         return [{"reason": f"unmeasured: re-render failed ({type(ex).__name__})", "anchor": ""}]
     _STATE["active"] = False
-    hits, seen = [], set()
+    hits, seen, unplaced = [], set(), []
 
     def add(reason, anchor):
+        if not anchor:  # W10-VAL1: the re-render printed text the census page does not have (a02J03)
+            unplaced.append(reason.split(":")[0])
+            return
         key = (reason.split(":")[0], anchor)
+        # one display found at two cut lengths is one flag (t98A03: the same calc, anchors of 60 and full)
+        if any(k[0] == key[0] and (k[1].startswith(anchor) or anchor.startswith(k[1])) for k in seen):
+            return
         if key not in seen:
             seen.add(key)
             hits.append({"reason": reason, "anchor": anchor})
@@ -229,9 +261,9 @@ def check(row, const, constants):
             path = _occ_path(occ, own)
             if path is None:
                 add("L1c: the sentence's rewrite belongs to a goal outside its step's goal", _anchor(text, proof))
-            elif "proof_argument" in path:
+            elif "proof_argument" in path and _prints_reduction(piece):
                 add("L1c: the sentence's rewrite is the proof of an argument ("
-                    + " < ".join(path) + "), printed as its step's own", _anchor(text, proof))
+                    + " < ".join(path) + "), printed as its step's own reduction", _anchor(text, proof))
     for w in _STATE["walks"][:1]:
         steps = list(w.steps)
         for i, s in enumerate(steps):
@@ -246,4 +278,7 @@ def check(row, const, constants):
             if L1A and silent and s.kind not in _QUIET_KINDS and s.tex:
                 add("L1a: printed under the unstated hypothesis " + ", ".join(silent), _anchor(s.tex, proof))
     _STATE.update(walks=[], sentences=[])
+    if unplaced and not hits:
+        return [{"reason": "unmeasured: " + ", ".join(dict.fromkeys(unplaced))
+                 + " on text the census page does not print (re-render differs)", "anchor": ""}]
     return hits

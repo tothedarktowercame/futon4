@@ -2250,3 +2250,11 @@
 {"expect": "flag", "head": "ci-da8add3ff", "id": "t1-function-operand-bad", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
 {"expect": "flag", "head": "ci-da8add3ff", "id": "t1-function-operand-bad-2", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sup-function-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "l1b-fact-before-argument", "ok": true, "rule": "L1", "why": "L1b: a fact is printed before the inline proof of an argument it depends on"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "l1c-argument-reduction", "ok": true, "rule": "L1", "why": "L1c: the sentence's rewrite is the proof of an argument (proof_argument < proof_argument < proof_argument < proof_argument < proof_argument < proof_argument < proof_argument < owner_goal), printed as its step's own reduction"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "l1-good-argument-display", "ok": true, "rule": "L1", "why": "clean"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "l1c-outside-goal", "ok": true, "rule": "L1", "why": "L1c: the sentence's rewrite belongs to a goal outside its step's goal"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "l1-good-suffices-align", "ok": true, "rule": "L1", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "l1-good-shape-b", "ok": true, "rule": "L1", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "l1-calc-argument-is-step-own", "ok": true, "rule": "L1", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "l1-calc-argument-after-suffices", "ok": true, "rule": "L1", "why": "clean"}
