@@ -251,7 +251,10 @@ R2.2 wrong reasons (check_R2):
   T1 decides 8,094 of 8,778 records (92.2%, was 78.6%); 35 flag rows, 20 of them new and all read real
   (13 a sum times a factor printed as a sum over the product, T1.1; 4 T1.4; 3 an unparenthesised sum
   inside a product, T1.1). Not judged: a sum that is a whole side of a relation (not an arithmetic node).
-  Open toward 95%: 777 rows that do not parse (application after a braced exponent 161, set-builder 143,
+  Second patch (same day): 8,662 of 8,778 records decided (98.7%); 41 flag rows on 27 records, the
+  6 new ones real (a function x \mapsto ... as an unparenthesised operand of a product or composition,
+  T1.1). Left undecided: 116 records (53 "leaf prints differently alone", 63 spread over constructs
+  of at most 5 records each). Before the second patch: 777 rows that did not parse (application after a braced exponent 161, set-builder 143,
   cases 126, square brackets 93, \arg 69, ...), 559 printed groups the parser cannot read. The bad
   validation rows are pages as printed: re-point them when the printer fixes those pages.
 

@@ -39,6 +39,12 @@ Parser conventions (W10-T1COV, claude-10, 2026-11-30; scope rule ruled by claude
     and a parenthesised group extends it.  So a typed sum over a + b printed \\sum_j a + b is read
     as (\\sum_j a) + b: flagged, as "scope" when the summed term's own rendering already reads that
     way, else by the value normal form.
+  - second patch (W10-T1COV): one atom each, because the parts are other nodes or carry no arithmetic
+    of this node: a function written (x : T) \\mapsto body; a \\begin{cases} block; a set \\{ .. \\};
+    a bracketed group [G : H], [a, b), and f[A] (a bracket directly after a symbol is its argument);
+    a factorial n!, (m + d)!; \\binom{a}{b}.  A tuple (a, b, c) is read component by component.  A
+    superscripted symbol directly followed by an argument group, E^{-1}(b), K^{*}(x), is applied to
+    it (a product is printed with \\cdot).
 
 Misses (stated, not guessed): nodes whose rendering the page does not contain verbatim (the walk
 renamed a binder, instantiated a variable, or printed a rewritten form); operators outside the
@@ -321,6 +327,46 @@ def tokenize(s):
             i = m.end()
             continue
         c = s[i]
+        if s.startswith("\\begin{cases}", i):  # a cases block is one atom; its branches are other nodes
+            d, k = 1, i + 13
+            while d and k < len(s):
+                if s.startswith("\\begin{cases}", k):
+                    d, k = d + 1, k + 13
+                elif s.startswith("\\end{cases}", k):
+                    d, k = d - 1, k + 11
+                else:
+                    k += 1
+            if d:
+                raise Unparsed("unclosed cases")
+            toks.append(("atom", s[i:k]))
+            i = k
+            continue
+        if s.startswith("\\{", i):  # a set \\{ .. \\} is one atom, nesting respected
+            d, k = 1, i + 2
+            while d and k < len(s):
+                if s.startswith("\\{", k):
+                    d, k = d + 1, k + 2
+                elif s.startswith("\\}", k):
+                    d, k = d - 1, k + 2
+                elif s[k] == "\\":
+                    k += 2
+                else:
+                    k += 1
+            if d:
+                raise Unparsed("unclosed \\{")
+            toks.append(("atom", s[i:k]))
+            i = k
+            continue
+        if c == "!" and toks and toks[-1][0] in ("atom", ")"):
+            # a factorial sticks to its operand: n!, (m + d)! are one atom
+            if len(starts) == len(toks) - 1:
+                starts.append(mark)
+            j = _open_paren(toks) if toks[-1][0] == ")" else len(toks) - 1
+            text = (s[starts[j]:mark] if toks[-1][0] == ")" else toks[-1][1]) + "!"
+            del toks[j:], starts[j + 1:]
+            toks.append(("atom", text))
+            i += 1
+            continue
         if c in "+-/^()":
             toks.append((c, c))
             i += 1
@@ -389,6 +435,32 @@ def tokenize(s):
                 toks[-1] = ("atom", s[starts[len(toks) - 1]:k])
                 i = k
                 continue
+        if c == "[":
+            # a bracketed group, [G : H], [f(i)], an interval [a, b): one atom up to its closing ] or )
+            d, k = 0, i
+            while k < len(s):
+                if s[k] == "\\":
+                    k += 2
+                    continue
+                d += s[k] in "[("
+                d -= s[k] in "])"
+                k += 1
+                if d == 0:
+                    break
+            if d:
+                raise Unparsed("unclosed [")
+            if toks and toks[-1][0] in ("atom", ")"):
+                # directly after a symbol or a group it is that symbol's argument: f[A], (\\iota)[A]
+                if len(starts) == len(toks) - 1:
+                    starts.append(mark)
+                j = _open_paren(toks) if toks[-1][0] == ")" else len(toks) - 1
+                text = (s[starts[j]:mark] if toks[-1][0] == ")" else toks[-1][1]) + s[i:k]
+                del toks[j:], starts[j + 1:]
+                toks.append(("atom", text))
+            else:
+                toks.append(("atom", s[i:k]))
+            i = k
+            continue
         if c.isdigit() or (c == "." and i + 1 < len(s) and s[i + 1].isdigit()):
             m = re.match(r"\d+(\.\d+)?", s[i:])
             toks.append(("atom", m.group()))
@@ -421,6 +493,10 @@ def tokenize(s):
                 a, i = _group(s, _skipws(s, i))
                 b, i = _group(s, _skipws(s, i))
                 toks.append(("frac", (a, b)))
+            elif cmd == "binom":
+                a, i = _group(s, _skipws(s, i))
+                b, i = _group(s, _skipws(s, i))
+                toks.append(("atom", "\\binom{" + a + "}{" + b + "}"))
             elif cmd in ("sqrt",):
                 i = _skipws(s, i)
                 if i < len(s) and s[i] == "[":
@@ -459,7 +535,7 @@ def tokenize(s):
                          "eta", "theta", "vartheta", "iota", "kappa", "lambda", "mu", "nu", "xi", "rho", "sigma",
                          "tau", "upsilon", "phi", "varphi", "chi", "psi", "omega", "Gamma", "Delta", "Theta",
                          "Lambda", "Xi", "Pi", "Sigma", "Phi", "Psi", "Omega", "ell", "prime", "exp", "log",
-                         "sin", "cos", "tan", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan", "ln",
+                         "sin", "cos", "tan", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan", "ln", "arg", "ker", "cot", "sec", "csc",
                          "det", "dim", "deg", "max", "min", "gcd", "Re", "Im", "lfloor", "rfloor", "lceil", "rceil"):
                 if cmd in ("lfloor", "lceil"):
                     close = "\\rfloor" if cmd == "lfloor" else "\\rceil"
@@ -519,6 +595,16 @@ class _Parser:
         return tok
 
     def parse(self):
+        d = 0
+        for tok in self.t:
+            d += (tok[0] == "(") - (tok[0] == ")")
+            if d == 0 and tok == ("bad", "\\mapsto"):
+                # a function written x \\mapsto body is one atom; its body is another node
+                self.i = len(self.t)
+                if self.t[0][0] == "bigop":
+                    # \\sup_{i} (x : U) \\mapsto body: the big operator over that function
+                    return ("pbig", self.t[0][1], ("patom", _detok(self.t[1:])))
+                return ("patom", _detok(self.t))
         tree = self.sum()
         if self.i != len(self.t):
             raise Unparsed("trailing " + str(self.t[self.i][0]))
@@ -577,7 +663,12 @@ class _Parser:
                 while self.peek() == "(":
                     node = ("papp", node, self._paren_text())
                 return node
-            return ("p^", base, _parse_text(exp_text), exp_text)
+            node = ("p^", base, _parse_text(exp_text), exp_text)
+            while self.peek() == "(":
+                # E^{-1}(b), K^{*}(x): a superscripted symbol directly followed by an argument group is
+                # applied to it (the printer writes a product with \\cdot)
+                node = ("papp", node, self._paren_text())
+            return node
         return base
 
     def post(self):
@@ -613,6 +704,9 @@ class _Parser:
                 self.signs += sub.signs
                 return tree
             except Unparsed:
+                parts = _tuple_parts(inner)
+                if parts is not None:
+                    return ("ptuple", parts)
                 return ("popaque", _detok(inner))
         if k == "atom":
             return ("patom", self.next()[1])
@@ -634,7 +728,30 @@ def _is_order(exp_text):
 
 
 def _detok(toks):
-    return "".join(t[1] if isinstance(t[1], str) else "frac" for t in toks)
+    return "".join(t[1] if isinstance(t[1], str) else "\\frac{" + t[1][0] + "}{" + t[1][1] + "}" for t in toks)
+
+
+def _tuple_parts(inner):
+    """The parsed components of a tuple (a, b, c) given as the tokens between its parentheses, or
+    None when there is no top-level comma or a component does not parse."""
+    parts, cur, d = [], [], 0
+    for tok in inner:
+        d += (tok[0] == "(") - (tok[0] == ")")
+        if d == 0 and tok == ("bad", ","):
+            parts.append(cur)
+            cur = []
+        else:
+            cur.append(tok)
+    parts.append(cur)
+    if len(parts) < 2:
+        return None
+    out = []
+    for part in parts:
+        try:
+            out.append(_Parser(part).parse())
+        except Unparsed:
+            return None
+    return out
 
 
 def _parse_text(s):
@@ -943,6 +1060,8 @@ def _leaf_key(p):
         return ("C", tuple(_key(nf(x)) for x in p[1]))
     if p[0] == "pbig":
         return ("B", _text_key(p[1]), _key(nf(p[2])))
+    if p[0] == "ptuple":
+        return ("T", tuple(_key(nf(x)) for x in p[1]))
     return ("?", repr(p))
 
 

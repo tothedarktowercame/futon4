@@ -2247,3 +2247,6 @@
 {"expect": "clean", "head": "ci-da8add3ff", "id": "r2-def-transposition", "ok": true, "rule": "R2", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "r2-def-distance-symmetry", "ok": true, "rule": "R2", "why": "clean"}
 {"expect": "flag", "head": "ci-da8add3ff", "id": "r2-def-inverse-uses-lemmas", "ok": true, "rule": "R2", "why": "'by definition of (unnamed)' but the value of hu uses inv_le_one₀, le_of_lt, norm_inv, norm_pos_iff"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t1-function-operand-bad", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t1-function-operand-bad-2", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sup-function-good", "ok": true, "rule": "T1", "why": "clean"}
