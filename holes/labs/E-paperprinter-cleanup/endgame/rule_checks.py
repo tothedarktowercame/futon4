@@ -140,7 +140,15 @@ def run_shard(args):
                 except Exception as ex:  # report, never guess
                     hits = [{"reason": f"unmeasured: check raised {type(ex).__name__}: {str(ex)[:100]}", "anchor": ""}]
                 finally:
-                    signal.setitimer(signal.ITIMER_REAL, 0)
+                    # the alarm re-fires every 5 s: one can land here, after the check has returned and
+                    # before the timer is cleared, and escape the try (codex-12's W9-B21DEF census died so,
+                    # 2026-11-30).  The check finished; keep its answer and clear the timer again.
+                    while True:
+                        try:
+                            signal.setitimer(signal.ITIMER_REAL, 0)
+                            break
+                        except CheckTimeout:
+                            continue
                 counts[c.RULE][2] += time.time() - t0
                 if cpath and not any(h["reason"].startswith("unmeasured") for h in hits):
                     os.makedirs(os.path.dirname(cpath), exist_ok=True)
