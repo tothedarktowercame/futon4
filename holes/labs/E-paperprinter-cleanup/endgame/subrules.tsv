@@ -14,7 +14,8 @@ B3.2	B3	active		One binder keeps one display (check_B3 b).	flag:B3	^one binder .
 B3.3	B3	active		A formula does not show two objects with one letter (check_B3 c).	flag:B3	^formula binds	
 B3.4	B3	active		A defined name, not its value, is printed where the name stands (check_B3 d).	flag:B3	^value of .* printed where	
 B3.5	B3	active		One tag names one fact (check_B3 e).	flag:B3	^tag .* names two facts	
-B4.1	B4	active		Define names something new: not a literal, a cast or anonymous constructor of one, or a variable in scope.	gap	definition introduces no new object	no check yet; G only
+B4.1	B4	active		Define names something new: not a literal, a cast or anonymous constructor of one, or a variable in scope.	gap	definition introduces no new object	G: the gap marker; V: check_B4 flags, counted here through B4.2
+B4.2	B4	retired	B4.1	(the V measure of B4.1, never a sub-rule of its own: a Define printed for a literal or a variable in scope)	flag:B4	^B4-(literal|variable)	counted as B4.1; a row of its own because one row holds one measure (as R1.5 for R2.1.1)
 R1.1	R1	active		A tagged local fact the step's term uses is cited in the step's zone.	flag:R1	^step .*: uses .*=.*, not cited	
 R1.2	R1	active		A module lemma the step's term uses is named in the step's zone.	flag:R1	^step .*: uses module lemma	
 R1.3	R1	retired	R2.1.2	(retired into R2.1.2: a display row with an empty reason)	flag:R1	row with an empty reason	counted as R2.1.2

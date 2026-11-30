@@ -94,8 +94,13 @@ reason, and the reason given is what justifies it and points to a fact on the pa
   a cast or anonymous constructor of one, or a variable in scope (GEN-EXT's
   `_introduces_no_new_object`). forms (not built): substitute the value and drop the Define
   (needs every place the name prints), or keep it as an abbreviation when the value is long.
-  G 169 / 128; V unchecked (the check is still to be written: the same typed test over the census).
-  ready: one for the check; the drop-and-substitute form is a discovery packet.
+  G 169 / 128; V 2 / 2 at ci-da8add3ff (check_B4, W10-B4 claude-29, 2026-11-30: m93J02 p0 = x0 and
+  t01A04 a = e, both inside an \item block; both real). The check suppresses B4-variable where
+  check_B2's alias test fires: a Define that renames a local already named stays B2.4 (27 at
+  da8add3ff), so each occurrence has one flag (claude-16's decision). V is counted through the
+  retired row B4.2 (one row holds one measure). The check's cast list repeats the nine casts in
+  paper_walk.py: a cast added there must be added to check_B4.
+  ready: a two-page printer packet for the two flags; the drop-and-substitute form is a discovery packet.
 
 ### R1 Every fact or lemma a step uses is cited
 - **R1.1** A tagged local fact the step's term uses is cited in its zone. V 8,191 / 2,341
