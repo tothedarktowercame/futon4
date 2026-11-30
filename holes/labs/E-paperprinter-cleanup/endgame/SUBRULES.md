@@ -194,6 +194,23 @@ R2.2 wrong reasons (check_R2):
 - **D2.4** The walk's closer is printed. V 53 / 46. ready: one.
 - **D2.5** A reduction at the end of a proof or block is closed. V 968 / 771 (proof end 503,
   block end 431, reason in the walk not printed 34). ready: split(proof / block / unprinted reason).
+  Proof-end split (W10-D25, codex-7, 2026-11-30; 303 non-slow proof-end flags at ci-da8add3ff,
+  classified from the final reduction Step's proof term beneath its transports; flags / sole pages):
+  - **D2.5a** The proof ends in a constructor (And.intro 26, Exists.intro 16, Or.inl/inr 2) whose
+    argument proves the reduced goal: the walk stops at the constructor head and never prints that
+    argument's proof. 44 / 17; exactly one argument matches the reduced goal in 20 (the fix), several
+    in 7, none in 18.
+  - **D2.5b** The terminal theorem is already printed as a closer, but at a middle row of the reduction
+    chain, not after its last goal. 16 / 12. W8's adjacent-last-goal reorder leaves it on purpose.
+  - **D2.5c** The terminal theorem's proposition agrees with the reduced goal only after normalisation.
+    75 / 40. Form: a marked gap until the typed equality is represented.
+  - **D2.5d** Other terminals, by typed family: named theorem, heterogeneous (44 / 11; the commonest
+    terminal occurs twice), transitivity (34 / 4), eliminator or transport (23 / 11), calculus combinator
+    (23 / 14), reflexivity (18 / 12), local fact (10 / 4), projection (8 / 5), inferred instance (5 / 1),
+    other constructors (3 / 2). Each family is its own packet when ranked; under 10 they are fixed with
+    a neighbour or get their own id.
+  The check emits one reason for all four ("sufficiency end"), so they are counted from the
+  classification, not from flags, until check_D2 emits the class (then a subrules.tsv row each).
 - **D2.6** A goal is closed once. V 371 / 228. ready: one.
 - **D2.7** A closer comes after its proof. V 156 / 101. ready: one.
 - **D2.8** A block opens on its own goal, not a stale one. V 437 / 335 (intro 277, assume 158).
