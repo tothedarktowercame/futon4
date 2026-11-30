@@ -377,7 +377,7 @@ def _bydef_params(raw, rx):
 # letters are the lemma's own variables, bound by the reading, not the record's locals.  Where a reading
 # from the data files occurs WHOLE in a line, its math segments are not read for uses (a lone segment
 # equal to a reading's \(n\) elsewhere in the line is still read).
-_READING_FILES = ("citation-readings.json", "rewrite-readings.json", "claim-reasons.json",
+_READING_FILES = ("citation-readings.json", "rewrite-readings.json", "claim-reasons.json", "simp-lemma-readings.json",
                   "definition-reason-readings.json")
 _READINGS = None
 _MATH = re.compile(r"\\\((.*?)\\\)")
