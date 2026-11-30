@@ -26,7 +26,10 @@ FAMILY = {"B": "binding", "R": "reasons", "D": "derivation", "L": "language", "V
 
 
 #: a check's answer that it did not judge the page at all (as opposed to one fact on it)
-_WHOLE_PAGE = re.compile(r"re-walk cap|re-render failed|no elaborated value|laid out no Steps|check raised")
+# 2026-11-30: also the reasons a check gives when it could not load the module at all (codex-12's B21DEF
+# census, missing corpus: 85,041 such rows, every one skipped here, so those pages counted clean)
+_WHOLE_PAGE = re.compile(r"re-walk cap|re-render failed|no elaborated value|laid out no Steps|check raised"
+                         r"|no elaborated constant|no typed value|MissingEntitySurfaceArtifactError")
 
 
 def measure(head_dir, S):
