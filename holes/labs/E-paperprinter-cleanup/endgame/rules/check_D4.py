@@ -398,6 +398,15 @@ def check_restate(page, steps, det):
         if (ko == kc or kc in ko or ko in kc) and plain_page.count(kc) < 2:
             continue  # the closer prints as "Hence the claim.": the fact is on the page once
         anchor = c.tex if c.tex and page.count(c.tex) == 1 else ""
+        if h["shape"] == "B" and not h.get("same_prop") and ko != kc:
+            # B2.8 (claude-16 2026-11-30, from W8-B26 claude-10): two typed propositions, so the goal is
+            # not the fact printed twice (sqrt 1 < sqrt 3, then sqrt 3 > 1); the defect is a goal line
+            # that calls itself the fact ("this is (n)") when it is one rewrite away from it.
+            line = next((ln for ln in page.split("\n") if c.tex and c.tex in ln), "")
+            if "this is (" in line:
+                hits.append({"reason": "goal re-read: a goal one rewrite from the fact it cites is printed as "
+                                       f"'this is (n)': {_plain(c.tex)[:80]}", "anchor": anchor})
+            continue
         hits.append({"reason": f"restate: shape {h['shape']}: one fact printed twice, as stated and as its transport "
                                f"re-reads it: {_plain(c.tex)[:80]}", "anchor": anchor})
     return hits

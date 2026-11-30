@@ -8,6 +8,7 @@ B2.4	B2	active		A Define does not rename a local already named.	flag:B2	^B2-alia
 B2.5	B2	active		A Define is not restated while it is still in scope.	flag:B2	^B2-restated	
 B2.6	B2	active		A fact is printed once: not restated as stated (shape A) or as its transport re-reads it (shape B).	flag:D4	^restate	was D4.6 in draft 2; measured by check_D4
 B2.7	B2	active		Consecutive facts that each restate one fact print as one step.	flag:D4	^parallel steps	was D4.7 in draft 2; measured by check_D4
+B2.8	B2	active		A goal one rewrite from the fact it cites does not call itself that fact ('this is (n)').	flag:D4	^goal re-read	claude-16 2026-11-30 from W8-B26 (claude-10): split from B2.6 shape B; on the 162 B2.6 sole-blocker pages 104 of 115 shape-B hits are two typed propositions (sqrt 1 < sqrt 3, then sqrt 3 > 1), not one fact printed twice; B2.6 shape B now flags only one typed proposition; measured by check_D4 check_restate
 B3.1	B3	active		Two binders do not share one display (check_B3 a).	flag:B3	^two binders printed as	
 B3.2	B3	active		One binder keeps one display (check_B3 b).	flag:B3	^one binder .* printed as	
 B3.3	B3	active		A formula does not show two objects with one letter (check_B3 c).	flag:B3	^formula binds	
