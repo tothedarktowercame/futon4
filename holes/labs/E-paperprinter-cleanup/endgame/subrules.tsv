@@ -19,6 +19,7 @@ R1.2	R1	active		A module lemma the step's term uses is named in the step's zone.
 R1.3	R1	retired	R2.1.2	(retired into R2.1.2: a display row with an empty reason)	flag:R1	row with an empty reason	counted as R2.1.2
 R1.4	R1	active		No placeholder 'a library lemma' where the term uses a theorem.	flag:R1	a library lemma	
 R1.5	R1	retired	R2.1.1	(retired into R2.1.1: a fact with no reason whose proof is a named library theorem)	flag:R1	no reason; its proof is	counted as R2.1.1
+R1.6	R1	active		A sentence's 'using' clause does not name a lemma the sentence already cites.	flag:R1	^repeated citation	claude-16 2026-11-30 from W8-R12: 'by Lemma 1, using Lemma 1' (1c7c33851) passed R1.2, which counts each named lemma once; compared by the \leanref target or the page's lemma number
 R2.1.1	R2	active		A step's sentence gives its reason.	gap	no typed reason for this step	V measure: R1.5's check
 R2.1.2	R2	active		A calculation row gives its reason.	gap	no typed reason for this calculation row	V measure: R1.3's and D4.5's checks
 R2.1.3	R2	active		An extensionality step names its pointwise reason.	gap	extensionality with no pointwise reason	

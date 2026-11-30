@@ -552,6 +552,35 @@ def _zone_end_align(lines, i):
     return j
 
 
+# R1.6 (claude-16 2026-11-30, from W8-R12): a sentence's ", using ..." clause names a lemma the same
+# sentence already cites ("by Lemma 1, using Lemma 1").  The zone tests above count each named lemma
+# once against one missing use, so the repeat passed them (W8-R12 1c7c33851 printed it on a01A05,
+# m98J04, t99J02, a96A04).  Text locates the sentence and its clause; the lemma is compared by the
+# page's own reference: the \leanref target, else the page's lemma number.
+_SENTENCE = re.compile(r"(?<=\.)\s+(?=[A-Z\\])")
+_LEMMA_NUM = re.compile(r"Lemma (\d+)")
+
+
+def _lemma_keys(text):
+    keys = {("decl", n) for n in LEMMA_REF.findall(text)}
+    return keys | {("num", n) for n in _LEMMA_NUM.findall(text)}
+
+
+def _repeated_citations(lines):
+    out = []
+    for ln in lines:
+        for sentence in _SENTENCE.split(ln):
+            head, sep, clause = sentence.partition(", using ")
+            if not sep:
+                continue
+            both = _lemma_keys(head) & _lemma_keys(clause)
+            if both:
+                kind, key = sorted(both)[0]
+                ref = key if kind == "decl" else "Lemma " + key
+                out.append((f"repeated citation: {ref} named again in the sentence's 'using' clause", ln))
+    return out
+
+
 def check(row, const, constants):
     proof = row.get("proof") or ""
     if not proof.strip():
@@ -690,6 +719,7 @@ def check(row, const, constants):
         step_name, _arrow, fact = entry.partition(" <- ")
         hits.append({"reason": f"step {step_name}: uses (untagged)={fact}, not cited, walk: untagged",
                      "anchor": ""})
+    hits += [{"reason": r, "anchor": a} for r, a in _repeated_citations(lines)]
     if unmeasured and not hits:
         return [{"reason": "unmeasured: " + "; ".join(unmeasured[:3]), "anchor": ""}]
     return hits
