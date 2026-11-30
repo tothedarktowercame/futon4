@@ -167,8 +167,20 @@ def _emit(out, c, row, hits, counts):
 def main(pattern, out_path, rules_dir):
     """Shards run in parallel, one process each (a census has 6): loading every module's
     constants is the cost, about 45 minutes serially."""
+    # The checks load constants through paper_walk_test.CORPUS / LIBRARY, which sit beside the snapshot
+    # (<snapshot>/../codex4-r4/...; /tmp/codex4-r4 is a link for /tmp snapshots).  Without them every
+    # check comes back "unmeasured: no elaborated constant", and a page with only unmeasured rows counted
+    # as clean: codex-12's W9-B21DEF census (snapshot under ~/notes) reported 3,607 -> 5,554 clean pages
+    # from 85,041 unmeasured rows (2026-11-30).  Refuse instead.
+    side = os.path.join(os.path.dirname(os.getcwd()), "codex4-r4", "data", "tmp")
+    missing = [d for d in ("apm-proofs-typed", "apm-library-statements-robformat")
+               if not os.path.isdir(os.path.join(side, d))]
+    if missing:
+        sys.exit(f"rule_checks: {side}/{{{','.join(missing)}}} not found: the checks would all be unmeasured. "
+                 f"Run from a snapshot under /tmp (or link {os.path.dirname(os.getcwd())}/codex4-r4 to "
+                 f"/home/joe/worktrees/mfuton-share/codex4-r4).")
     paths = sorted(glob.glob(pattern))
-    jobs = [(p, f"{out_path}.part{i}", rules_dir) for i, p in enumerate(paths)]
+    jobs =[(p, f"{out_path}.part{i}", rules_dir) for i, p in enumerate(paths)]
     total = {}
     # under heavy.py, no more workers than the tokens the job holds (a 4-token job ran 8 shards, 2026-11-30)
     cap = int(os.environ.get("HEAVY_TOKENS") or 0) or len(jobs) or 1
