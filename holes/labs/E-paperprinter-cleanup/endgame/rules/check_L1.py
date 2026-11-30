@@ -31,6 +31,14 @@ from pathlib import Path
 
 RULE = "L1"
 CAP = float(os.environ.get("L1_CAP_SECONDS", "2"))
+
+
+def render_seconds(row) -> float:
+    """How long the census render of this record took, for the re-walk cap: its CPU time when the
+    record carries it (statement_dump proof_cpu_seconds, which does not grow with machine load),
+    else its wall time (older census output)."""
+    cpu = row.get("proof_cpu_seconds")
+    return float(cpu if cpu is not None else (row.get("proof_seconds") or 0))
 #: L1a is off by default: on t01A03 + a96A07 it made 36 of 47 flags, most under tactic-hygienic
 #: hypotheses (`a._@._internal…`) whose sentences the page does state correctly (RC-L1T1-REPORT).
 L1A = os.environ.get("L1_SILENT_HYPOTHESIS", "0") == "1"
@@ -187,8 +195,9 @@ def check(row, const, constants):
         return []
     if const is None or const.value_expression is None:
         return [{"reason": "unmeasured: no elaborated value", "anchor": ""}]
-    if (row.get("proof_seconds") or 0) > CAP:
-        return [{"reason": f"unmeasured: census render took {row.get('proof_seconds')} s > {CAP} s re-walk cap",
+    took = render_seconds(row)
+    if took > CAP:
+        return [{"reason": f"unmeasured: census render took {took} s > {CAP} s re-walk cap",
                  "anchor": ""}]
     pid = row["module"].split(".")[1]
     source = (project_lean_checkout("apm-proofs") or Path("/nonexistent")) / "problems" / pid / "lean/Main.lean"
