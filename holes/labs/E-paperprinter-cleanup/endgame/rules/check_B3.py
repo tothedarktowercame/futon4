@@ -103,7 +103,7 @@ def _binders(const, hygienic=None):
                 if n:
                     val = _expr.let_value(e) if c == "letE" else None
                     rec = {"data": is_data(_expr.binder_domain(e)), "value": val, "node": e,
-                           "enclosing": enclosing}
+                           "domain": _expr.binder_domain(e), "enclosing": enclosing}
                     out.setdefault(n, []).append(rec)
                     if hygienic is not None and "._@." in n and not rec["data"]:
                         hygienic.add(n.split("._@.")[0])
@@ -120,6 +120,7 @@ def _binders(const, hygienic=None):
                     if n:
                         out.setdefault(n, []).append({"data": is_data(_expr.binder_domain(head)),
                                                       "value": args[0][0], "node": head,
+                                                      "domain": _expr.binder_domain(head),
                                                       "enclosing": enclosing, "applied": True})
             try:
                 stack.extend((ch, enclosing) for ch in e.children() if ch is not None)
@@ -192,6 +193,117 @@ _LEADTOK = re.compile(r"^\s*((?:\\math[a-z]+\{[^{}]*\}|\\[A-Za-z]+|[A-Za-z])(?:_
 _TEXT_BINDER_VAR = re.compile(
     r"(?:for all|for every|for each|for some|for almost every|frequently|eventually)"
     r"(?: sufficiently large| sufficiently small| near [^}]*)?\s*\}?\s*(?:\\\))?\s*\\?\(?\s*([A-Za-z])(?![A-Za-z])")
+
+
+def _typed_value_key(e, scope, depth=0):
+    """Structural key with loose bvars resolved in their own capture scope.
+
+    This is deliberately syntactic: no reduction or definitional equality.
+    Proof and instance arguments are presentation plumbing, as in the paper
+    walk's data-let key.
+    """
+    from mfuton.lean.latex_pp import _expr
+    while _expr.ctor_of(e) == "mdata":
+        e = _expr.mdata_child(e)
+    c = _expr.ctor_of(e)
+    if c == "bvar":
+        i = _expr.bvar_index(e)
+        if i < depth:
+            return c, i
+        outer = i - depth
+        return (("scope", scope[-outer - 1][1]) if outer < len(scope)
+                else (c, "loose", outer - len(scope)))
+    if c == "app":
+        head, args = _expr.app_spine(e)
+        return (c, _typed_value_key(head, scope, depth), tuple(
+            _typed_value_key(a, scope, depth) for a, bi in args
+            if getattr(a, "is_proof", None) is not True and bi != "instImplicit"))
+    if c in ("lam", "forallE"):
+        return (c, _typed_value_key(_expr.binder_domain(e), scope, depth),
+                _typed_value_key(_expr.binder_body(e), scope, depth + 1))
+    if c == "letE":
+        return (c, _typed_value_key(_expr.binder_domain(e), scope, depth),
+                _typed_value_key(_expr.let_value(e), scope, depth),
+                _typed_value_key(_expr.binder_body(e), scope, depth + 1))
+    if c == "proj":
+        return (c, _expr.proj_struct_name(e), _expr.proj_field_index(e),
+                _typed_value_key(_expr.proj_struct(e), scope, depth))
+    if c == "const":
+        return c, str(_expr.const_name(e))
+    if c == "lit":
+        return c, _expr.lit_is_str(e), _expr.lit_value(e)
+    if c == "sort":
+        return c, str(_expr.sort_level(e))
+    return c, repr(getattr(e, "variable", None))
+
+
+def _typed_term_uses_binding(root, root_scope, binding_ids):
+    """Whether ``root`` refers to one of the recorded Define binders."""
+    key = _typed_value_key(root, root_scope)
+    if isinstance(key, tuple):
+        stack = [key]
+        while stack:
+            part = stack.pop()
+            if (isinstance(part, tuple) and len(part) == 2
+                    and part[0] == "scope" and part[1] in binding_ids):
+                return True
+            if isinstance(part, tuple):
+                stack.extend(part)
+    return False
+
+
+def _fact_statement_uses_defined_name(raw, segment_start, segment_end, decl, binders, value_recs):
+    """Whether an anchored fact's source type uses the Define binder.
+
+    A literal copy of the value in the source fact is faithful, not an
+    unfolding.  Formulae in the sentence's justification are likewise not
+    the fact statement.  Return None only for a line with no fact anchor.
+    """
+    anchors = list(_ANCHOR.finditer(raw))
+    if not anchors:
+        return None
+    containing = [anchor for anchor in anchors
+                  if anchor.start(2) <= segment_start and segment_end <= anchor.end(2)]
+    if not containing:
+        return False
+    for anchor in anchors:
+        if anchor not in containing:
+            continue
+        key = anchor.group(1)
+        name = key[len(decl) + 1:] if key.startswith(decl + ":") else key.rsplit(":", 1)[-1]
+        facts = [r for r in binders.get(name, ()) if r.get("domain") is not None
+                 and all(node_id != id(r["node"]) for _n, node_id in r["enclosing"])]
+        if not facts:
+            continue
+        shortest = min(len(r["enclosing"]) for r in facts)
+        facts = [r for r in facts if len(r["enclosing"]) == shortest]
+        ids = {id(rec["node"]) for rec in value_recs}
+        # the value itself, keyed in its own capture scope: a fact whose typed statement contains it
+        # (a lemma application states it literally, m94J02 hlower) prints it where the name could
+        # stand, which is what the printer's typed refold (W9-B34FACT) replaces
+        values = {_typed_value_key(rec["value"], rec["enclosing"]) for rec in value_recs
+                  if rec.get("value") is not None}
+        if any(_typed_term_uses_binding(r["domain"], r["enclosing"], ids)
+               or _typed_term_contains(r["domain"], r["enclosing"], values)
+               for r in facts):
+            return True
+    return False
+
+
+def _typed_term_contains(root, root_scope, value_keys):
+    """Whether a subterm of ``root`` has the key of one of the Define values.  Bvars bound inside
+    ``root`` stay de Bruijn in both keys, loose ones resolve to binder identities, so a subterm key
+    is a sub-tuple of the root key."""
+    if not value_keys:
+        return False
+    stack = [_typed_value_key(root, root_scope)]
+    while stack:
+        part = stack.pop()
+        if part in value_keys:
+            return True
+        if isinstance(part, tuple):
+            stack.extend(p for p in part if isinstance(p, tuple))
+    return False
 
 
 _FAMILY_CONSTS = {"Classical.choose", "Exists.choose", "Classical.choose_spec", "Classical.indefiniteDescription",
@@ -378,7 +490,12 @@ def check(row, const, constants):
                 continue  # another definition's own right-hand side (u_C = the same formula as u_R)
             for sm in _SEG.finditer(raw2):
                 seg = _strip_links(sm.group(1) if sm.group(1) is not None else sm.group(2))
-                if _subterm_match(vrx, seg, value) and seg not in stmt and not ndisp_rx.search(vrx.sub(" ", seg)):
+                typed_fact = _fact_statement_uses_defined_name(
+                    raw2, sm.start(1 if sm.group(1) is not None else 2),
+                    sm.end(1 if sm.group(1) is not None else 2), decl, binders, recs)
+                if (_subterm_match(vrx, seg, value) and seg not in stmt
+                        and not ndisp_rx.search(vrx.sub(" ", seg))
+                        and typed_fact is not False):
                     hit(f"value of {name} printed where {name} stands ({value[:60]})", raw2)
                     break
         # align blocks
