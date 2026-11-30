@@ -95,7 +95,9 @@ def main(pattern, out_path, rules_dir):
     paths = sorted(glob.glob(pattern))
     jobs = [(p, f"{out_path}.part{i}", rules_dir) for i, p in enumerate(paths)]
     total = {}
-    with ProcessPoolExecutor(max_workers=len(jobs) or 1) as pool:
+    # under heavy.py, no more workers than the tokens the job holds (a 4-token job ran 8 shards, 2026-11-30)
+    cap = int(os.environ.get("HEAVY_TOKENS") or 0) or len(jobs) or 1
+    with ProcessPoolExecutor(max_workers=max(1, min(len(jobs) or 1, cap))) as pool:
         for counts in pool.map(run_shard, jobs):
             for rule, (v, u, s) in counts.items():
                 t = total.setdefault(rule, [0, 0, 0.0])
