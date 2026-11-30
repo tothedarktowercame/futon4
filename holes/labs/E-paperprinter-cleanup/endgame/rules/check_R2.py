@@ -375,11 +375,24 @@ def _proof_heads(value):
     return out
 
 
+#: symmetry of a distance or norm: the same quantity read the other way round, not a reason of its own
+#: (t94A08 hρr "ρ < r, by definition of the distance, using (12)" rests on mem_ball + dist_comm)
+SYMMETRY = {"dist_comm", "edist_comm", "nndist_comm", "norm_sub_rev", "nnnorm_sub_rev", "enorm_sub_rev"}
+
+
 def _definition_lemma(name, defined):
-    """An equation lemma of the defined constant: its own name, X.eq_def/eq_1, or <last>_def/_eq_..."""
+    """An equation lemma of the defined constant: its own name, X.eq_def/eq_1, or <last>_def/_eq_...
+
+    With no constant named, also a defining equation stated on application, <word>_apply[_<word>]
+    (`Equiv.swap_apply_right`, t01A01 "by definition of the transposition"; not
+    `ContDiff.continuous_fderiv_apply`), or on membership, mem_<word> (`Metric.mem_ball`).  By name:
+    heuristic, like the rest of this test."""
+    if name.split(".")[-1] in SYMMETRY:
+        return True
     if not defined:  # the reason names no constant: accept equation-lemma-like names only
         tail = name.split(".")[-1]
-        return "def" in tail or "_eq" in tail or tail.startswith("eq_")
+        return ("def" in tail or "_eq" in tail or tail.startswith("eq_")
+                or re.fullmatch(r"[a-z]+_apply(_[a-z]+)?|mem_[A-Za-z]+", tail) is not None)
     last = defined.split(".")[-1]
     tail = name.split(".")[-1]
     return (name == defined or name.startswith(defined + ".") or tail.startswith(last)

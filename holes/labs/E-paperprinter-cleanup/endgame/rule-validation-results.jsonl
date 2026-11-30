@@ -2236,3 +2236,14 @@
 {"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sum-paren-good-2", "ok": true, "rule": "T1", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sum-product-good", "ok": true, "rule": "T1", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sum-product-good-2", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "r2-cite-unused", "ok": true, "rule": "R2", "why": "cites (2)=hpq, which the value of hq0 does not use"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "r2-cite-good", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "r2-lemma-unmentioned", "ok": true, "rule": "R2", "why": "cites Lemma ApmCanaries.A94J08.norm_quadraticQuotient_le, which the value of hf1 does not mention"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "r2-definition-other-lemma", "ok": true, "rule": "R2", "why": "'by definition of ApmCanaries.A94J08.quadraticQuotient' but the value of hf1 uses ApmCanaries.A94J08.nonzero_of_lower_bound, one_ne_zero"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "r2-lemma-good", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "r2-definition-good", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "r2-this-is-multi-unused", "ok": true, "rule": "R2", "why": "'this is (6, 10)' but the value of hw' does not use hle"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "r2-this-is-multi-good", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "r2-def-transposition", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "r2-def-distance-symmetry", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "r2-def-inverse-uses-lemmas", "ok": true, "rule": "R2", "why": "'by definition of (unnamed)' but the value of hu uses inv_le_one₀, le_of_lt, norm_inv, norm_pos_iff"}
