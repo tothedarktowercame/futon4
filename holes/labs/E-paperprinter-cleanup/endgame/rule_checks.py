@@ -56,6 +56,16 @@ class CheckTimeout(BaseException):
 #: with RULE_CHECK_CACHE=off (the measurement of record); packet AFTER renders and candidate censuses
 #: use the cache.  Unmeasured verdicts are never cached (alarms and caps depend on load).
 CACHE = os.environ.get("RULE_CHECK_CACHE", os.path.expanduser("~/storage/apm-endgame/flag-cache"))
+#: claude-16, 2026-11-30: a run with the wrong environment (MFUTON_HOME not the snapshot: claude-10 sourced
+#: typed-flags-env.sh before cd) can return wrong *measured* verdicts on some checks, which the cache would
+#: then serve to every later run.  So the cache is used only when the snapshot's display data is there.
+
+
+def _env_ok():
+    home = os.environ.get("MFUTON_HOME", "")
+    return bool(home) and os.path.exists(os.path.join(home, "data", "lean", "lean-to-tex", "apm-proofs", "display.json"))
+
+
 _TIMINGS = ("proof_seconds", "proof_cpu_seconds", "seconds")
 
 
@@ -96,7 +106,10 @@ def run_shard(args):
     """One shard in its own process: constants are loaded once per module (typed_flags caches them)."""
     path, part, rules_dir = args
     checks = load_checks(rules_dir)
-    ckeys = _check_keys(checks, rules_dir) if CACHE != "off" else {}
+    ckeys = _check_keys(checks, rules_dir) if CACHE != "off" and _env_ok() else {}
+    if CACHE != "off" and not ckeys:
+        print("rule_checks: flag cache NOT used: MFUTON_HOME has no apm-proofs display data "
+              "(cd into the snapshot before sourcing typed-flags-env.sh)", file=sys.stderr)
     counts = {c.RULE: [0, 0, 0.0] for c in checks}  # violations, unmeasured, seconds
     hits_cached = 0
     with open(part, "w", encoding="utf-8", buffering=1) as out:  # line-buffered: progress is visible
