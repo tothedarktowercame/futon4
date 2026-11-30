@@ -27,6 +27,9 @@ a name, whether they nest, and what a let's value is; the page text only locates
   (e) one tag, two facts (P-duplicate-tag).  A tag ⟦k⟧ is attached to two different lines.
       Reason "tag (k) names two facts".
 
+A hygienic hypothesis binder (`h._@.…`) is anchored by its base name; an anchor of such a name on a
+"suppose"/"assume" line is the hypothesis's and introduces no data binder (W5-B3INTRO).
+
 Unmeasured: no elaborated constant/value for a record with a proof, or a term larger than the
 binder walk's budget (400,000 visits).
 
@@ -65,9 +68,11 @@ def _b1():
 
 
 # ---------------------------------------------------------------- typed part
-def _binders(const):
+def _binders(const, hygienic=None):
     """name -> list of binder records {data: bool, value: expr|None, node: expr, inner: set of
-    ids of same-named binders strictly inside its body}."""
+    ids of same-named binders strictly inside its body}.  `hygienic`, when given, collects the base
+    names of hygienic hypothesis binders (`h._@.…._hyg.254`, from `rintro`/`intro`): the page anchors
+    them by the base name (`local:<decl>:h`), the name of a user's data binder too (W5-B3INTRO)."""
     from mfuton.lean.latex_pp import _expr
     out = {}
     budget = [400000]
@@ -100,6 +105,8 @@ def _binders(const):
                     rec = {"data": is_data(_expr.binder_domain(e)), "value": val, "node": e,
                            "enclosing": enclosing}
                     out.setdefault(n, []).append(rec)
+                    if hygienic is not None and "._@." in n and not rec["data"]:
+                        hygienic.add(n.split("._@.")[0])
                 stack.append((_expr.binder_domain(e), enclosing))
                 if c == "letE":
                     stack.append((_expr.let_value(e), enclosing))
@@ -179,6 +186,8 @@ def _strip_links(s):
 _SEG = re.compile(r"\\\((.*?)\\\)|\\\[(.*?)\\\]")
 _TAG = re.compile(r"⟦(\d+)⟧")
 _ANCHOR = re.compile(r"\\leanref\{\}\{local:([^}]*)\}\s*\\\((.*?)\\\)")
+#: a hypothesis introduction's verb, just before its anchor ("Conversely, suppose \\leanref…")
+_SUPPOSE_BEFORE = re.compile(r"(?:^|[^A-Za-z])(?:[Ss]uppose|[Aa]ssume)\s*$")
 _LEADTOK = re.compile(r"^\s*((?:\\math[a-z]+\{[^{}]*\}|\\[A-Za-z]+|[A-Za-z])(?:_\{[^{}]*\}|_[A-Za-z0-9])?(?:\^\{\\prime+\}|'+)?)")
 _TEXT_BINDER_VAR = re.compile(
     r"(?:for all|for every|for each|for some|for almost every|frequently|eventually)"
@@ -255,7 +264,8 @@ def check(row, const, constants):
         return [{"reason": "unmeasured: no elaborated constant/value for the declaration", "anchor": ""}]
     B1 = _b1()
     decl = row["declaration"]
-    binders = _binders(const)
+    hygienic = set()
+    binders = _binders(const, hygienic)
     if binders is None:
         return [{"reason": "unmeasured: binder walk budget (400000 nodes) exhausted", "anchor": ""}]
     hits, seen = [], set()
@@ -277,6 +287,11 @@ def check(row, const, constants):
             name = key[len(decl) + 1:] if key.startswith(decl + ":") else key.rsplit(":", 1)[-1]
             recs = binders.get(name)
             if not recs or not all(r["data"] for r in recs):
+                continue
+            if name in hygienic and _SUPPOSE_BEFORE.search(raw[:m.start()]):
+                # W5-B3INTRO: this anchor is a hygienic hypothesis's ("suppose h: z ∈ …"), carrying
+                # the base name of a data binder h; it introduces no data binder.  Only this anchor
+                # is skipped: the data binder h's own introductions are still compared.
                 continue
             t = _LEADTOK.match(_strip_links(m.group(2)))
             if not t:
