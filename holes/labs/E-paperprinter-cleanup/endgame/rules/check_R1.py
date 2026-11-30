@@ -85,7 +85,75 @@ from mfuton.lean.blueprint_render.paper_proof_walk import uses as _uses  # W5-R1
 
 _bindings = _uses.bindings
 _own_uses = _uses.own_uses
-_expanded = _uses.expanded
+
+
+def _inner_shown_uses(value, names, shown):
+    """W5-VALCASES (claude-22): the facts a step's value uses that are bound INSIDE it by a `have`
+    the page shows as a step of its own (letE / letFun continuation whose binder is anchored).
+    `uses.own_uses` counts escaping locals only (an inner binder is no use of an outer fact), so it
+    does not see `have heq := …; calc … := by rw [heq]` in the main step, or a nested have a step's
+    calc row cites; check_R1 before W5-R1USE-a counted them (r1-c20-merged-rows, r1-n6-congrarg-row-*,
+    r1-mine-wrong-tag).  Proof positions as in uses._own("proof"): binder types, data arguments,
+    instance arguments and tactic certificates are not uses; the values of anchored binders are not
+    entered (their own steps)."""
+    out, seen = set(), set()
+    work = [(value, tuple(names), (False,) * len(names), True)]
+    while work:
+        x, nm, mk, live = work.pop()
+        key = (id(x), len(nm), mk, live)
+        if key in seen:
+            continue
+        seen.add(key)
+        c = _expr.ctor_of(x)
+        if c == "mdata":
+            work.append((_expr.mdata_child(x), nm, mk, live))
+            continue
+        if c in ("lam", "forallE"):
+            work.append((_expr.binder_body(x), nm + (_expr.binder_name(x) or "_",), mk + (False,),
+                         live and _expr.is_proof(x) is not False))
+            continue
+        if c == "letE":
+            bn = _expr.binder_name(x) or "_"
+            if bn not in shown:
+                v = _expr.let_value(x)
+                work.append((v, nm, mk, live and _expr.is_proof(v) is not False))
+            work.append((_expr.binder_body(x), nm + (bn,), mk + (bn in shown,), live))
+            continue
+        head, args = _expr.app_spine(x) if c == "app" else (x, [])
+        hc = _expr.ctor_of(head)
+        proof = _expr.is_proof(x) is True
+        if live and proof and hc == "bvar":
+            pos = len(nm) - 1 - _expr.bvar_index(head)
+            if len(names) <= pos < len(nm) and mk[pos]:
+                out.add(nm[pos])
+        if c != "app":
+            continue
+        hn = _expr.const_name(head) if hc == "const" else ""
+        if (hn == "letFun" and len(args) >= 4 and _expr.ctor_of(args[3][0]) == "lam"
+                and (_expr.binder_name(args[3][0]) or "") in shown):
+            lam = args[3][0]
+            work.append((_expr.binder_body(lam), nm + (_expr.binder_name(lam),), mk + (True,), live))
+            continue
+        child_live = live and proof and not hn.startswith(TACTIC_NS)
+        if hc not in ("const", "bvar"):
+            work.append((head, nm, mk, child_live))
+        for a2, bi in args:
+            if _expr.binder_info_name(bi) != "instImplicit":
+                work.append((a2, nm, mk, child_live and _expr.is_proof(a2) is not False))
+    return out
+
+
+#: W5-VALCASES: names the page anchors exactly once (set by check() for `_expanded`).  Tags are
+#: looked up by name, so an inner have whose name the page anchors twice (an untagged inner `h` beside a
+#: tagged hypothesis `h`, entire_lower_bound_is_monomial hrpow) would take the other binder's tag.
+_ANCHORED_ONCE = [frozenset()]
+
+
+def _expanded(value, names, binds, shown, depth=0, seen=None):
+    """uses.expanded, plus the anchored inner haves the value uses (`_inner_shown_uses`) whose name
+    the page anchors once (`_ANCHORED_ONCE`)."""
+    locs, consts = _uses.expanded(value, names, binds, shown, depth, seen)
+    return set(locs) | (_inner_shown_uses(value, names, shown) & _ANCHORED_ONCE[0]), consts
 
 
 def _tag_names(proof):
@@ -485,7 +553,9 @@ def check(row, const, constants):
     decl = row["declaration"]
     value = const.value_expression
     binds = _bindings((row["module"], decl), value)
-    shown = set(re.findall(r"local:[^}]*:([^:}]*)\}", proof))
+    anchors = re.findall(r"local:[^}]*:([^:}]*)\}", proof)
+    shown = set(anchors)
+    _ANCHORED_ONCE[0] = frozenset(n for n in shown if anchors.count(n) == 1)
     STATEMENTS.clear()
     tags = _tag_names(proof)
     tag_of = {}  # a name can label several facts (shadowing: two binders called hx); any of them counts
