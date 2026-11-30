@@ -4,8 +4,11 @@ claude-21, RC-L1T1 (2026-11-27).  Typed criterion:
 
 For every maximal arithmetic node of the declaration's statement and value (HAdd, HSub, HMul,
 HDiv, HSMul, Neg, HPow, Inv, Function.comp; a pointwise operation applied to an argument), the
-module's own printer renders the node at its binder scope.  The node is judged only when that
-rendering occurs verbatim on the page (row["proof"]; the statement row["body"] gives anchor "").
+module's own printer renders the node at its binder scope.  The node is judged where that
+rendering occurs on the page (row["proof"]; the statement row["body"] gives anchor "", read only
+when the proof prints nothing for the node): verbatim, or (W10-T1SUM, claude-23) with its grouping
+brackets ( ), \\left( \\right), \\bigl( \\bigr) .. ignored, the page's formula then being parsed
+with the page's own brackets.  Only bracket positions are read from the page to locate it.
 The rendering is parsed back with a small precedence parser (+ - < * / juxtaposition < unary - <
 ^, function application, parentheses, \\frac).
 
@@ -1167,6 +1170,90 @@ def t1_compare(e, p, render):
     return "read by ordinary precedence, the printed formula is a different expression than the term"
 
 
+# ---------------------------------------------------------------- locating the page's formula
+# W10-T1SUM (claude-23): a grouping bracket the printer emits.  Only bracket positions are read from
+# the page; its meaning is decided on the term tree as before.
+_BRACKET = re.compile(r"\\(?:left|right|bigl|bigr|Bigl|Bigr|biggl|biggr|Biggl|Biggr|big|Big|bigg|Bigg)\s*[()]|[()]")
+
+
+def _unbracketed(s):
+    """s without grouping brackets; for each kept character its index in s; the bracket tokens as
+    (start, end, opens)."""
+    kept, where, brackets, i = [], [], [], 0
+    while i < len(s):
+        m = _BRACKET.match(s, i)
+        if m:
+            brackets.append((m.start(), m.end(), m.group().endswith("(")))
+            i = m.end()
+            continue
+        kept.append(s[i])
+        where.append(i)
+        i += 1
+    return "".join(kept), where, brackets
+
+
+def _imbalance(brackets):
+    """(closers with no opener, openers with no closer) among bracket tokens in order."""
+    depth, low = 0, 0
+    for _start, _end, opens in brackets:
+        depth += 1 if opens else -1
+        low = min(low, depth)
+    return -low, depth - low
+
+
+class _Located:
+    """A page text in which a re-print is found with grouping brackets ignored."""
+
+    def __init__(self, text):
+        self.text = text
+        self.flat, self.where, self.brackets = _unbracketed(text)
+        self.at = {b[0]: b for b in self.brackets}
+        self.ending = {b[1]: b for b in self.brackets}
+
+    def find(self, tex, prints):
+        """The page's formula whose text is `tex` up to grouping brackets, balanced; None when there
+        is none, or when it is itself the verbatim print of another node (it is judged as that)."""
+        flat, _where, brackets = _unbracketed(tex)
+        if not flat.strip():
+            return None
+        want = _imbalance(brackets)  # a half-open interval [0, m) leaves its ) unpaired in the re-print too
+        k = self.flat.find(flat)
+        while k >= 0:
+            span = self._balanced(self.where[k], self.where[k + len(flat) - 1] + 1, want)
+            if span is not None:
+                text = self.text[span[0]:span[1]]
+                if text not in prints:
+                    return text
+            k = self.flat.find(flat, k + 1)
+        return None
+
+    def _balanced(self, start, end, want):
+        """[start, end) widened over adjacent bracket tokens until its brackets pair up as the
+        re-print's do (`want`); None if a bracket would need a partner across other text."""
+        while True:
+            unopened, unclosed = _imbalance([self.at[i] for i in range(start, end) if i in self.at])
+            if (unopened, unclosed) == want:
+                return start, end
+            if unopened < want[0] or unclosed < want[1]:
+                return None
+            if unopened > want[0]:
+                j = start
+                while j > 0 and self.text[j - 1].isspace():
+                    j -= 1
+                b = self.ending.get(j)
+                if b is None or not b[2]:
+                    return None
+                start = b[0]
+            if unclosed > want[1]:
+                j = end
+                while j < len(self.text) and self.text[j].isspace():
+                    j += 1
+                b = self.at.get(j)
+                if b is None or b[2]:
+                    return None
+                end = b[1]
+
+
 # ---------------------------------------------------------------- traversal
 def _nodes(e, names, out, seen, budget):
     """Maximal arithmetic nodes of e with the binder names in scope."""
@@ -1215,6 +1302,7 @@ def check(row, const, constants):
     STATS["records"] += 1
     STATS["nodes"] += len(nodes)
 
+    rendered = []
     for e, names in nodes:
         def render(x, names=names):
             printer.binders = list(names)
@@ -1223,33 +1311,50 @@ def check(row, const, constants):
             tex = render(e)
         except Exception:
             continue
-        if not tex or tex in done:
+        if tex:
+            rendered.append((e, render, tex))
+    prints = {tex for _e, _r, tex in rendered}
+    pages = {"proof": _Located(proof), "body": _Located(body)}
+    for e, render, tex in rendered:
+        if tex in done:
             continue
         done.add(tex)
-        where = tex if tex in proof else ("" if tex in body else None)
-        if where is None:
+        # the page's own formulas: the re-print verbatim, and the re-print with its grouping brackets
+        # ignored (W10-T1SUM), in the proof, else in the statement; each is judged with its own brackets
+        found = []
+        for text, located, anchor in ((proof, pages["proof"], None), (body, pages["body"], "")):
+            if found:
+                break  # the statement is judged only when the proof does not print the node
+            if tex in text:
+                found.append((tex, tex if anchor is None else anchor))
+            other = located.find(tex, prints)
+            if other is not None:
+                found.append((other, other if anchor is None else anchor))
+                STATS["located_by_brackets"] = STATS.get("located_by_brackets", 0) + 1
+        if not found:
             continue
         STATS["on_page"] += 1
-        try:
-            parser = _Parser(tokenize(strip_leanref(tex)))
-            p = parser.parse()
-        except Unparsed:
-            hits.append({"reason": "unmeasured: the page formula does not parse", "anchor": tex})
-            continue
-        except Exception as ex:
-            hits.append({"reason": f"unmeasured: parser raised {type(ex).__name__}", "anchor": tex})
-            continue
-        STATS["parsed"] += 1
-        if "-" in parser.signs:
-            hits.append({"reason": "a minus sign directly before a negation without parentheses", "anchor": where})
-            continue
-        try:
-            reason = judge(e, p, render)
-        except Exception as ex:
-            reason = f"unmeasured: judge raised {type(ex).__name__}"
-        if reason:
-            # an unjudged node is anchored by its own rendering, so statement nodes are told apart
-            hits.append({"reason": reason, "anchor": tex if reason.startswith("unmeasured") else where})
+        for ptex, where in dict.fromkeys(found):
+            try:
+                parser = _Parser(tokenize(strip_leanref(ptex)))
+                p = parser.parse()
+            except Unparsed:
+                hits.append({"reason": "unmeasured: the page formula does not parse", "anchor": ptex})
+                continue
+            except Exception as ex:
+                hits.append({"reason": f"unmeasured: parser raised {type(ex).__name__}", "anchor": ptex})
+                continue
+            STATS["parsed"] += 1
+            if "-" in parser.signs:
+                hits.append({"reason": "a minus sign directly before a negation without parentheses", "anchor": where})
+                continue
+            try:
+                reason = judge(e, p, render)
+            except Exception as ex:
+                reason = f"unmeasured: judge raised {type(ex).__name__}"
+            if reason:
+                # an unjudged node is anchored by its own rendering, so statement nodes are told apart
+                hits.append({"reason": reason, "anchor": ptex if reason.startswith("unmeasured") else where})
     printer.binders = []
     STATS["flagged"] += sum(not h["reason"].startswith("unmeasured") for h in hits)
     return hits
