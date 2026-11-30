@@ -227,8 +227,16 @@ R2.2 wrong reasons (check_R2):
 ### T1 A formula denotes what the term denotes
 - **T1.1** Grouping read by ordinary precedence is the term's. V 10 / 8. **T1.2** No minus sign
   directly before a negation. V 4 / 4. **T1.3** A pointwise power applied to an argument prints as the
-  power of the value. V 1. ready: one dispatch together. (T1 decides on only 6,900 of 8,778
-  records; the 1,878 unmeasured are the larger problem.)
+  power of the value. V 1. **T1.4** (new, W10-T1COV) The body of a sum, product or subscripted
+  sup/inf/lim/max/min ends where the term's body ends; convention (claude-16): an integral's body ends at
+  its \mathrm{d}x, a sum's body is the following multiplicative term, up to the next top-level +, -,
+  relation or comma. V 4 / 2 (a96J08). At ci-da8add3ff with the W10-T1COV patch (claude-10, 2026-11-30):
+  T1 decides 8,094 of 8,778 records (92.2%, was 78.6%); 35 flag rows, 20 of them new and all read real
+  (13 a sum times a factor printed as a sum over the product, T1.1; 4 T1.4; 3 an unparenthesised sum
+  inside a product, T1.1). Not judged: a sum that is a whole side of a relation (not an arithmetic node).
+  Open toward 95%: 777 rows that do not parse (application after a braced exponent 161, set-builder 143,
+  cases 126, square brackets 93, \arg 69, ...), 559 printed groups the parser cannot read. The bad
+  validation rows are pages as printed: re-point them when the printer fixes those pages.
 
 ### T2 No fact holds only by a Lean convention
 - **T2.1** in the statement. V 7 / 7. **T2.2** in a proof fact. V 52 / 39. ready: one each

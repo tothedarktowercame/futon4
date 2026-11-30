@@ -26,6 +26,20 @@ Violations:
     (P-swapped-power: (id ^ 2) c printed 2^{c});
   - composition: a printed f ∘ g whose operands differ from the rendered f and g (C25).
 
+Parser conventions (W10-T1COV, claude-10, 2026-11-30; scope rule ruled by claude-16):
+  - one opaque atom each: a norm \\left\\| x \\right\\|; a parenthesised or braced group with a subscript
+    or a prime, (x)_{1}, (v')'; a derivative at a point, \\frac{\\mathrm{d}}{\\mathrm{d}x}[ .. ]_{x = t} and
+    \\mathrm{D}[ .. ]_{y = 0}; an iterated derivative f^{(n)} applied to an argument (an exponent printed
+    in parentheses and followed by an argument is a derivative order, not a power);
+  - an integral \\int, \\oint (with its limits) is one opaque atom whose body ends at its \\mathrm{d}x
+    (the differential is \\mathrm{d}, the variable or measure symbol, and an argument group directly
+    after it, \\mathrm{d}\\mu(x)); an integral with no \\mathrm{d} is not read (unmeasured);
+  - \\sum, \\prod, and \\sup, \\inf, \\lim, \\max, \\min with a subscript: the body is the following
+    multiplicative term.  It runs to the next top-level +, -, relation, comma or closing delimiter,
+    and a parenthesised group extends it.  So a typed sum over a + b printed \\sum_j a + b is read
+    as (\\sum_j a) + b: flagged, as "scope" when the summed term's own rendering already reads that
+    way, else by the value normal form.
+
 Misses (stated, not guessed): nodes whose rendering the page does not contain verbatim (the walk
 renamed a binder, instantiated a variable, or printed a rewritten form); operators outside the
 list (set operations, order, ∑/∫ bodies are opaque atoms); the text of ordinary leaves is not
@@ -170,9 +184,110 @@ _SKIP = re.compile(r"\\[,;:! ]|\\left|\\right|\\big[lr]?|\\Big[lr]?|\\bigg[lr]?|
 _CMD_ATOM = re.compile(r"\\(operatorname|mathrm|mathbb|mathcal|text|mathbf|mathit|overline|tilde|hat|bar|widetilde|dot|vec)\b")
 
 
+_BIG_ALWAYS = ("sum", "prod")
+_BIG_SUBSCRIPTED = ("sup", "inf", "lim", "max", "min", "limsup", "liminf")
+_INTEGRALS = ("int", "oint", "iint")
+_D = "\\mathrm{d}"
+
+
+def _script(s, i):
+    """s[i] in '_^': the script's text and the index after it."""
+    i += 1
+    if i < len(s) and s[i] == "{":
+        return _group(s, i)
+    m = re.match(r"\\[A-Za-z]+", s[i:])
+    if m:
+        return m.group(), i + m.end()
+    if i >= len(s):
+        raise Unparsed("empty script")
+    return s[i], i + 1
+
+
+def _scripts(s, i):
+    """Limits after a big operator: any of _{..} and ^{..}; (text, index after)."""
+    j = i
+    while True:
+        k = _skipws(s, j)
+        if k < len(s) and s[k] in "_^":
+            _, j = _script(s, k)
+        else:
+            return s[i:j], j
+
+
+def _integral_end(s, i):
+    """Index after the differential that closes the integral whose body starts at s[i]: the
+    \\mathrm{d} at bracket depth 0 that is not a nested integral's, its variable or measure symbol
+    (with scripts), and an argument group directly after it.  No \\mathrm{d}: Unparsed."""
+    depth, need, k = 0, 1, i
+    while k < len(s):
+        if depth == 0 and s.startswith(_D, k):
+            need -= 1
+            k += len(_D)
+            if need:
+                continue
+            k = _skipws(s, k)
+            m = re.match(r"\\(operatorname|mathrm|mathbb|mathcal|text|overline|tilde|hat|bar|widetilde)\b", s[k:])
+            if m:
+                k += m.end()
+                while k < len(s) and s[k] == "{":
+                    _, k = _group(s, k)
+            else:
+                m = re.match(r"\\[A-Za-z]+|[^\\\s(){}+\-*/^_,]", s[k:])
+                if not m:
+                    raise Unparsed("integral differential")
+                k += m.end()
+            while k < len(s) and (s[k] in "_^'"):
+                k = k + 1 if s[k] == "'" else _script(s, k)[1]
+            if k < len(s) and s[k] == "(":
+                d, j = 0, k
+                while j < len(s):
+                    d += s[j] == "("
+                    d -= s[j] == ")"
+                    j += 1
+                    if d == 0:
+                        break
+                if d:
+                    raise Unparsed("integral differential")
+                k = j
+            return k
+        m = re.match(r"\\(int|oint|iint)\b", s[k:])
+        if m and depth == 0:
+            need += 1
+            k += m.end()
+            continue
+        c = s[k]
+        if c == "\\":
+            m = re.match(r"\\([A-Za-z]+|.)", s[k:])
+            k += m.end() if m else 1
+            continue
+        if c in "({[":
+            depth += 1
+        elif c in ")}]":
+            if depth == 0:
+                break
+            depth -= 1
+        k += 1
+    raise Unparsed("integral without \\mathrm{d}")
+
+
+def _open_paren(toks):
+    """Index of the '(' token matching the ')' token that ends toks."""
+    d = 0
+    for j in range(len(toks) - 1, -1, -1):
+        d += toks[j][0] == ")"
+        d -= toks[j][0] == "("
+        if d == 0:
+            return j
+    raise Unparsed("unbalanced )")
+
+
 def tokenize(s):
     toks, i = [], 0
+    starts, mark = [], 0  # source index where each token starts (a group taken as one atom keeps its text)
     while i < len(s):
+        starts.extend([mark] * (len(toks) - len(starts)))
+        del starts[len(toks):]
+        mark = i
         if s.startswith("\\left|", i):  # \left| … \right| is one absolute value, nesting respected
             d, k = 1, i + 6
             while d and k < len(s):
@@ -185,6 +300,20 @@ def tokenize(s):
             if d:
                 raise Unparsed("unclosed \\left|")
             toks.append(("atom", "|" + s[i + 6:k - 7] + "|"))
+            i = k
+            continue
+        if s.startswith("\\left\\|", i):  # \left\| … \right\| is one norm, nesting respected (W10-T1COV)
+            d, k = 1, i + 7
+            while d and k < len(s):
+                if s.startswith("\\left\\|", k):
+                    d, k = d + 1, k + 7
+                elif s.startswith("\\right\\|", k):
+                    d, k = d - 1, k + 8
+                else:
+                    k += 1
+            if d:
+                raise Unparsed("unclosed \\left\\|")
+            toks.append(("atom", "\\|" + s[i + 7:k - 8] + "\\|"))
             i = k
             continue
         m = _SKIP.match(s, i)
@@ -206,6 +335,15 @@ def tokenize(s):
                 x, i = _group(s, i)
             else:
                 x, i = s[i], i + 1
+            if toks and toks[-1][0] in (")", "brace") and len(starts) == len(toks) - 1:
+                starts.append(mark)
+            if toks and toks[-1][0] in (")", "brace") and len(starts) == len(toks):
+                # a subscript on a group, (x)_{1}: the group with its subscript is one atom
+                j = _open_paren(toks) if toks[-1][0] == ")" else len(toks) - 1
+                text = s[starts[j]:mark] + "_{" + x + "}"
+                del toks[j:], starts[j + 1:]
+                toks.append(("atom", text))
+                continue
             if not toks or toks[-1][0] != "atom":
                 raise Unparsed("subscript without base")
             toks[-1] = ("atom", toks[-1][1] + "_{" + x + "}")
@@ -215,7 +353,42 @@ def tokenize(s):
                 toks[-1] = ("atom", toks[-1][1] + "'")
                 i += 1
                 continue
+            if toks and toks[-1][0] == ")":
+                # a prime on a group, (v')': the group with its prime is one atom
+                if len(starts) == len(toks) - 1:
+                    starts.append(mark)
+                j = _open_paren(toks)
+                text = s[starts[j]:mark] + "'"
+                del toks[j:], starts[j + 1:]
+                toks.append(("atom", text))
+                i += 1
+                continue
             raise Unparsed("prime")
+        if c == "[" and toks and (
+                (toks[-1][0] == "frac" and _SKIP.sub("", toks[-1][1][0]).startswith(_D)
+                 and _SKIP.sub("", toks[-1][1][1]).startswith(_D))
+                or toks[-1] == ("atom", "\\mathrm{D}")):
+            # a derivative at a point, \frac{\mathrm{d}}{\mathrm{d}x}[ .. ]_{x = t}: one atom
+            d, k = 0, i
+            while k < len(s):
+                if s[k] == "\\":
+                    k += 2
+                    continue
+                d += s[k] == "["
+                d -= s[k] == "]"
+                k += 1
+                if d == 0:
+                    break
+            if d:
+                raise Unparsed("unclosed [")
+            k = _skipws(s, k)
+            if k < len(s) and s[k] == "_":
+                _, k = _script(s, k)
+                if len(starts) == len(toks) - 1:
+                    starts.append(mark)
+                toks[-1] = ("atom", s[starts[len(toks) - 1]:k])
+                i = k
+                continue
         if c.isdigit() or (c == "." and i + 1 < len(s) and s[i + 1].isdigit()):
             m = re.match(r"\d+(\.\d+)?", s[i:])
             toks.append(("atom", m.group()))
@@ -231,7 +404,16 @@ def tokenize(s):
                 raise Unparsed("control symbol " + s[i:i + 2])
             cmd = m.group(1)
             i += m.end()
-            if cmd in ("cdot", "times"):
+            if cmd in _INTEGRALS:
+                # an integral is one atom, from its sign to the end of its differential
+                _, k = _scripts(s, i)
+                i = _integral_end(s, k)
+                toks.append(("atom", s[mark:i]))
+            elif cmd in _BIG_ALWAYS or (cmd in _BIG_SUBSCRIPTED and _skipws(s, i) < len(s)
+                                        and s[_skipws(s, i)] == "_"):
+                limits, i = _scripts(s, i)
+                toks.append(("bigop", "\\" + cmd + limits))
+            elif cmd in ("cdot", "times"):
                 toks.append(("*", "*"))
             elif cmd == "circ":
                 toks.append(("comp", "comp"))
@@ -357,8 +539,8 @@ class _Parser:
 
     def prod(self):
         items = _prod_items(self.unary(), 1)
-        while self.peek() in ("*", "/", "atom", "brace", "frac"):
-            if self.peek() in ("atom", "brace", "frac"):  # juxtaposition: an implicit product (T1b)
+        while self.peek() in ("*", "/", "atom", "brace", "frac", "bigop"):
+            if self.peek() in ("atom", "brace", "frac", "bigop"):  # juxtaposition: an implicit product (T1b)
                 items += _prod_items(self.unary(), 1)
                 continue
             op = self.next()[0]
@@ -389,6 +571,12 @@ class _Parser:
                 exp_text = tok[1]
             else:
                 raise Unparsed("exponent")
+            if self.peek() == "(" and tok[0] == "brace" and base[0] == "patom" and _is_order(exp_text):
+                # f^{(n)}(x): an exponent printed in parentheses and applied is a derivative order
+                node = ("patom", base[1] + "^{" + exp_text + "}")
+                while self.peek() == "(":
+                    node = ("papp", node, self._paren_text())
+                return node
             return ("p^", base, _parse_text(exp_text), exp_text)
         return base
 
@@ -428,12 +616,21 @@ class _Parser:
                 return ("popaque", _detok(inner))
         if k == "atom":
             return ("patom", self.next()[1])
+        if k == "bigop":
+            # \sum_j body: the body is the following multiplicative term (docstring, scope rule)
+            head = self.next()[1]
+            return ("pbig", head, self.prod())
         if k == "brace":
             return _parse_text(self.next()[1])
         if k == "frac":
             a, b = self.next()[1]
             return ("*", _prod_items(_parse_text(a), 1) + _prod_items(_parse_text(b), -1))
         raise Unparsed("primary " + str(k))
+
+
+def _is_order(exp_text):
+    t = _SKIP.sub("", exp_text)
+    return t.startswith("(") and t.endswith(")") and _balanced(t[1:-1])
 
 
 def _detok(toks):
@@ -658,12 +855,29 @@ class _LeafOffPage(Exception):
     pass
 
 
+class _ScopeSpill(Exception):
+    pass
+
+
+def _starts_with_bigop(text):
+    try:
+        toks = tokenize(strip_leanref(text))
+    except Exception:
+        return False
+    return bool(toks) and toks[0][0] == "bigop"
+
+
 def _leaf(e, render, whole):
     text = render(e)
     if whole is not None and _norm(_text_key(text)) not in whole:
         # the leaf prints differently alone than inside the formula: no reading to compare
         raise _LeafOffPage(text)
-    return _parse_rendering(text)
+    p = _parse_rendering(text)
+    if p[0] != "pbig" and _starts_with_bigop(text):
+        # the leaf is one big operator over its whole rendering, and read by the scope rule its
+        # body ends early: the page prints \sum_j a + b for a sum over a + b
+        raise _ScopeSpill(text)
+    return p
 
 
 def conv(e, render, fold=False, root=True, whole=None):
@@ -727,6 +941,8 @@ def _leaf_key(p):
         return ("F", _key(nf(p[1])), _text_key(_detok(p[2])))
     if p[0] == "pcomp":
         return ("C", tuple(_key(nf(x)) for x in p[1]))
+    if p[0] == "pbig":
+        return ("B", _text_key(p[1]), _key(nf(p[2])))
     return ("?", repr(p))
 
 
@@ -827,6 +1043,8 @@ def t1_compare(e, p, render):
     except _LeafOffPage:
         STATS["leaf_off_page"] = STATS.get("leaf_off_page", 0) + 1
         return "unmeasured: a Lean leaf prints differently alone than inside the formula"
+    except _ScopeSpill:
+        return "scope: the body of a sum/product is printed without parentheses and ends at its first + or -"
     return "read by ordinary precedence, the printed formula is a different expression than the term"
 
 

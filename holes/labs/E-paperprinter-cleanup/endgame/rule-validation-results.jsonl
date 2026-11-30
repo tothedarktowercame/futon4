@@ -2226,3 +2226,13 @@
 {"expect": "clean", "head": "ci-da8add3ff", "id": "b4-gap-stands-a97j06", "ok": true, "rule": "B4", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "b4-new-object-aunk03", "ok": true, "rule": "B4", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "b4-new-object-a97j06-fourier", "ok": true, "rule": "B4", "why": "clean"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t1-scope-bad", "ok": true, "rule": "T1", "why": "scope: the body of a sum/product is printed without parentheses and ends at its first + or -"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t1-sum-factor-bad", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t1-grouping-bad", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t1-sign-bad", "ok": true, "rule": "T1", "why": "a minus sign directly before a negation without parentheses"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t1-power-bad", "ok": true, "rule": "T1", "why": "a pointwise power applied to an argument is printed with exponent '0'; the term's exponent is '3'"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sum-factor-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sum-paren-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sum-paren-good-2", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sum-product-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "t1-sum-product-good-2", "ok": true, "rule": "T1", "why": "clean"}
