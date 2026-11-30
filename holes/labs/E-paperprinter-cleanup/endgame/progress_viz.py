@@ -196,6 +196,25 @@ def page(heads, S):
     body.append('<div class="card"><h2>Page state</h2><p class="sub">The successor of ink%: the clean band '
                 'should grow. A packet that turns wrong text into an honest gap moves pages from red to amber.</p>'
                 + "".join(rows) + f'<div class="legend">{legend}</div><details><summary>table</summary>{tbl}</details></div>')
+    # totals owed (Joe 2026-11-30: flag and gap totals on the page; V1.3 shown on its own)
+    def owed(h):
+        fv = sum(h["flags_v"].values())
+        v13 = h["flags_g"].get("V1.3", 0)
+        fg = sum(h["flags_g"].values()) - v13
+        return fv, fg, v13
+    fv, fg, v13 = owed(last)
+    prev = heads[-2] if len(heads) > 1 else None
+
+    def delta(now, before):
+        return "" if before is None else f" ({now - before:+,} since {esc(prev['head'])})"
+    pv = owed(prev) if prev else (None, None, None)
+    body.append('<div class="card"><h2>Total owed</h2><p class="sub">Every sub-rule flag and every marked gap at '
+                f'{esc(last["head"])}, counted once per occurrence. V1.3 (library lemmas cited by name until their '
+                'readings) is shown on its own.</p><div class="tiles">'
+                f'<div class="tile"><b>{fv + fg:,}</b><span>total owed{delta(fv + fg, None if prev is None else pv[0] + pv[1])}</span></div>'
+                f'<div class="tile"><b>{fv:,}</b><span>✗ sub-rule flags{delta(fv, pv[0])}</span></div>'
+                f'<div class="tile"><b>{fg:,}</b><span>◌ marked gaps{delta(fg, pv[1])}</span></div>'
+                f'<div class="tile"><b>{v13:,}</b><span>V1.3 readings owed{delta(v13, pv[2])}</span></div></div></div>')
     # 4. problems (stat tiles)
     ps = last["pstate"]
     body.append('<div class="card"><h2>Whole problems</h2><p class="sub">A problem is one Lean file; its pages are the '
