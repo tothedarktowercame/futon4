@@ -32,6 +32,8 @@ Axes (claude-23, SPLIT-B1; appended to the reason, the prefix is unchanged):
       its case follow-ups) has that binder as its name, so the printer omitted its line;
       `no-step` if none does, so the walk dropped it; `unknown` if the walk failed.
 """
+import json
+import os
 import re
 
 RULE = "B1"
@@ -370,6 +372,51 @@ def _bydef_params(raw, rx):
     return {t.group(1) for t in rx.finditer(lhs)}
 
 
+# W6-B1LAM (claude-26): a lemma's reading printed in a reason ("— by the fact that \(a < b\) implies
+# \(a \neq b\)", "— since \((a, b) \subseteq (a, \infty)\)") is the reading table's text verbatim; its
+# letters are the lemma's own variables, bound by the reading, not the record's locals.  Where a reading
+# from the data files occurs WHOLE in a line, its math segments are not read for uses (a lone segment
+# equal to a reading's \(n\) elsewhere in the line is still read).
+_READING_FILES = ("citation-readings.json", "rewrite-readings.json", "claim-reasons.json",
+                  "definition-reason-readings.json")
+_READINGS = None
+_MATH = re.compile(r"\\\((.*?)\\\)")
+
+
+def _readings():
+    """Every reading string with a math segment, longest first."""
+    global _READINGS
+    if _READINGS is None:
+        out = set()
+        base = os.path.join(os.environ.get("MFUTON_HOME", "."), "data/lean/lean-to-tex/apm-proofs")
+
+        def strings(x):
+            if isinstance(x, str):
+                yield x
+            elif isinstance(x, dict):
+                for v in x.values():
+                    yield from strings(v)
+            elif isinstance(x, list):
+                for v in x:
+                    yield from strings(v)
+        for f in _READING_FILES:
+            try:
+                data = json.load(open(os.path.join(base, f), encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            out.update(t for t in strings(data) if _MATH.search(t))
+        _READINGS = sorted(out, key=len, reverse=True)
+    return _READINGS
+
+
+def _mask_readings(raw):
+    """The line with the math segments of every whole reading it contains emptied."""
+    for r in _readings():
+        if r in raw:
+            raw = raw.replace(r, _MATH.sub(r"\\(\\)", r))
+    return raw
+
+
 def check(row, const, constants):
     proof = row.get("proof") or ""
     if not proof.strip():
@@ -411,7 +458,7 @@ def check(row, const, constants):
                 hidden.pop()
             continue
         pending = set()
-        line = _sub_norm(_clean(raw, disp, None, decl))
+        line = _sub_norm(_clean(_mask_readings(raw), disp, None, decl))
         # anchors: intro marker followed by its math segment
         intro = set()
         for m in re.finditer("\x00([^\x00]*)\x00", line):

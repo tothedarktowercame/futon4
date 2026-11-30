@@ -475,6 +475,13 @@ def _listed_premise_hits(walked, lines, tags, flagged_nums):
     if walked is None or len(walked) < 4:
         return [], 0
     _every, _root, layouts, sentences = walked
+    # W6-R1PREM: what a numbered fact states, from its typed Step (by tag), for the restatement test;
+    # STATEMENTS is keyed by the local name, and a page reuses names (h, hx in two cases) or prints
+    # an unnamed numbered fact with no anchor
+    by_tag = {}
+    for st in _every:
+        if getattr(st, "tag", 0) and st.tag > 0 and getattr(st, "tex", ""):
+            by_tag.setdefault(str(st.tag), _norm(st.tex))
     keys = {}
     for k, ln in enumerate(lines):
         keys.setdefault(_locate_key(ln), []).append(k)
@@ -520,7 +527,8 @@ def _listed_premise_hits(walked, lines, tags, flagged_nums):
                 nums, _c, _d = _cited(text)
                 restated = _restated(text)
                 miss = {n for n in want if n not in nums
-                        and not (tags.get(n) and STATEMENTS.get(tags[n]) in restated)}
+                        and not (tags.get(n) and STATEMENTS.get(tags[n]) in restated)
+                        and by_tag.get(n) not in restated}
                 if best is None or len(miss) < len(best[0]):
                     best = (miss, lines[k])
             miss, anchor = best
