@@ -112,11 +112,24 @@ def _reduction(s):
     return not (isinstance(note, tuple) and len(note) > 1 and note[0] == "const" and note[1] == "True")
 
 
-def _open_reduction(s):
+def _open_reduction(s, closure_printed=False):
     """A reduction with no reason of its own (no tactic reading in name, no justified_by): the
     residual goal is left unproved.  With a reason the page reads "It suffices to show Y. This holds
-    by R." and the goal is closed."""
-    return _reduction(s) and not (s.name or s.justified_by or s.premises)
+    by R." and the goal is closed.  A reading-supplied closure (the closer's typed
+    `sufficiency_closure`, e.g. kind library: "This holds by one_div_pos, applied to (1) and (2).")
+    closes it too, but only when that closing line is on the page (`closure_printed`; W5-D2INTRO,
+    a98A07 tendsto_aeLimit / majorant_pos)."""
+    if not _reduction(s) or s.name or s.justified_by or s.premises:
+        return False
+    return not (closure_printed and getattr(s, "sufficiency_closure", None) is not None)
+
+
+def _closure_printed(para):
+    """The paragraph holds a reduction line and, after it, the closure's reason line
+    ("It suffices to show Y, since …" then "This holds by …")."""
+    lines = [ln.strip() for ln in para.strip().split("\n") if ln.strip()]
+    k = next((n for n, ln in enumerate(lines) if ln.startswith("It suffices")), None)
+    return k is not None and any(ln.startswith("This holds") for ln in lines[k + 1:])
 
 
 def _visible(s):
@@ -286,7 +299,7 @@ def check(row, const, constants):
                                            "sentence", "anchor": line})
     roots = [i for i, s in enumerate(steps) if _visible(s) and s.depth == 0]
     last_para = [p for p in re.split(r"\n\s*\n", proof.strip()) if p.strip()][-1:] or [""]
-    if roots and _open_reduction(steps[roots[-1]]):
+    if roots and _open_reduction(steps[roots[-1]], _closure_printed(last_para[0])):
         hits.append({"reason": "sufficiency end: the proof ends on a reduction of its goal (It suffices to "
                                "show …) that nothing closes", "anchor": ""})
     elif (roots and _reduction(steps[roots[-1]]) and last_para[0].startswith("It suffices")
