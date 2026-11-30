@@ -373,6 +373,38 @@ def _walk_fact(steps, loc_nums, loc):
     return "not-premise"
 
 
+def _cited_through_reduced_fact(walked, claims, nums, lines):
+    """W8-B26 (claude-10): a claim whose proof was reduced to a fact printed before it
+    ("We have Y -- by (n). (m)  We have X -- using (m).") cites (n) through (m).
+
+    The relation is typed: the render marks the fact with the claim Step it proves
+    (`Step.reduced_claim`, set where `_reduced_claim_after_its_proof` moves the claim's own
+    transported closer out of its block).  The claim counts as citing (n) when such a fact (m) has
+    every missing (n) among its walk premises, the claim's premises name (m), and (m)'s printed sentence cites
+    (n) -- a reduced sentence that does not print the citation leaves the claim missing it."""
+    if walked is None or not claims:
+        return False
+    wanted = {id(c): c for c in claims}
+    for fact in walked[0]:
+        claim = wanted.get(id(getattr(fact, "reduced_claim", None)))
+        tag = getattr(fact, "tag", 0) or 0
+        if claim is None or fact.kind == "silent" or tag <= 0:
+            continue
+        if str(tag) not in _premise_keys(claim)[0] and not any(p is fact for p in claim.premises or ()):
+            continue
+        typed = _premise_keys(fact)[0] | set(_TAGS_IN.findall(" ".join(
+            str(x) for x in getattr(fact, "used_cite", ()) or ())))
+        if not nums <= typed:  # claude-16: every missing number, not just one of them
+            continue
+        mark = "⟦" + str(tag) + "⟧"
+        for k, line in enumerate(lines):
+            if mark in line:
+                printed, _named, _defined = _cited("\n".join(lines[k:_zone_end_align(lines, k)]))
+                if nums <= printed:
+                    return True
+    return False
+
+
 def _walk_lemma(steps, c):
     if not steps:
         return "unknown"
@@ -692,6 +724,8 @@ def check(row, const, constants):
     for name, is_main, cands, anchor, reason, kind, arg in pending:
         if kind == "fact":
             ns, loc = arg
+            if _cited_through_reduced_fact(walked, _matching_steps(walked, name, is_main, shown), set(ns), lines):
+                continue
             reason += ", walk: " + _walk_fact(_matching_steps(walked, name, is_main, shown), set(ns), loc)
         elif kind == "lemma":
             reason += (", position: " + _position(cands, arg)
