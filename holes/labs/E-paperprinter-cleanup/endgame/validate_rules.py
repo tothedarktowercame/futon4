@@ -11,8 +11,11 @@ Reads rule-validation.tsv: rule, id, module, declaration, find, replace, expect,
                 defect, not for another one on the same page.
   expect=clean  a good case: the record (after the edit, if any) must get no violation.
 A newline in find/replace is written ⏎ (a backslash-n would collide with TeX such as \\neq).
-`find` must occur exactly once in the record's page; otherwise the case is STALE (the page moved
-on) and fails until it is rewritten.  An "unmeasured" answer fails a case: a check that cannot
+`find` must occur exactly once in the record's page.  If it does not occur but `replace` does, the
+page already reads as the edit would leave it (`replace` occurs exactly once: the row was written at a tip this census does not
+contain, or the defect has come back) and the case is judged on the page as it stands; the result
+row says "as": "already-edited".  Otherwise the case is STALE (the page moved on) and fails until
+it is rewritten.  An "unmeasured" answer fails a case: a check that cannot
 decide was not shown to catch anything.
 
 Writes rule-validation-results.jsonl next to this file (one row per case, with the head), which
@@ -63,7 +66,11 @@ def main(head_dir):
             find, replace = c["find"].replace("⏎", "\n"), c["replace"].replace("⏎", "\n")
             if find:
                 n = (row.get("proof") or "").count(find)
-                if n != 1:
+                if n == 0 and replace and (row.get("proof") or "").count(replace) == 1:
+                    # the page already reads as the edit would leave it (a row written at a tip the
+                    # census does not contain yet, or a defect that has come back): judge it as it stands
+                    res["as"] = "already-edited"
+                elif n != 1:
                     res["why"] = f"STALE: find occurs {n} times"
                 else:
                     row["proof"] = row["proof"].replace(find, replace)
