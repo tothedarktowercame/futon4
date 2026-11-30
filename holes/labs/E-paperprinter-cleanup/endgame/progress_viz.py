@@ -92,7 +92,14 @@ def measure(head_dir, S):
     return {"head": os.path.basename(head_dir).removeprefix("head-"), "pages": len(pages), "state": state,
             "dist": dist, "sub_v": sub_v, "sub_g": sub_g, "flags_v": flags_v, "flags_g": flags_g, "levels": levels, "problems": len(prob),
             "pstate": pstate, "page_flags": {k: pg["v"] + pg["g"] for k, pg in pages.items()},
-            "unmeasured": unmeasured}
+            "unmeasured": unmeasured, "note": _note(head_dir)}
+
+
+def _note(head_dir):
+    """HEAD_DIR/progress-note.txt: what this column is, when it is not a plain accepted head (a
+    re-measurement of an older head's pages by newer checks).  Plain text, one paragraph."""
+    path = os.path.join(head_dir, "progress-note.txt")
+    return open(path, encoding="utf-8").read().strip() if os.path.exists(path) else ""
 
 
 CSS = """
@@ -169,6 +176,7 @@ def page(heads, S):
     body = [f'<h1>Paper printer progress</h1><p class="sub">Accepted heads {esc(heads[0]["head"])} … '
             f'{esc(last["head"])}. {last["pages"]:,} pages (one per declaration) from {last["problems"]} problems. '
             'Hover any mark for its count; tables under each panel.</p>']
+    body += [f'<p class="sub"><b>{esc(h["head"])}:</b> {esc(h["note"])}</p>' for h in heads if h["note"]]
     # 1. page state per head
     rows = []
     for h in heads:
