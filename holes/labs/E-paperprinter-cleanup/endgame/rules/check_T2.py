@@ -62,6 +62,7 @@ _REFUTE_HEADS = {"False.elim", "absurd", "False.rec", "False.casesOn", "Not.elim
 _RESOLVED = {("Or.resolve_right", "div_eq_zero_iff"), ("Or.casesOn", "div_eq_zero_iff"), ("Or.elim", "div_eq_zero_iff")}  # a / b = 0 → a = 0 ∨ b = 0, b = 0 excluded
 _SUB_EXEMPT_IF_EQUAL = {"Nat.sub_eq_zero_of_le", "tsub_eq_zero_of_le"}
 _SUB_LEMMAS = {"Nat.sub_eq_zero_of_le", "tsub_eq_zero_of_le", "Nat.sub_eq_zero_iff_le", "tsub_eq_zero_iff_le"}
+_NULL_ZERO_LEMMAS = {"div_zero", "zero_div_zero", "inv_zero", "zero_inv", "inv_eq_zero"}
 
 _SERIES = {"tsum", "Summable", "HasSum", "Multipliable", "HasProd", "tprod"}
 _FINSET = {"Finset.sum", "Finset.prod"}
@@ -93,6 +94,80 @@ def _spine(e):
 def _head(e):
     h, a = _spine(e)
     return (X.const_name(h) if X.ctor_of(h) == "const" else None), a
+
+
+def _volume_or_restrict_volume(mu):
+    """The typed measures for which the singleton convention point is null.
+
+    Lebesgue/volume on ``Real`` has no atoms, and restricting a no-atoms
+    measure preserves that fact.  This deliberately recognizes the measure
+    term, not its rendered name or the declaration containing it.
+    """
+    n, a = _head(mu)
+    if n == "MeasureTheory.MeasureSpace.volume":
+        return any(X.ctor_of(_strip(x)) == "const" and X.const_name(_strip(x)) == "Real" for x in a)
+    if n == "MeasureTheory.Measure.restrict" and a:
+        # The measure is the penultimate explicit argument in the emitted
+        # application; searching typed arguments also tolerates instance args.
+        return any(_volume_or_restrict_volume(x) for x in a)
+    return False
+
+
+def _zero_only_at_ae_point(e, binder_depth):
+    """The expression vanishes only at the a.e. predicate's bound point 0."""
+    e = _strip(e)
+    if X.ctor_of(e) == "bvar":
+        return X.bvar_index(e) == binder_depth
+    n, a = _head(e)
+    if n in ("abs", "Norm.norm", "Neg.neg") and a:
+        return _zero_only_at_ae_point(a[-1], binder_depth)
+    if n in ("Nat.cast", "Int.cast", "NatCast.natCast", "IntCast.intCast") and a:
+        return _zero_only_at_ae_point(a[-1], binder_depth)
+    return False
+
+
+def _zero_point_conventions_only(e, binder_depth=0):
+    """Return ``(seen, safe)`` for convention operations in an a.e. predicate."""
+    e = _strip(e)
+    k = X.ctor_of(e)
+    seen = False
+    if k == "app":
+        n, a = _head(e)
+        if n == "Inv.inv" and len(a) == 3:
+            return True, _zero_only_at_ae_point(a[2], binder_depth)
+        if n == "HDiv.hDiv" and len(a) == 6:
+            return True, _zero_only_at_ae_point(a[5], binder_depth)
+        if n in ("Real.log", "Real.sqrt", "HSub.hSub"):
+            return True, False  # not a singleton-zero convention class
+    if k in ("lam", "forallE"):
+        children = ((X.binder_domain(e), binder_depth), (X.binder_body(e), binder_depth + 1))
+    elif k == "letE":
+        children = ((X.binder_domain(e), binder_depth), (X.let_value(e), binder_depth),
+                    (X.binder_body(e), binder_depth + 1))
+    else:
+        children = ((ch, binder_depth) for ch in e.children())
+    for ch, child_depth in children:
+        child_seen, child_safe = _zero_point_conventions_only(ch, child_depth)
+        seen = seen or child_seen
+        if child_seen and not child_safe:
+            return seen, False
+    return seen, True
+
+
+def _ae_null_zero_fact(fact):
+    """An a.e. fact whose only convention point is null for its typed measure.
+
+    Once the statement itself passes this test, zero-point convention lemmas
+    anywhere in its proof establish the already-ordinary a.e. statement; they
+    do not make that statement convention-dependent.
+    """
+    n, a = _head(fact)
+    if n != "Filter.Eventually" or len(a) != 3 or X.ctor_of(_strip(a[1])) != "lam":
+        return False
+    ae, ae_args = _head(a[2])
+    sites, safe = _zero_point_conventions_only(X.binder_body(_strip(a[1])))
+    return (ae == "MeasureTheory.ae" and bool(ae_args)
+            and _volume_or_restrict_volume(ae_args[-1]) and sites and safe)
 
 
 def _num(e):
@@ -596,12 +671,14 @@ def _rec(e, ctx, depth, row, hits, unknown, have, mode=None):
     k = X.ctor_of(e)
     if k == "letE":
         name = X.binder_name(e)
+        ae_null_zero = _ae_null_zero_fact(X.binder_domain(e))
         out = []
         _sites(X.binder_domain(e), ctx, depth, out)
-        for verdict, what in out:
-            (hits if verdict == "violation" else unknown).append(("have " + name, what, _anchor(row, name)))
+        if not ae_null_zero:
+            for verdict, what in out:
+                (hits if verdict == "violation" else unknown).append(("have " + name, what, _anchor(row, name)))
         _rec(X.let_value(e), ctx, depth, row, hits, unknown, name,
-             "refute" if _is_false(X.binder_domain(e)) else mode)
+             "refute" if _is_false(X.binder_domain(e)) else "ae-null-zero" if ae_null_zero else mode)
         ctx.push(X.binder_domain(e))
         _rec(X.binder_body(e), ctx, depth + 1, row, hits, unknown, have, mode)
         ctx.pop()
@@ -621,6 +698,8 @@ def _rec(e, ctx, depth, row, hits, unknown, have, mode=None):
                 nums = [x for x in a[:-1]][-2:]
                 exempt = len(nums) == 2 and canon(nums[0], depth) == canon(nums[1], depth)
             if mode == "refute" or (mode or "").startswith("resolved:") and (mode[9:], n) in _RESOLVED:
+                exempt = True
+            if mode == "ae-null-zero" and n in _NULL_ZERO_LEMMAS:
                 exempt = True
             if not exempt:
                 where = ("have " + have) if have else "proof"

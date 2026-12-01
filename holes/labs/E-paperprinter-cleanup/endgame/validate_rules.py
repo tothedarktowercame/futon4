@@ -80,9 +80,14 @@ def main(head_dir):
                     hits = check.check(row, const, typed_flags.constants) or []
                 except Exception as ex:  # report, never guess
                     hits = [{"reason": f"unmeasured: check raised {type(ex).__name__}: {ex}"}]
-                unmeasured = [h for h in hits if h["reason"].startswith("unmeasured")]
-                viol = [h for h in hits if not h["reason"].startswith("unmeasured")
-                        and (c["expect"] != "flag" or (c.get("match") or "") in h["reason"])]
+                match = c.get("match") or ""
+                # A validation row may judge one named fact on a record that
+                # has unrelated flags.  Scope both bad and good expectations
+                # to a typed check's reason or page anchor when `match` is set.
+                scoped = [h for h in hits
+                          if not match or match in h.get("reason", "") or match in h.get("anchor", "")]
+                unmeasured = [h for h in scoped if h["reason"].startswith("unmeasured")]
+                viol = [h for h in scoped if not h["reason"].startswith("unmeasured")]
                 if c["expect"] == "flag":
                     res["ok"] = bool(viol)
                     res["why"] = viol[0]["reason"] if viol else (
