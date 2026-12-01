@@ -720,7 +720,12 @@ def check(row, const, constants):
                 body = _expr.mdata_child(body)
             else:
                 names, body = names + (_expr.binder_name(body) or "_",), _expr.binder_body(body)
-        judge(decl.split(".")[-1], [(body, names)], main_lines, "", is_main=True)
+        # The main step has no local anchor of its own.  Its zone is nevertheless
+        # known exactly: it is the complement of the typed local-step zones above.
+        # Point a violation at the first displayed line in that zone instead of
+        # returning an unlocatable page-level flag.
+        main_anchor = next((ln for ln in main_lines if ln.strip()), "")
+        judge(decl.split(".")[-1], [(body, names)], main_lines, main_anchor, is_main=True)
     walked = None
     if any(kind for *_x, kind, _a in pending) or LISTED:
         walked = _walk_steps(row, constants)
