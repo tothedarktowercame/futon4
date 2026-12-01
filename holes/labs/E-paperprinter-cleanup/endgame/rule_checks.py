@@ -192,6 +192,13 @@ def main(pattern, out_path, rules_dir):
     total = {}
     # under heavy.py, no more workers than the tokens the job holds (a 4-token job ran 8 shards, 2026-11-30)
     cap = int(os.environ.get("HEAVY_TOKENS") or 0) or len(jobs) or 1
+    # and no more than free memory allows: tokens count cores, not memory (58401d679's audit checks peaked at
+    # 50 GB with 18 workers and were OOM-killed beside a run sample's renders on a 62 GB box, 2026-12-01)
+    try:
+        avail = next(int(l.split()[1]) for l in open("/proc/meminfo") if l.startswith("MemAvailable:")) / 2**20
+        cap = min(cap, max(1, int(avail // float(os.environ.get("RULE_CHECK_GB_PER_WORKER") or 3.5))))
+    except (OSError, StopIteration, ValueError):
+        pass
     with ProcessPoolExecutor(max_workers=max(1, min(len(jobs) or 1, cap))) as pool:
         for counts in pool.map(run_shard, jobs):
             for rule, (v, u, s) in counts.items():
