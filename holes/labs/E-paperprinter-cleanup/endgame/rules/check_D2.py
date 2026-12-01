@@ -132,6 +132,36 @@ def _closure_printed(para):
     return k is not None and any(ln.startswith("This holds") for ln in lines[k + 1:])
 
 
+def _proof_end_class(steps, i):
+    """D2.5a-d: typed class of a proof-ending sufficiency reduction."""
+    from mfuton.lean.blueprint_render.paper_proof_walk import term_walk
+    from mfuton.lean.blueprint_render.paper_proof_walk import helpers
+    from mfuton.lean.blueprint_render.paper_proof_walk.render import _typed_equal
+    from mfuton.lean.latex_pp import _expr
+    from mfuton.lean.latex_pp.printer_helpers import _spine, _strip_const
+
+    reduction = steps[i]
+    terminal = term_walk._transport_terminal(term_walk._final_body(reduction.proof_term))
+    head, _ = _spine(helpers._strip_mdata(terminal))
+    name = _strip_const(_expr.const_name(head)) if _expr.is_const(head) else _expr.ctor_of(head)
+    if name in {"And.intro", "Exists.intro", "Or.inl", "Or.inr"}:
+        return "constructor"
+    previous = steps[i - 1] if i else None
+    if (previous is not None and previous.kind == "closer"
+            and previous.depth == reduction.depth and previous.expr is not None):
+        matches = []
+        for n, row in enumerate(reduction.rewrite_chain or []):
+            for side in ("before_expr", "after_expr"):
+                expression = getattr(row, side, None)
+                if expression is not None and _typed_equal(expression, previous.expr):
+                    matches.append((n, side[:-5]))
+        if matches and (len(reduction.rewrite_chain) - 1, "after") not in matches:
+            return "middle-chain"
+        if not matches:
+            return "normalization"
+    return "other"
+
+
 def _visible(s):
     return s.kind != "silent" and s.case_closure != "suppress"
 
@@ -300,7 +330,8 @@ def check(row, const, constants):
     roots = [i for i, s in enumerate(steps) if _visible(s) and s.depth == 0]
     last_para = [p for p in re.split(r"\n\s*\n", proof.strip()) if p.strip()][-1:] or [""]
     if roots and _open_reduction(steps[roots[-1]], _closure_printed(last_para[0])):
-        hits.append({"reason": "sufficiency end: the proof ends on a reduction of its goal (It suffices to "
+        family = _proof_end_class(steps, roots[-1])
+        hits.append({"reason": f"sufficiency end ({family}): the proof ends on a reduction of its goal (It suffices to "
                                "show …) that nothing closes", "anchor": ""})
     elif (roots and _reduction(steps[roots[-1]]) and last_para[0].startswith("It suffices")
           and "\n" not in last_para[0].strip()):  # nothing after the reduction (no "This holds …", no fact)

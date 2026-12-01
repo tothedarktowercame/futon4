@@ -2144,7 +2144,7 @@
 {"expect": "clean", "head": "ci-da8add3ff", "id": "d2-good-2", "ok": true, "rule": "D2", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "d2-good-3", "ok": true, "rule": "D2", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "d2-good-4", "ok": true, "rule": "D2", "why": "clean"}
-{"expect": "flag", "head": "ci-da8add3ff", "id": "d2-sufficiency-end-root", "ok": true, "rule": "D2", "why": "sufficiency end: the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "d2-sufficiency-end-root", "ok": true, "rule": "D2", "why": "sufficiency end (other): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
 {"expect": "flag", "head": "ci-da8add3ff", "id": "d2-sufficiency-end-page", "ok": true, "rule": "D2", "why": "sufficiency end on the page: the proof's last reduction has a reason in the walk but the page ends on It suffices to show … without it"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "d2-good-sufficiency", "ok": true, "rule": "D2", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "d2-good-5", "ok": true, "rule": "D2", "why": "clean"}
@@ -2202,9 +2202,9 @@
 {"expect": "flag", "head": "ci-da8add3ff", "id": "b3-hyg-twin-real-clash", "ok": true, "rule": "B3", "why": "two binders printed as g in overlapping scopes (g, h)"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "b3-hyg-twin-good", "ok": true, "rule": "B3", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "d2-reduction-closed-by-reading-tendsto", "ok": true, "rule": "D2", "why": "clean"}
-{"expect": "flag", "head": "ci-da8add3ff", "id": "d2-reduction-reading-line-removed-tendsto", "ok": true, "rule": "D2", "why": "sufficiency end: the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "d2-reduction-reading-line-removed-tendsto", "ok": true, "rule": "D2", "why": "sufficiency end (other): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "d2-reduction-closed-by-reading-majorant", "ok": true, "rule": "D2", "why": "clean"}
-{"expect": "flag", "head": "ci-da8add3ff", "id": "d2-reduction-reading-line-removed-majorant", "ok": true, "rule": "D2", "why": "sufficiency end: the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "d2-reduction-reading-line-removed-majorant", "ok": true, "rule": "D2", "why": "sufficiency end (other): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "b1-reading-vars-clean", "ok": true, "rule": "B1", "why": "clean"}
 {"expect": "flag", "head": "ci-da8add3ff", "id": "b1-reading-vars-edited", "ok": true, "rule": "B1", "why": "uses b (local b) with no introduction in scope, origin: lambda, walk: no-step"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "r1prem-restated-unnamed-clean", "ok": true, "rule": "R1", "why": "clean"}
@@ -2258,3 +2258,17 @@
 {"expect": "clean", "head": "ci-da8add3ff", "id": "l1-good-shape-b", "ok": true, "rule": "L1", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "l1-calc-argument-is-step-own", "ok": true, "rule": "L1", "why": "clean"}
 {"expect": "clean", "head": "ci-da8add3ff", "id": "l1-calc-argument-after-suffices", "ok": true, "rule": "L1", "why": "clean"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t2-have-x0", "ok": true, "rule": "T2", "why": "have hrange: x/0"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t2-statement-x0", "ok": true, "rule": "T2", "why": "statement: x/0"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t2-proof-div-zero", "ok": true, "rule": "T2", "why": "proof: uses div_zero (a / 0 = 0)"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t2-have-inv-zero", "ok": true, "rule": "T2", "why": "have hfun: uses inv_zero (0⁻¹ = 0)"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t2-have-log-zero", "ok": true, "rule": "T2", "why": "have hfun: uses Real.log_zero (log 0 = 0)"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t2-proof-sqrt-nonpos", "ok": true, "rule": "T2", "why": "proof: uses Real.sqrt_eq_zero' (√x = 0 ↔ x ≤ 0)"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t2-statement-nat-sub", "ok": true, "rule": "T2", "why": "statement: ℕ subtraction 0 - 1"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "t2-have-div-eq-zero-iff", "ok": true, "rule": "T2", "why": "have hc: uses div_eq_zero_iff (a / b = 0 ↔ a = 0 ∨ b = 0: the b = 0 disjunct is the convention)"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "t2-good-case-split-guard", "ok": true, "rule": "T2", "why": "clean"}
+{"expect": "clean", "head": "ci-da8add3ff", "id": "t2-good-positive-hypothesis", "ok": true, "rule": "T2", "why": "clean"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "b1-used-after-scope-closes", "ok": true, "rule": "B1", "why": "uses x (local x) with no introduction in scope, origin: obtain, walk: step"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "b1-reduction-strips-quantifier", "ok": true, "rule": "B1", "why": "uses a (local a) with no introduction in scope, origin: lambda, walk: step"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "b1-used-before-obtain", "ok": true, "rule": "B1", "why": "uses w (local w) with no introduction in scope, origin: obtain, walk: step"}
+{"expect": "flag", "head": "ci-da8add3ff", "id": "b1-never-introduced", "ok": true, "rule": "B1", "why": "uses B (local B) with no introduction in scope, origin: lambda, walk: no-step"}

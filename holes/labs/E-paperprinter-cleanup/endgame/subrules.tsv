@@ -52,7 +52,11 @@ D2.1	D2	active		A claim announced has something under it.	flag:D2	^empty claim
 D2.2	D2	active		No empty sentence.	flag:D2	^empty sentence	
 D2.3	D2	active		A block ends on its closer (the walk has no closing step).	flag:D2	^missing closer	
 D2.4	D2	active		The walk's closing step is printed.	flag:D2	^closer missing from the page	
-D2.5	D2	active		A reduction at the end of a proof or block is closed.	flag:D2	^sufficiency end	
+D2.5	D2	active		A reduction at the end of a proof or block is closed.	flag:D2	^sufficiency end(?::| on the page)	
+D2.5a	D2	active		A constructor's unique proof argument closes the reduced goal.	flag:D2	^sufficiency end \(constructor\)	
+D2.5b	D2	active		A terminal closer at a middle chain row closes the final reduced goal.	flag:D2	^sufficiency end \(middle-chain\)	
+D2.5c	D2	active		A normalization-only terminal is represented by a typed closure or gap.	flag:D2	^sufficiency end \(normalization\)	
+D2.5d	D2	active		Other typed proof-end terminals are classified for their own readings.	flag:D2	^sufficiency end \(other\)	
 D2.6	D2	active		A goal is closed once.	flag:D2	^closed twice	
 D2.7	D2	active		A closer comes after its proof.	flag:D2	^closer before its proof	
 D2.8	D2	active		A block opens on its own goal, not a stale one.	flag:D2	^stale goal	

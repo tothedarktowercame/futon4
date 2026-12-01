@@ -73,7 +73,7 @@ D2	d2-good-2	problems.t96J02.lean.Main	t96J02_cut_chart_chartInv			clean		as pri
 D2	d2-good-3	problems.t96J02.lean.Main	t96J02_paste_rel_aux_eval			clean		as printed at the head
 D2	d2-good-4	problems.t96J02.lean.Main	t96J02_cut_edge_two_iff_aux_neg			clean		as printed at the head
 #D2	d2-truncated-walk	problems.t96J02.lean.Main				flag	truncated walk	P-truncated-walk: NOT CONSTRUCTIBLE as a page edit (the census marks no record walk_exhausted at q303; the check reads that typed field)
-D2	d2-sufficiency-end-root	problems.a96J04.lean.Main	openComponentSet_open			flag	sufficiency end: the proof ends	P-sufficiency-end at the head: the proof ends on It suffices to show … is open, since …, and the reduced goal is never proved
+D2	d2-sufficiency-end-root	problems.a96J04.lean.Main	openComponentSet_open			flag	the proof ends on a reduction of its goal	P-sufficiency-end at the head: the proof ends on It suffices to show … is open, since …, and the reduced goal is never proved
 D2	d2-sufficiency-end-page	problems.m02J04.lean.Main	apm_m02J04_weighted_slope_bound	⏎This holds by linear arithmetic.		flag	sufficiency end on the page	P-sufficiency-end put back: the reason of the last reduction removed, the proof ends on It suffices to show …
 D2	d2-good-sufficiency	problems.m02J04.lean.Main	apm_m02J04_weighted_slope_bound			clean		as printed: It suffices to show … This holds by linear arithmetic.
 D2	d2-good-5	problems.b01A02.lean.Main	apm_b01A02_sylow17_normal_of_card_255			clean		as printed: the claim's case split ends In all four cases, the claim holds.
