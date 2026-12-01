@@ -56,7 +56,15 @@ D2.5	D2	active		A reduction at the end of a proof or block is closed.	flag:D2	^s
 D2.5a	D2	active		A constructor's unique proof argument closes the reduced goal.	flag:D2	^sufficiency end \(constructor\)	
 D2.5b	D2	active		A terminal closer at a middle chain row closes the final reduced goal.	flag:D2	^sufficiency end \(middle-chain\)	
 D2.5c	D2	active		A normalization-only terminal is represented by a typed closure or gap.	flag:D2	^sufficiency end \(normalization\)	
-D2.5d	D2	active		Other typed proof-end terminals are classified for their own readings.	flag:D2	^sufficiency end \(other\)	
+D2.5d	D2	active		Other typed proof-end terminals are classified for their own readings.	flag:D2	^sufficiency end \((other|ordering|reflexivity|local-fact|unprinted-theorem|transitivity|eliminator|instance)\)	
+D2.5d1	D2	active		The closer just above the final reduction already concludes its last row: the reduction prints before it.	flag:D2	^sufficiency end \(ordering\)	
+D2.5d2	D2	active		A reflexivity terminal closes the reduced goal with its own reading.	flag:D2	^sufficiency end \(reflexivity\)	
+D2.5d3	D2	active		A local fact or a projection of one closes the reduced goal by its number.	flag:D2	^sufficiency end \(local-fact\)	
+D2.5d4	D2	active		A theorem terminal the walk never printed as a Step closes the reduced goal.	flag:D2	^sufficiency end \(unprinted-theorem\)	
+D2.5d5	D2	active		A transitivity terminal is a marked gap until its chain is printed.	flag:D2	^sufficiency end \(transitivity\)	
+D2.5d6	D2	active		An eliminator terminal (a case split under a transport) is a marked gap.	flag:D2	^sufficiency end \(eliminator\)	
+D2.5d7	D2	active		An inferred-instance terminal is a marked gap.	flag:D2	^sufficiency end \(instance\)	
+D2.5e	D2	active		The reduced goal's proof is printed above its reduction and not adjacent to it.	flag:D2	^sufficiency end \(earlier-fact\)	
 D2.6	D2	active		A goal is closed once.	flag:D2	^closed twice	
 D2.7	D2	active		A closer comes after its proof.	flag:D2	^closer before its proof	
 D2.8	D2	active		A block opens on its own goal, not a stale one.	flag:D2	^stale goal	

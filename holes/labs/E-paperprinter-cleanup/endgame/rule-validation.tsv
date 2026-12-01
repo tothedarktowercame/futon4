@@ -207,3 +207,12 @@ T2	t2-ae-null-good	problems.m00A06.lean.Main	_private.problems.m00A06.lean.Main.
 T2	t2-non-ae-still-bad	problems.a95A07.lean.Main	sum_inv_sq_eq_pi_sq_div_six			flag	have hf0: x/0	Non-a.e. fact over a finite sum containing index 0; division by zero remains a violation.
 T1	t1-located-foreign-good	problems.t97J04.lean.Main	APMT97J04.two_step_quotient			clean	f(y^{-1})	W11-T11: the page's f(y^{-1}) is a print of f applied to y^{-1}, not the re-print (f(y))^{-1} with brackets dropped: a located span may not carry a bracket the re-print lacks
 T1	t1-located-link-target-good	problems.t01J04.lean.Main	apm_t01J04_leaf_sard_regular_value			clean	hx	W11-T11: hx is the link target local:...:hx of a hypothesis label, not page mathematics; the re-print h(x) must not be located in it
+D2	d2-5d1-ordering	problems.a01A12.lean.Main	apm_a01A12_diskInverse_differentiableOn			flag	sufficiency end (ordering)	W11-D25D: the closer just above the final reduction concludes the chain's last row; the chain's first row is the goal after an unfold, so the reorder does not move it
+D2	d2-5d2-reflexivity	problems.a01J05.lean.Main	apm_a01J05_circle_logDeriv_canonicalFactor_real			flag	sufficiency end (reflexivity)	W11-D25D: terminal head Eq.refl beneath the transports, no Step printed for it
+D2	d2-5d3-local-fact	problems.a98A04.lean.Main	apm_a98a04_spike_pos_iff			flag	sufficiency end (local-fact)	W11-D25D: terminal head Iff.mpr (a projection of a fact)
+D2	d2-5d4-unprinted-theorem	problems.a95A06.lean.Main	lacunaryTerm_hasDerivAt			flag	sufficiency end (unprinted-theorem)	W11-D25D: terminal head HasDerivAt.div_const, never printed as a Step
+D2	d2-5d5-transitivity	problems.a01A10.lean.Main	ApmCanaries.A01A10.damped_fresnel_boundary_norm_le			flag	sufficiency end (transitivity)	W11-D25D: terminal head Trans.trans
+D2	d2-5d6-eliminator	problems.a01A01.lean.Main	apm_a01A01_typewriter1d_nonneg			flag	sufficiency end (eliminator)	W11-D25D: terminal head dite
+D2	d2-5d7-instance	problems.t00A04.lean.Main	t00A04_hatcherConclusion_compact_convex_euclidean_aux_pointRestriction_bijective_aux_subspace			flag	sufficiency end (instance)	W11-D25D: terminal head inferInstance
+D2	d2-5e-earlier-fact	problems.m93J06.lean.Main	apm_m93j06_truncPow_abs_le			flag	sufficiency end (earlier-fact)	W11-D25D: an earlier root Step equals a chain row; not adjacent to the reduction
+D2	d2-5a-nonempty-intro	problems.t95J02.lean.Main	t95J02Closure.t95J02_beta_homotopic_beta_reflection			flag	sufficiency end (constructor)	W11-D25D: Nonempty.intro joins the constructor class

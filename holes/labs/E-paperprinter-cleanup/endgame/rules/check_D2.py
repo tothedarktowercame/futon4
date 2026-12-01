@@ -132,8 +132,26 @@ def _closure_printed(para):
     return k is not None and any(ln.startswith("This holds") for ln in lines[k + 1:])
 
 
+# W11-D25D (claude-29): typed heads of a proof-ending reduction's terminal, by sub-rule family.
+# The terminal is the proof term beneath the reduction's transports (term_walk._transport_terminal).
+_END_CONSTRUCTOR = {"And.intro", "Exists.intro", "Or.inl", "Or.inr", "Nonempty.intro", "Subsingleton.intro"}
+_END_REFLEXIVITY = {"Eq.refl", "Iff.rfl", "Iff.refl", "HEq.refl", "rfl"}
+_END_PROJECTION = {"And.left", "And.right", "Iff.mp", "Iff.mpr", "Subtype.property"}
+_END_TRANSITIVITY = {"Trans.trans", "LE.le.trans", "LT.lt.trans", "le_trans", "lt_trans", "lt_of_le_of_lt",
+                     "lt_of_lt_of_le", "LE.le.trans_eq", "LE.le.trans_lt", "LT.lt.trans_le", "Eq.trans"}
+_END_ELIMINATOR = {"dite", "ite"}
+_END_INSTANCE = {"inferInstance"}
+
+
 def _proof_end_class(steps, i):
-    """D2.5a-d: typed class of a proof-ending sufficiency reduction."""
+    """D2.5a-e: typed class of a proof-ending sufficiency reduction.
+
+    Order: (a) constructor terminal.  With a same-depth closer just before the reduction: (d1)
+    ordering when the closer's proposition is the chain's last row, (b) middle-chain when it is
+    another row, (c) normalization when it is no row; a-c are as before W11.  Otherwise: (e)
+    earlier-fact when an earlier root Step is a chain row; then the terminal's typed head (d3 local
+    fact or projection, d2 reflexivity, d5 transitivity, d6 eliminator, instance); a remaining
+    theorem terminal, never printed as a Step, is d4 (unprinted-theorem)."""
     from mfuton.lean.blueprint_render.paper_proof_walk import term_walk
     from mfuton.lean.blueprint_render.paper_proof_walk import helpers
     from mfuton.lean.blueprint_render.paper_proof_walk.render import _typed_equal
@@ -143,23 +161,39 @@ def _proof_end_class(steps, i):
     reduction = steps[i]
     terminal = term_walk._transport_terminal(term_walk._final_body(reduction.proof_term))
     head, _ = _spine(helpers._strip_mdata(terminal))
-    name = _strip_const(_expr.const_name(head)) if _expr.is_const(head) else _expr.ctor_of(head)
-    if name in {"And.intro", "Exists.intro", "Or.inl", "Or.inr"}:
+    kind = _expr.ctor_of(head)
+    name = _strip_const(_expr.const_name(head)) if _expr.is_const(head) else kind
+    if name in _END_CONSTRUCTOR:
         return "constructor"
+    chain = list(reduction.rewrite_chain or [])
+
+    def rows_equal_to(expression):
+        return [(n, side[:-5]) for n, row in enumerate(chain) for side in ("before_expr", "after_expr")
+                if getattr(row, side, None) is not None and _typed_equal(getattr(row, side), expression)]
+
     previous = steps[i - 1] if i else None
-    if (previous is not None and previous.kind == "closer"
-            and previous.depth == reduction.depth and previous.expr is not None):
-        matches = []
-        for n, row in enumerate(reduction.rewrite_chain or []):
-            for side in ("before_expr", "after_expr"):
-                expression = getattr(row, side, None)
-                if expression is not None and _typed_equal(expression, previous.expr):
-                    matches.append((n, side[:-5]))
-        if matches and (len(reduction.rewrite_chain) - 1, "after") not in matches:
-            return "middle-chain"
-        if not matches:
-            return "normalization"
-    return "other"
+    adjacent = (previous is not None and previous.kind == "closer"
+                and previous.depth == reduction.depth and previous.expr is not None)
+    if adjacent:
+        matches = rows_equal_to(previous.expr)
+        if (len(chain) - 1, "after") in matches:
+            return "ordering"  # D2.5d1: the reduced goal's proof is the closer printed just above
+        return "middle-chain" if matches else "normalization"
+    for j in range(i - 1, -1, -1):
+        earlier = steps[j]
+        if earlier.depth == 0 and _visible(earlier) and earlier.expr is not None and rows_equal_to(earlier.expr):
+            return "earlier-fact"  # D2.5e: the fact is on the page, above and not adjacent
+    if kind in ("bvar", "fvar", "proj") or name in _END_PROJECTION:
+        return "local-fact"
+    if name in _END_REFLEXIVITY:
+        return "reflexivity"
+    if name in _END_TRANSITIVITY:
+        return "transitivity"
+    if name in _END_ELIMINATOR or (isinstance(name, str) and name.endswith((".casesOn", ".rec", ".recOn"))):
+        return "eliminator"
+    if name in _END_INSTANCE:
+        return "instance"
+    return "unprinted-theorem" if kind == "const" else "other"
 
 
 def _visible(s):
