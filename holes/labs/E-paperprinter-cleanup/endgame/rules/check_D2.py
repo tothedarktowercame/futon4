@@ -28,6 +28,13 @@ Typed violations (Step tree; anchor = the owner's line on the page when it can b
   - "stale goal": the owner's block opens with intro/assume Steps (the goal is now the body) and
     its closer restates the owner's own proposition, so the goal left by the intros is never stated
     (q308 t96J02 "Hence the claim" for f injective after "Let x, y; suppose f(x)=f(y)").
+  - "sufficiency row dropped" (D2.5f): a rewrite-chain row whose typed before and after are different
+    propositions went into the reduction reorder and came out on no chain and no merged conclusion,
+    so the page passes from one proposition to another without saying so (m00A06
+    continuous_dslope_zero: the statement is "continuous", the page ends "Hence … is continuous on
+    univ" with no line between).  Not owed: a row that starts at the proposition its own closer
+    proves, or after an earlier endpoint of its chain that does (W10-D25b's cut).  Decided by
+    walk_once.rows_dropped; constructed cases in walk_once_selftest.py.
 Page violations, located by the typed owner (a line carrying the owner's local anchor
 `local:<decl>:<name>` or its tag ⟦n⟧ and ending in ":"):
   - "empty claim": the announced line has no block under it on the page (P-empty-claim,
@@ -361,6 +368,10 @@ def check(row, const, constants):
                 if len(closing) != len(set(closing)):
                     hits.append({"reason": f"closed twice on the page: the block of {what} repeats its closing "
                                            "sentence", "anchor": line})
+    import walk_once
+    for _row in walk_once.dropped_rows(row):
+        hits.append({"reason": "sufficiency row dropped: a reduction row that changes the proposition is on "
+                               "no chain after the reorder, so the page skips that step", "anchor": ""})
     roots = [i for i, s in enumerate(steps) if _visible(s) and s.depth == 0]
     last_para = [p for p in re.split(r"\n\s*\n", proof.strip()) if p.strip()][-1:] or [""]
     if roots and _open_reduction(steps[roots[-1]], _closure_printed(last_para[0])):

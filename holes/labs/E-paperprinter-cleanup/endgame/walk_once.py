@@ -9,7 +9,7 @@ the exception the walk raised (a timeout included), is kept for the record last 
 second check reuses it instead of walking again."""
 RULE = None
 _MOD = {}
-_last = {"key": None, "value": None, "error": None}
+_last = {"key": None, "value": None, "error": None, "dropped": []}
 
 
 def _module(module, constants):
@@ -47,13 +47,64 @@ def walk(row, constants):
         if _last["error"] is not None:
             raise _last["error"]
         return _last["value"]
-    _last.update(key=key, value=None, error=None)
+    _last.update(key=key, value=None, error=None, dropped=[])
     try:
         _last["value"] = _walk(row, constants)
     except BaseException as ex:
         _last["error"] = ex
         raise
     return _last["value"]
+
+
+def dropped_rows(row):
+    """The reduction rows the reorder took off the page in the last pass of this record's walk."""
+    return list(_last["dropped"]) if _last["key"] == (row["module"], row["declaration"]) else []
+
+
+def rows_dropped(steps_in, steps_out, typed_equal):
+    """D2.5f: the reduction rows of `steps_in` that `steps_out` (the reorder's result) no longer carries
+    and that the page still owes.
+
+    A row is a step of the proof when its typed before and after are different propositions.  It is
+    carried when a row with typed-equal before and typed-equal after is on a rewrite chain or a merged
+    conclusion of `steps_out` (typed equality, not object identity: a pass that rebuilds a row it
+    still prints must not read as a drop).  A row that is not carried is still not owed when the closer (the Step just before
+    the row's own reduction in `steps_in`) proves a proposition typed-equal to that row's before, or
+    to the before/after of an earlier row of the same chain: the page has then already reduced to the
+    proposition the closer proves, and the row only runs on from it to the walk's last goal
+    (W10-D25b's middle-row cut; claude-16's ruling 2026-12-01).  Only the row's own chain and its own
+    closer are consulted, so a row of another chain that happens to start at this closer's
+    proposition exempts nothing.  Typed data only.
+    """
+    def pair(r):
+        b, a = getattr(r, "before_expr", None), getattr(r, "after_expr", None)
+        return (b, a) if b is not None and a is not None else None
+
+    carried = []
+    for st in steps_out:
+        if st is None:
+            continue
+        for r in (list(getattr(st, "rewrite_chain", None) or ())
+                  + list(getattr(st, "apm_merged_conclusion_rows", None) or ())):
+            if pair(r):
+                carried.append(pair(r))
+    owed = []
+    for i, st in enumerate(steps_in):
+        chain = list(getattr(st, "rewrite_chain", None) or ()) if st is not None else []
+        closer = getattr(steps_in[i - 1], "expr", None) if i > 0 and steps_in[i - 1] is not None else None
+        reached = False  # an endpoint at or before this row's before equals the closer's proposition
+        for r in chain:
+            p = pair(r)
+            if p is None:
+                continue
+            if closer is not None and not reached and typed_equal(closer, p[0]):
+                reached = True
+            if (not typed_equal(p[0], p[1]) and not reached
+                    and not any(typed_equal(b, p[0]) and typed_equal(a, p[1]) for b, a in carried)):
+                owed.append(r)
+            if closer is not None and not reached and typed_equal(closer, p[1]):
+                reached = True
+    return owed
 
 
 def _walk(row, constants):
@@ -76,6 +127,18 @@ def _walk(row, constants):
         return out
 
     orig_pass = R._proof_body_pass
+    # W11 keep-rows (claude-29): rows the reduction reorder takes off the page.  A chain row whose
+    # typed before and after are different propositions is a step of the proof; when it is on a
+    # rewrite chain going into the reorder and on no chain (and no merged conclusion) coming out,
+    # the page skips that step.  Recorded for check_D2 (D2.5f); read with `dropped_rows()`.
+    dropped = _last["dropped"] = []
+    orig_reorder = R._reorder_post_conclusion_reduction_chains
+
+    def reorder(steps):
+        steps = list(steps)
+        out = orig_reorder(steps)
+        dropped.extend(rows_dropped(steps, out, R._typed_equal))
+        return out
 
     def one_pass(*a, **k):
         # R1Z-OFF (claude-26, 2026-11-29): since W4-LOCAL the render may run a second pass (a fact
@@ -83,9 +146,11 @@ def _walk(row, constants):
         # the last pass; an earlier pass's Steps carry stale numbers, so keep only the last.
         cap.clear()
         sentences.clear()
+        dropped.clear()
         return orig_pass(*a, **k)
 
     R._gather_prelude, R._sentence, R._proof_body_pass = gp, sentence, one_pass
+    R._reorder_post_conclusion_reduction_chains = reorder
     # The census page is rendered by statement_dump inside the declaration-range scope and the
     # page-numbering scope.  Outside them a local theorem is not numbered ("by Lemma 16" reads
     # "by \\texttt{name}") and a row that carries such a citation is a reasonless row, so the
@@ -101,4 +166,5 @@ def _walk(row, constants):
             ApmPaperPrinter.proof_walk(ci, layer, source, const_table=table, dep_table=_MOD["__lib__"])
     finally:
         R._gather_prelude, R._sentence, R._proof_body_pass = orig_gp, orig_s, orig_pass
+        R._reorder_post_conclusion_reduction_chains = orig_reorder
     return (cap, sentences) if cap else None

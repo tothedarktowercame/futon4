@@ -65,6 +65,7 @@ D2.5d5	D2	active		A transitivity terminal is a marked gap until its chain is pri
 D2.5d6	D2	active		An eliminator terminal (a case split under a transport) is a marked gap.	flag:D2	^sufficiency end \(eliminator\)	
 D2.5d7	D2	active		An inferred-instance terminal is a marked gap.	flag:D2	^sufficiency end \(instance\)	
 D2.5e	D2	active		The reduced goal's proof is printed above its reduction and not adjacent to it.	flag:D2	^sufficiency end \(earlier-fact\)	
+D2.5f	D2	active		A reduction row that changes the proposition is printed or marked, never dropped by the reorder; a row that starts at (or after) the proposition the closer proves is not owed.	flag:D2	^sufficiency row dropped	
 D2.6	D2	active		A goal is closed once.	flag:D2	^closed twice	
 D2.7	D2	active		A closer comes after its proof.	flag:D2	^closer before its proof	
 D2.8	D2	active		A block opens on its own goal, not a stale one.	flag:D2	^stale goal	
