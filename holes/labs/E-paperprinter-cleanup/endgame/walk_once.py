@@ -28,6 +28,19 @@ def _module(module, constants):
     return hit
 
 
+_RANGES = {}
+
+
+def _ranges(module):
+    """The module's declaration ranges as statement_dump reads them (None when the corpus has none)."""
+    if module not in _RANGES:
+        import paper_walk_test as T
+        provider = T.EmitPythonEntitySurfaceProvider("", corpus_root=str(T.CORPUS))
+        _RANGES.clear()  # one module at a time
+        _RANGES[module] = getattr(provider, "declaration_ranges_for_module", lambda _m: None)(module)
+    return _RANGES[module]
+
+
 def walk(row, constants):
     key = (row["module"], row["declaration"])
     if _last["key"] == key:
@@ -73,8 +86,19 @@ def _walk(row, constants):
         return orig_pass(*a, **k)
 
     R._gather_prelude, R._sentence, R._proof_body_pass = gp, sentence, one_pass
+    # The census page is rendered by statement_dump inside the declaration-range scope and the
+    # page-numbering scope.  Outside them a local theorem is not numbered ("by Lemma 16" reads
+    # "by \\texttt{name}") and a row that carries such a citation is a reasonless row, so the
+    # passes after the walk treat it differently: the re-walk then was not the page's walk
+    # (m03J05 forcing_differentiable: the reorder dropped a row the page merges into its
+    # conclusion).  Walk as the census does (claude-29, 2026-12-01).
+    from contextlib import nullcontext
+    from mfuton.lean.blueprint_render.paper_lemmas import declaration_ranges_scope, page_numbering_scope
+    ranges = _ranges(row["module"])
     try:
-        ApmPaperPrinter.proof_walk(ci, layer, source, const_table=table, dep_table=_MOD["__lib__"])
+        with (declaration_ranges_scope(ranges) if ranges is not None else nullcontext()), \
+                page_numbering_scope(row["declaration"], table, source):
+            ApmPaperPrinter.proof_walk(ci, layer, source, const_table=table, dep_table=_MOD["__lib__"])
     finally:
         R._gather_prelude, R._sentence, R._proof_body_pass = orig_gp, orig_s, orig_pass
     return (cap, sentences) if cap else None
