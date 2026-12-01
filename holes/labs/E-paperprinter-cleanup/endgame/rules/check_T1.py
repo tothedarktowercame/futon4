@@ -56,6 +56,8 @@ compared (only exponents and composition operands are).
 """
 from __future__ import annotations
 
+import bisect
+import collections
 import functools
 import re
 from pathlib import Path
@@ -1201,31 +1203,62 @@ def _imbalance(brackets):
     return -low, depth - low
 
 
+def _positions(where, brackets):
+    """A re-print's bracket tokens as (place among its characters, opens)."""
+    return collections.Counter((bisect.bisect_left(where, b[0]), b[2]) for b in brackets)
+
+
+def _mask_link_targets(text):
+    r"""text with the second argument of each \leanref{..}{target} replaced by NULs (same length)."""
+    out, i = list(text), 0
+    while (i := text.find("\\leanref{", i)) >= 0:
+        j, depth = i + len("\\leanref{"), 1
+        while j < len(text) and depth:
+            depth += {"{": 1, "}": -1}.get(text[j], 0) if text[j - 1] != "\\" else 0
+            j += 1
+        if j < len(text) and text[j] == "{":
+            k = text.find("}", j)
+            if k > 0:
+                out[j + 1:k] = "\0" * (k - j - 1)
+        i += 1
+    return "".join(out)
+
+
 class _Located:
     """A page text in which a re-print is found with grouping brackets ignored."""
 
     def __init__(self, text):
         self.text = text
-        self.flat, self.where, self.brackets = _unbracketed(text)
+        # W11-T11: a \leanref target (`local:...:hx`) is a link, not page mathematics; it is masked
+        # so a re-print `h(x)` is not found in the label `hx`.
+        self.flat, self.where, self.brackets = _unbracketed(_mask_link_targets(text))
         self.at = {b[0]: b for b in self.brackets}
         self.ending = {b[1]: b for b in self.brackets}
 
     def find(self, tex, prints):
         """The page's formula whose text is `tex` up to grouping brackets, balanced; None when there
         is none, or when it is itself the verbatim print of another node (it is judged as that)."""
-        flat, _where, brackets = _unbracketed(tex)
+        flat, _where, brackets = _unbracketed(_mask_link_targets(tex))
+        # W11-T11: the span is the re-print with brackets DROPPED (the defect T1 is for), so it may
+        # not carry a bracket where the re-print has none: f(y^{-1}) is not (f(y))^{-1}.
         if not flat.strip():
             return None
         want = _imbalance(brackets)  # a half-open interval [0, m) leaves its ) unpaired in the re-print too
         k = self.flat.find(flat)
         while k >= 0:
             span = self._balanced(self.where[k], self.where[k + len(flat) - 1] + 1, want)
-            if span is not None:
+            if span is not None and not (self._positions(span, k) - _positions(_where, brackets)):
                 text = self.text[span[0]:span[1]]
                 if text not in prints:
                     return text
             k = self.flat.find(flat, k + 1)
         return None
+
+    def _positions(self, span, k):
+        """The span's bracket tokens as (place among the formula's characters, opens), counted from
+        the flat match at k, so they compare with the re-print's."""
+        return collections.Counter((bisect.bisect_left(self.where, b[0]) - k, b[2])
+                                   for b in self.brackets if span[0] <= b[0] < span[1])
 
     def _balanced(self, start, end, want):
         """[start, end) widened over adjacent bracket tokens until its brackets pair up as the
