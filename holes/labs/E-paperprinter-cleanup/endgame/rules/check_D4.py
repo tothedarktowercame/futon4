@@ -390,11 +390,41 @@ def check_blocks(page, trows):
 def check_restate(page, steps, det):
     hits = []
     plain_page = norm(page)
+
+    def same_scoped_proposition(left, right):
+        from mfuton.lean.blueprint_render import paper_walk
+        if left.expr is None or right.expr is None:
+            return False
+        if left.expr == right.expr:
+            return True
+        try:
+            return (paper_walk._scoped_case_key(left.expr, left.expr.loose_bound_variable_range)
+                    == paper_walk._scoped_case_key(
+                        right.expr, right.expr.loose_bound_variable_range))
+        except Exception:
+            return False
+
     for h in det.detect(steps):
         o, c = steps[h["owner"]], steps[h["child"]]
         ko, kc = norm(o.tex), norm(c.tex)
         if not ko or not kc or ko not in plain_page or kc not in plain_page:
             continue
+        previous = next((steps[i] for i in range(h["child"] - 1, -1, -1)
+                         if steps[i].kind != "silent"), None)
+        local = c.proof_local
+        direct_local = (local is not None and local.status == "fact"
+                        and local.step is o and local.direct and not local.args
+                        and (c.transported_to_owner is None or bool(c.rewrite_pieces)))
+        if (h["shape"] == "B" and previous is o and o.depth == c.depth
+                and o.kind in ("have", "let", "branch", "assume", "obtain_hyp",
+                               "direction", "spec")
+                and (same_scoped_proposition(o, c) or direct_local)
+                and o.tag > 0):
+            # The check derives the required reference from the typed fact Step;
+            # no printer annotation or rendering function participates.
+            reference = norm("Hence the claim — by (" + str(o.tag) + ")")
+            if reference in plain_page:
+                continue
         if (ko == kc or kc in ko or ko in kc) and plain_page.count(kc) < 2:
             continue  # the closer prints as "Hence the claim.": the fact is on the page once
         anchor = c.tex if c.tex and page.count(c.tex) == 1 else ""
