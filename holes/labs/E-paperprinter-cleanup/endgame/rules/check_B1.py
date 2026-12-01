@@ -116,6 +116,8 @@ def _statement_displays(const):
 # constants the printer writes bare (no leanref): a bare display equal to one of these, in a
 # declaration whose terms reference the constant, is that constant and not a local
 _BARE_CONSTANTS = {"Complex.I": "i"}
+# constants whose display ends in a fixed notation letter: the complement S^{c} (W11-T91)
+_SUFFIX_NOTATION = {"Compl.compl": "^{c}"}
 
 
 def _bare_constant_displays(const):
@@ -170,6 +172,12 @@ def _clean(s, displays, anchors, decl):
             if a == "" and b.startswith("local:"):
                 name = b[len(prefix):] if b.startswith(prefix) else b.rsplit(":", 1)[-1]
                 out.append("\x00" + name + "\x00")
+            elif b in _SUFFIX_NOTATION and a.rstrip().endswith(_SUFFIX_NOTATION[b]):
+                # W11-T91: S^{c}, the complement: the c is the constant's notation, not the local c
+                out.append(_clean(a.rstrip()[:-len(_SUFFIX_NOTATION[b])], displays, anchors, decl) + " § ")
+            elif (fills := _template_fills(a, b)) is not None:
+                # W11-T91: a definition's template reading; its own text is not read, its arguments are
+                out.append(" § " + " § ".join(_clean(f, displays, anchors, decl) for f in fills) + " § ")
             elif _ATOM.match(a.strip()) and a.strip() not in displays:
                 out.append(" § ")
             elif (b and not b.startswith("local:")
@@ -203,6 +211,54 @@ def _clean(s, displays, anchors, decl):
         out.append(s[i])
         i += 1
     return "".join(out)
+
+
+_TEMPLATES = None
+_SLOT = re.compile(r"\{\d+\}")
+
+
+def _template_fills(shown, const_name):
+    """The argument texts of a definition printed through its template reading, or None.
+
+    local-definitions.json gives some definitions a template ("{2} \\text{ is a weak solution of }
+    -\\Delta u + u = {1} ..."): the text between the numbered slots is the reading's own, and a
+    letter in it (the u of the equation) is bound by the reading.  It introduces nothing on the
+    page and is not a use on the page.  The constant comes from the leanref target and the fixed
+    text from the data file; when the shown text is not that template filled in, nothing is
+    skipped (None)."""
+    global _TEMPLATES
+    if _TEMPLATES is None:
+        _TEMPLATES = {}
+        base = os.path.join(os.environ.get("MFUTON_HOME", "."), "data/lean/lean-to-tex/apm-proofs")
+        try:
+            data = json.load(open(os.path.join(base, "local-definitions.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        for name, entry in data.items():
+            if isinstance(entry, dict) and isinstance(entry.get("template"), str):
+                _TEMPLATES[name] = [p.strip() for p in _SLOT.split(entry["template"])]
+    pieces = _TEMPLATES.get(const_name)
+    if not pieces or len(pieces) < 2:
+        return None
+    fills, at = [], 0
+    for n, piece in enumerate(pieces):
+        if not piece:
+            start = at if n < len(pieces) - 1 else len(shown)
+        elif n == len(pieces) - 1:
+            start = shown.rfind(piece, at)
+            if start < 0 or shown[start + len(piece):].strip():
+                return None
+        else:
+            start = shown.find(piece, at)
+            if start < 0:
+                return None
+        if n == 0:
+            if shown[:start].strip():
+                return None
+        else:
+            fills.append(shown[at:start])
+        at = start + len(piece)
+    return fills
 
 
 _BIGOPS = r"\\(?:bigcup|bigcap|sum|prod|bigsqcup|bigoplus|lim|limsup|liminf|sup|inf|max|min|iSup|iInf|coprod|bigvee|bigwedge|int|oint|esssup)"
@@ -259,7 +315,9 @@ def _display_rx(alts):
     return rx
 
 
-_CLASS_NOTATION = re.compile(r"\^\{?(?:\d+|\\infty|p|k|q)\b\}?")   # C^{1}, L^{p}: function classes
+# C^{1}, L^{p}: function classes.  W11-T91: the exponent may be a constant's symbol behind its
+# leanref (C^{\leanref{\infty}{Top.top}}_{K}), which _clean has already reduced to "§".
+_CLASS_NOTATION = re.compile(r"\^\{?\s*(?:(?:\d+|\\infty|p|k|q)\b|§)\s*\}?")
 
 
 def _paren_binders(seg):
@@ -445,6 +503,8 @@ def check(row, const, constants):
     state = {}
     hits = []
     reported = set()
+    match_names = None   # W11-T91: names bound by a match arm's pattern, from the term
+    chosen = None   # W11-T91: sentence -> choose Step, walked on the first Choose line
     for raw in proof.split("\n"):
         s = raw.strip()
         if s.startswith("\\begin{itemize}"):
@@ -467,7 +527,25 @@ def check(row, const, constants):
             intro |= {d for d in ds if d}
         lead = _LEAD.match(line.strip())
         segs = _math_segments(line, state)
-        if True:
+        # W11-T91: a generated Choose line introduces its witness and nothing else.  The witness
+        # symbol's subscripts are uses.  The names come from the choose Step (its name, and the
+        # variables its sentence quantifies over: Step.choice_family), not from the TeX.  The
+        # family's variables are bound for this line only.
+        family = set()
+        family_shown = set()
+        step = None
+        if _CHOOSE_LINE.match(s):
+            if chosen is None:
+                chosen = _choose_steps(row)
+            step = chosen.get(_sentence_key(s))
+        if step is not None:
+            for nm in [str(getattr(step, "name", "") or "")]:
+                intro |= {d for d in (name_disp.get(nm) or {_sub_norm(_n2l(nm))}) if d}
+            for nm, shown, _type in getattr(step, "choice_family", ()) or ():
+                family |= {d for d in (name_disp.get(str(nm)) or {_sub_norm(_n2l(str(nm)))}) if d}
+                family.add(_sub_norm(str(shown)))
+                family_shown.add(_sub_norm(str(shown)))
+        elif True:
             # anchorless Let/Take: leading tokens of segments not preceded by an anchor, on a line
             # that starts with Let/Take, or right after an inline "Take"/"Let" (sentences of a
             # flattened sub-proof: "... It suffices to show P. Take \(a = w_x\).")
@@ -484,12 +562,22 @@ def check(row, const, constants):
             before = (before - hd_i) | sc_i
         pending = _claim_forall_heads(line, segs, rx)
         bydef = _bydef_params(raw, rx)
-        in_scope = before | intro | bydef
+        in_scope = before | intro | bydef | family
         for seg in segs:
             seg_clean = seg.replace("\x00", " ")
             bound = _bound_tokens(seg_clean, rx)
+            arms = _case_arms(seg_clean, rx) if "\\begin{cases}" in seg_clean else ()
             for t in rx.finditer(seg_clean):
                 d = t.group(1)
+                if arms and any(a <= t.start() < b and d in cond for a, b, cond in arms):
+                    # W11-T91 (claude-16): a match arm's pattern variable is introduced by the arm's
+                    # printed condition ("if n = k + 1"), for that arm's row only
+                    if match_names is None:
+                        match_names = {n for n, o in _origins(const).items() if "match" in o}
+                    if disp[d] in match_names:
+                        continue
+                if any(seg_clean.startswith(f, t.start()) for f in family_shown):
+                    continue  # W11-T91: q_k, a variable of this Choose line's family, not the local q
                 if d in in_scope or d in bound:
                     continue
                 if d in bare:
@@ -621,6 +709,71 @@ def _origins(const):
             stack.extend((c, None, 0) for c in e.children() if c is not None)
         except Exception:
             pass
+    return out
+
+
+def _case_arms(seg, rx):
+    """(start, end, displays in the condition) for each row of a cases display in a math segment.
+
+    A row is "value & condition"; the displays printed in its condition are what the row's own
+    condition says about the arm ("if n = k + 1").  A row with no condition text binds nothing."""
+    out = []
+    a = seg.find("\\begin{cases}")
+    b = seg.rfind("\\end{cases}")
+    if a < 0 or b < a:
+        return out
+    at = a + len("\\begin{cases}")
+    for row in seg[at:b].split("\\\\"):
+        amp = row.rfind("&")
+        if amp >= 0:
+            out.append((at, at + len(row), {t.group(1) for t in rx.finditer(row[amp:])}))
+        at += len(row) + 2
+    return out
+
+
+_CHOOSE_LINE = re.compile(r"^(?:\\item\s+)?(?:Choose\b|For every\b.*?, choose\b)")
+
+
+_CHOSEN_SYMBOL = re.compile(r"(?:\bChoose|, choose) \\\((.*?) \\in ")
+
+
+def _sentence_key(text):
+    r"""The witness symbol a Choose line (or a choose Step's sentence) introduces.
+
+    The symbol is generated by the printer, one per choice on a page, and is not touched by the
+    page's later symbol substitutions (the rest of the sentence is: \mathrm{rep} becomes \rho).
+    A line with no such symbol is keyed by its whole text without list marker and fact label."""
+    t = re.sub(r"^\\item\s+", "", text.strip())
+    m = _CHOSEN_SYMBOL.search(t)
+    if m:
+        return "symbol:" + _sub_norm(m.group(1).strip())
+    return re.sub(r"\s*⟦\d+⟧\s*$", "", t)
+
+
+def _choose_steps(row):
+    """The record's generated choose Steps by their sentence ({} when the walk fails)."""
+    try:
+        import typed_flags
+        import walk_once
+        walked = walk_once.walk(row, typed_flags.constants)
+    except Exception:
+        return {}
+    except BaseException as ex:
+        if type(ex).__name__ != "CheckTimeout":
+            raise
+        return {}
+    if not walked:
+        return {}
+    layouts, sentences = walked
+    out, stack, seen = {}, [s for steps in layouts for s in steps], set()
+    while stack:
+        st = stack.pop()
+        if id(st) in seen:
+            continue
+        seen.add(id(st))
+        if getattr(st, "kind", "") == "choose" and sentences.get(id(st)):
+            out.setdefault(_sentence_key(str(sentences[id(st)])), st)
+        stack.extend(getattr(st, "case_followups", None) or [])
     return out
 
 
