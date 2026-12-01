@@ -391,6 +391,12 @@ def _bound_tokens(seg, rx):
         bound |= toks(m.group(1))   # family (D^{i})_{i \in N}
     for m in re.finditer(r"\\lambda\s*(.*?)(,|\.|\\mapsto)", seg):
         bound |= toks(m.group(1))
+    if not toks("\\Sigma"):
+        # W11-T91 (ex): a sigma type "\Sigma x,\, B(x)" binds its variable for its body.  The
+        # printer writes exactly one name between \Sigma and the comma; when a local is itself
+        # displayed as \Sigma the form is not read as a binder.
+        for m in re.finditer(r"\\Sigma\s+([^\s,]+),", seg):
+            bound |= toks(m.group(1))
     return bound
 
 
@@ -541,6 +547,10 @@ def check(row, const, constants):
         if step is not None:
             for nm in [str(getattr(step, "name", "") or "")]:
                 intro |= {d for d in (name_disp.get(nm) or {_sub_norm(_n2l(nm))}) if d}
+                # W11-T91 (ex): the witness symbol the choose Step generates (x' beside a local
+                # x) is its own name wherever it is in scope; marked so a use can tell it apart
+                # from a local display that starts it
+                intro |= {_WITNESS + _sub_norm(_n2l(nm))} if nm and nm not in name_disp else set()
             for nm, shown, _type in getattr(step, "choice_family", ()) or ():
                 family |= {d for d in (name_disp.get(str(nm)) or {_sub_norm(_n2l(str(nm)))}) if d}
                 family.add(_sub_norm(str(shown)))
@@ -580,6 +590,11 @@ def check(row, const, constants):
                     continue  # W11-T91: q_k, a variable of this Choose line's family, not the local q
                 if d in in_scope or d in bound:
                     continue
+                if any(w.startswith(_WITNESS) and len(w) - 1 > len(d)
+                       and seg_clean.startswith(w[1:], t.start())
+                       and not seg_clean[t.start() + len(w) - 1:t.start() + len(w)].isalpha()
+                       for w in in_scope):
+                    continue  # W11-T91 (ex): x'_{z}, a chosen witness in scope, not the local x
                 if d in bare:
                     continue  # Complex.I printed as a bare i
                 if d in ("C", "L") and _CLASS_NOTATION.match(seg_clean, t.end()):
@@ -734,6 +749,7 @@ def _case_arms(seg, rx):
 _CHOOSE_LINE = re.compile(r"^(?:\\item\s+)?(?:Choose\b|For every\b.*?, choose\b)")
 
 
+_WITNESS = "\x01"   # prefix of a choose Step's witness symbol in the scope sets
 _CHOSEN_SYMBOL = re.compile(r"(?:\bChoose|, choose) \\\((.*?) \\in ")
 
 
