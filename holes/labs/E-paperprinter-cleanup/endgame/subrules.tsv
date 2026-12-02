@@ -38,9 +38,10 @@ R2.1.h	R2	active		A step proved by cases names the case split.	gapclass	match	~2
 R2.1.i	R2	active		A membership fact from a subtype says what it is a member of.	gapclass	field	~120
 R2.1.j	R2	active		An eventual fact names the fact it follows from.	gapclass	filter	~110
 R2.1.k	R2	active		The walk records the proof term of every gap step (instrumentation).	gapclass	unrecorded|other:.*	~330; not a form: the walk must record the term first
-R2.1.l	R2	active		Remaining proof classes (each under ~100 at q312).	gapclass	abel|bound|cases|contradiction|contrapose|decide|definition|ext|field_simp|gcongr|induction|linear_combination|norm_num|omega|positivity|projection|push_neg|simp|transport	split into their own sub-rules as they are fixed; each is a rule, not an exception (Joe 2026-11-29)
+R2.1.l	R2	active		Remaining proof classes (each under ~100 at q312).	gapclass	abel|bound|cases|contradiction|contrapose|decide|definition|ext|field_simp|gcongr|induction|linear_combination|norm_num|omega|positivity|projection|push_neg|simp	split into their own sub-rules as they are fixed; each is a rule, not an exception (Joe 2026-11-29)
 R2.1.m	R2	active		A congruence step says what it applies the equation to.	gapclass	congr	~29 of 100 sample trans gaps; counted under trans until gap_class emits congr
 R2.1.n	R2	active		A step from a local fact names it and the lemmas it rewrites with (from (i), rewriting with L).	gapclass	local_rewrite	~6 of 100 sample trans gaps; after R2.1.a readings; counted under trans until gap_class emits local_rewrite
+R2.1.o	R2	active		A transport step names the fact it transports and the equation it transports along.	gapclass	transport	Split from R2.1.l by W14-R21-TRANSPORT (codex-27, 2026-12-02); a numbered equality uses the existing “rewriting by (n)” form, a typed equality in scope prints “by (n), rewriting along \(lhs = rhs\)” (6b2b859bb)
 R2.2.1	R2	active		'this is (n)' cites a fact the value uses.	flag:R2	^'this is	
 R2.2.2	R2	active		'by definition of x' covers what the value uses.	flag:R2	^'by definition of	
 R2.2.3	R2	active		A cited (n) is used by the value.	flag:R2	^cites \(	
