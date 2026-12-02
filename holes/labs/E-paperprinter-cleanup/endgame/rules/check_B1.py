@@ -507,7 +507,9 @@ def _bydef_params(raw, rx):
     if not m:
         return set()
     lhs, _ = _group(raw.strip(), m.end() - 1)
-    return {t.group(1) for t in rx.finditer(lhs)}
+    # W14-LOST554 (claude-31): read the left-hand side in the line's own subscript form (o_{X} -> o_X),
+    # as the displays are; a raw o_{X} never matched, so a subscripted parameter was not exempted
+    return {t.group(1) for t in rx.finditer(_sub_norm(lhs))}
 
 
 # W6-B1LAM (claude-26): a lemma's reading printed in a reason ("— by the fact that \(a < b\) implies
