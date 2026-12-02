@@ -481,6 +481,75 @@ def _mask_readings(raw):
     return raw
 
 
+def _typed_binder_displays(expression):
+    """Displays bound inside one typed formula (not its loose locals)."""
+    from mfuton.lean.latex_pp import _expr
+    out, stack, seen = set(), [expression] if expression is not None else [], set()
+    while stack:
+        e = stack.pop()
+        if id(e) in seen:
+            continue
+        seen.add(id(e))
+        if _expr.ctor_of(e) in _BINDER_CTORS:
+            name = str(_expr.binder_name(e) or "")
+            if not _is_internal(name):
+                shown = _n2l(name)
+                if shown:
+                    out.add(_sub_norm(shown))
+        try:
+            stack.extend(c for c in e.children() if c is not None)
+        except Exception:
+            pass
+    return out
+
+
+def _typed_line_binders(row, const):
+    """Printed sentence -> locals which that sentence's typed formula binds."""
+    sentence = {}
+    named = {}
+    try:
+        import typed_flags
+        import walk_once
+        walked = walk_once.walk(row, typed_flags.constants)
+    except Exception:
+        walked = None
+    except BaseException as ex:
+        if type(ex).__name__ != "CheckTimeout":
+            raise
+        walked = None
+    if walked:
+        layouts, sentences = walked
+        stack, seen = [s for layout in layouts for s in layout], set()
+        while stack:
+            step = stack.pop()
+            if id(step) in seen:
+                continue
+            seen.add(id(step))
+            text = sentences.get(id(step))
+            if text:
+                bound = set()
+                for field in ("expr", "trans_result_expr"):
+                    bound |= _typed_binder_displays(getattr(step, field, None))
+                sentence.setdefault(_sentence_key(str(text)), set()).update(bound)
+                name = str(getattr(step, "name", "") or "")
+                if name:
+                    named.setdefault(name, set()).update(bound)
+            stack.extend(getattr(step, "case_followups", None) or [])
+
+    domains = {}
+    from mfuton.lean.latex_pp import _expr
+    e = getattr(const, "type_expression", None)
+    while e is not None and _expr.ctor_of(e) == "forallE":
+        name = str(_expr.binder_name(e) or "")
+        if name:
+            domains.setdefault(name, set()).update(
+                _typed_binder_displays(_expr.binder_domain(e)))
+        e = _expr.binder_body(e)
+    for name, bound in named.items():
+        domains.setdefault(name, set()).update(bound)
+    return sentence, domains
+
+
 def check(row, const, constants):
     proof = row.get("proof") or ""
     if not proof.strip():
@@ -503,6 +572,7 @@ def check(row, const, constants):
     alts = sorted(disp, key=len, reverse=True)
     rx = _display_rx(alts)
     bare = _bare_constant_displays(const)
+    sentence_binders, intro_domain_binders = _typed_line_binders(row, const)
     scopes = [{_sub_norm(d) for d in _statement_displays(const)}]
     hidden = [set()]   # per scope: names a claim heading's leading forall rebinds (shadowing)
     pending = set()
@@ -527,8 +597,10 @@ def check(row, const, constants):
         line = _sub_norm(_clean(_mask_readings(raw), disp, None, decl))
         # anchors: intro marker followed by its math segment
         intro = set()
+        intro_names = set()
         for m in re.finditer("\x00([^\x00]*)\x00", line):
             nm = m.group(1)
+            intro_names.add(nm)
             ds = name_disp.get(nm) or {_sub_norm(_n2l(nm))}
             intro |= {d for d in ds if d}
         lead = _LEAD.match(line.strip())
@@ -573,6 +645,9 @@ def check(row, const, constants):
         pending = _claim_forall_heads(line, segs, rx)
         bydef = _bydef_params(raw, rx)
         in_scope = before | intro | bydef | family
+        typed_here = set(sentence_binders.get(_sentence_key(s), ()))
+        for nm in intro_names:
+            typed_here |= intro_domain_binders.get(nm, set())
         for seg in segs:
             seg_clean = seg.replace("\x00", " ")
             bound = _bound_tokens(seg_clean, rx)
@@ -588,7 +663,7 @@ def check(row, const, constants):
                         continue
                 if any(seg_clean.startswith(f, t.start()) for f in family_shown):
                     continue  # W11-T91: q_k, a variable of this Choose line's family, not the local q
-                if d in in_scope or d in bound:
+                if d in in_scope or d in bound or d in typed_here:
                     continue
                 if any(w.startswith(_WITNESS) and len(w) - 1 > len(d)
                        and seg_clean.startswith(w[1:], t.start())

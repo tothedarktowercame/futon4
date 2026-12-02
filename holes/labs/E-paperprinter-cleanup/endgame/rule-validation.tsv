@@ -1,4 +1,7 @@
 rule	id	module	declaration	find	replace	expect	match	note
+B1	b1-typed-integral-binder	problems.t00A05.lean.Main	apm_t00a05_lineIntegral_C1			clean		t is bound inside the closer's typed trans_result_expr; the integral's d t scopes its displayed integrand
+B1	b1-typed-formula-binder	problems.a97J08.lean.Main	apm_a97j08_polygon_path_lift			clean		e is bound in the typed hseg domain and in the closer's typed lambda; neither is a page-level local
+B1	b1-typed-binder-does-not-escape	problems.t00A05.lean.Main	apm_t00a05_lineIntegral_C1	\mathrm{d}_{t} =  - 2 \cdot \leanref{\pi}{Real.pi}\).	\mathrm{d}_{t} =  - 2 \cdot \leanref{\pi}{Real.pi}\).⏎Hence \(t = t\).	flag	uses t	a typed binder exempts only the sentence generated from its formula; reusing t on the injected following line remains bad
 B1	b1-statement-binder	problems.aunk03.lean.Main	apm_aunk03_kernel_integral_eq_modified	Let \leanref{}{local:apm_aunk03_kernel_integral_eq_modified:n}\(n \in \leanref{\mathbb{N}}{Nat}\) be given.⏎⏎		clean		the opening Let removed: n is still introduced by the printed statement ("For n ∈ ℕ, we have …") above the proof; B1 counts the statement's binders as introduced (check_B1 _statement_displays)
 B1	b1-define-removed	problems.aunk03.lean.Main	apm_aunk03_kernel_integral_eq_modified	Define \leanref{}{local:apm_aunk03_kernel_integral_eq_modified:R}\(R = n + \frac{1}{2}\).⏎⏎		flag	uses R 	the Define of R removed: R is used with no introduction
 B1	b1-good	problems.aunk03.lean.Main	apm_aunk03_kernel_integral_eq_modified			clean		the page as printed at the head introduces n and R
