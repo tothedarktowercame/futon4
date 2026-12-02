@@ -581,6 +581,114 @@ def _unfolding_row(walked, name, prefix):
     return all(ok(st, chain, i) for st, chain, i in located)
 
 
+# ---- W14-B34-STATED (claude-30, 2026-12-02, pack 68): (d) exempts a calculation that opens at the fact as stated --
+# The first term of an align block is the chain's opening term (row 0's before_expr).  When that term is, on the
+# explicit-spine display erasure, a side of the owning Step's typed statement, and that side neither refers to n's
+# binder nor has a subterm with n's value refold key, the calculation opens at the fact exactly as the fact states
+# it, and the fact does not use n: the text that looks like V is not n's value standing for n (tunk01 crosscap
+# hget: the goal states edgePoint(2g, 2j+1, t), i1 is defined later as 2j+1 of another type).  This is the
+# align-block counterpart of _fact_statement_uses_defined_name (a literal copy in the source fact is faithful).
+# The same holds when n is not bound at the Step at all (every Define of n lies in a scope extending the Step's).
+# Not exempt: an opening term that is not a stated side (b90A01 before its definition row: the captured product
+# with u's value is not the stated side g u g^-1 u^-1); a stated side that refers to n or contains n's value
+# as a term (the printer's fact refold owes n there); an undecidable case (no walk, no scope, no tree).
+def _relation_sides(expression):
+    from mfuton.lean.latex_pp import _expr
+    from mfuton.lean.latex_pp.printer_helpers import _spine, _strip_const
+    head, args = _spine(expression)
+    if not (_expr.is_const(head) and _strip_const(_expr.const_name(head))
+            in ("Eq", "LE.le", "LT.lt", "GE.ge", "GT.gt", "Ne", "HasSubset.Subset")):
+        return ()
+    values = [a for a, _info in args]
+    return tuple(values[-2:]) if len(values) >= 2 else ()
+
+
+def _tree_has(t, v, lift, d=0):
+    """Whether erasure tree v (its loose bvars lifted by `lift`) occurs in t; under d binders of t it is lifted by d
+    more."""
+    if t is None:
+        return True
+    if t == _tree_map_bvars(v, lambda j, e: ("bvar", j + lift + d) if j >= e else ("bvar", j)):
+        return True
+    if not isinstance(t, tuple) or not t:
+        return False
+    if t[0] in ("lam", "forallE") and len(t) == 3:
+        return _tree_has(t[1], v, lift, d) or _tree_has(t[2], v, lift, d + 1)
+    if t[0] == "letE" and len(t) == 4:
+        return any(_tree_has(x, v, lift, d) for x in t[1:3]) or _tree_has(t[3], v, lift, d + 1)
+    return any(isinstance(x, tuple) and _tree_has(x, v, lift, d) for x in t)
+
+
+def _stated_opening(walked, name, prefix):
+    """True when the page line is the opening term of every chain it locates to, and that term is a side of the
+    chain owner's statement as stated, a side that does not use n (see above)."""
+    if walked is None:
+        return False
+    prefix = list(prefix)
+    if len(prefix) != 1 or not prefix[0]:
+        return False
+    every = walked[0]
+    from mfuton.lean.blueprint_render import paper_walk as PW
+    from mfuton.lean.blueprint_render.paper_proof_walk import term_walk as TW
+    K = TW._Walk._fact_refold_key
+    defines = [st for st in every if st.kind == "define" and st.name == name
+               and getattr(st, "value_expr", None) is not None and getattr(st, "value_scope", None) is not None]
+    if not defines:
+        return False
+
+    def tree(e):
+        t = PW._display_erasure_tree(e, erasing_heads=True)
+        return None if t is None else _tree_anon(PW._explicit_spine_tree(t))
+    located = []
+    for st in every:
+        chains = [list(getattr(st, "rewrite_chain", None) or ())]
+        for piece in getattr(st, "rewrite_pieces", None) or ():
+            chains.append(list(getattr(piece, "rewrite_chain", None) or ()))
+        for chain in chains:
+            if chain and isinstance(getattr(chain[0], "before", None), str) and \
+                    re.sub(r"\s+", " ", _strip_links(chain[0].before)).strip() == prefix[0]:
+                located.append((st, chain[0]))
+    if not located:
+        return False
+    memo = {}
+    for st, r in located:
+        own = st.render_scope if getattr(st, "render_scope", None) is not None else getattr(st, "fact_scope", None)
+        before, bd = getattr(r, "before_expr", None), getattr(r, "binder_depth", None)
+        if own is None or before is None or getattr(st, "expr", None) is None or bd != len(own):
+            return False
+        own = tuple(own)
+        placed = [d for d in defines if len(own) > len(d.value_scope) and own[len(d.value_scope)].name == name
+                  and all(a.identity is b.identity for a, b in zip(own, d.value_scope))]
+        # n not bound at the Step at all: every Define of n is pushed inside a scope extending the Step's own (the
+        # Step's scope is an identity-prefix of each value_scope; m93J05 sin_mean_zero: the goal is rewritten by
+        # Lemma 1 before `let a`), so the statement cannot use n and no refold of it is owed there
+        outside = not placed and bool(defines) and all(len(own) <= len(d.value_scope)
+                                     and all(a.identity is b.identity for a, b in zip(own, d.value_scope))
+                                     for d in defines)
+        if not placed and not outside:
+            return False
+        try:
+            tb = tree(before)
+            sides = [side for side in _relation_sides(st.expr) if tb is not None and tree(side) == tb]
+            if not sides:
+                return False
+            for side in sides if placed else ():
+                sk = K(side, own, memo=memo)
+                for d in placed:
+                    vk = K(d.value_expr, tuple(d.value_scope), memo=memo)
+                    if _erased_refs(side, len(own) - 1 - len(d.value_scope)) is not False:
+                        return False
+                    if any(sub == vk for sub in _subkeys(sk)):
+                        return False
+                    # the value as a term on the erasure tree too (Subtype.mk v _ read as v; b90A01's u)
+                    tv = tree(d.value_expr)
+                    if tv is None or _tree_has(tree(side), tv, len(own) - len(d.value_scope)):
+                        return False
+        except Exception:
+            return False
+    return True
+
+
 _FAMILY_CONSTS = {"Classical.choose", "Exists.choose", "Classical.choose_spec", "Classical.indefiniteDescription",
                   "Classical.epsilon"}
 
@@ -797,7 +905,7 @@ def check(row, const, constants):
                     # n's own Define (the walk decides; the text only locates the row)
                     if walked[0] is _UNWALKED:
                         walked[0] = _r1()._walk_steps(row, constants)
-                    if _unfolding_row(walked[0], name, block):
+                    if _unfolding_row(walked[0], name, block) or _stated_opening(walked[0], name, block):
                         continue
                     hit(f"value of {name} printed where {name} stands ({value[:60]})", raw2)
             if "\\end{align" in s:
