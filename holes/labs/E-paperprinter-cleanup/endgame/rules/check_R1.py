@@ -88,6 +88,41 @@ _bindings = _uses.bindings
 _own_uses = _uses.own_uses
 
 
+def _reapplied_motive_arguments(application, args, names):
+    """Extra recursor arguments that re-apply the motive's result telescope.
+
+    The producer records both layout fields from Lean's RecursorVal.  This is the check-local
+    counterpart of mfuton's typed provenance consumer: no recursor declaration is named here.
+    """
+    arity = getattr(application, "recursor_arity", None)
+    motive_at = getattr(application, "recursor_motive_argument", None)
+    if arity is None or motive_at is None or len(args) <= arity or not 0 <= motive_at < len(args):
+        return set()
+    motive = args[motive_at][0]
+    while _expr.ctor_of(motive) == "mdata":
+        motive = _expr.mdata_child(motive)
+    while _expr.ctor_of(motive) in ("lam", "letE"):
+        motive = _expr.binder_body(motive)
+        while _expr.ctor_of(motive) == "mdata":
+            motive = _expr.mdata_child(motive)
+    skipped = set()
+    for index in range(arity, len(args)):
+        if _expr.ctor_of(motive) != "forallE":
+            break
+        argument = args[index][0]
+        while _expr.ctor_of(argument) == "mdata":
+            argument = _expr.mdata_child(argument)
+        if _expr.ctor_of(argument) == "bvar":
+            position = len(names) - 1 - _expr.bvar_index(argument)
+            if (0 <= position < len(names)
+                    and names[position] == (_expr.binder_name(motive) or "_")):
+                skipped.add(index)
+        motive = _expr.binder_body(motive)
+        while _expr.ctor_of(motive) == "mdata":
+            motive = _expr.mdata_child(motive)
+    return skipped
+
+
 def _inner_shown_uses(value, names, shown):
     """W5-VALCASES (claude-22): the facts a step's value uses that are bound INSIDE it by a `have`
     the page shows as a step of its own (letE / letFun continuation whose binder is anchored).
@@ -138,7 +173,10 @@ def _inner_shown_uses(value, names, shown):
         child_live = live and proof and not hn.startswith(TACTIC_NS)
         if hc not in ("const", "bvar"):
             work.append((head, nm, mk, child_live))
-        for a2, bi in args:
+        reapplied = _reapplied_motive_arguments(x, args, nm)
+        for index, (a2, bi) in enumerate(args):
+            if index in reapplied:
+                continue
             if _expr.binder_info_name(bi) != "instImplicit":
                 work.append((a2, nm, mk, child_live and _expr.is_proof(a2) is not False))
     return out
