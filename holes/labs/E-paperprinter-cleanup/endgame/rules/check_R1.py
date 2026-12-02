@@ -69,6 +69,7 @@ TAG = re.compile(r"⟦(\d+)⟧")
 PAREN_TAG = re.compile(r"\\\) \((\d+)\)")
 STEP = re.compile(r"^(?:\\item )?(?:We have|We claim) \\leanref\{\}\{local:([^}]*)\}")
 LEMMA_REF = re.compile(r"\\leanref\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}\{([^{}]+)\}")
+CASES_REF = re.compile(r"\\leanref\{the cases of (?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}\{([^{}]+)\}")
 AUX_LEMMA = _uses_AUX_LEMMA
 #: proof constants that transport, unfold or assemble, not reasons of their own
 PLUMBING = {"Eq.mpr", "Eq.mp", "id", "congrArg", "congrFun", "congr", "Eq.refl", "rfl", "Eq.trans",
@@ -212,6 +213,12 @@ def _cited(text):
     t = TAG.sub("", PAREN_TAG.sub("\\)", text))
     nums = set(re.findall(r"\((\d+)\)", t))
     consts = set(LEMMA_REF.findall(text))
+    # W14-R12M (claude-31, 2026-12-02): V1.4A cites a module inductive I's case analysis as
+    # "\\leanref{the cases of <reading>}{I}" (render.py:1511); that names the eliminators the term
+    # uses, I.casesOn and I.rec.  Only that wording counts: a \\leanref to I that prints I's
+    # statement ("x \\sim y") does not name its cases.
+    for m in CASES_REF.finditer(text):
+        consts |= {m.group(1) + ".casesOn", m.group(1) + ".rec"}
     defined = set()
     for m in re.finditer(r"by definition of ([^,.;&]*)", text):
         frag = m.group(1)
