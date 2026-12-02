@@ -61,10 +61,9 @@ class CheckTimeout(BaseException):
 #: claude-16, 2026-11-30 (Joe / claude-29: "check only pages whose text changed"): a flag cache.  A
 #: check's verdict on a record is reused when the record (every field but its timings), the check's own
 #: file, the rules dir's shared helpers and, for a check with a re-walk CAP, the over-cap bit are all the
-#: same.  The walk code of the snapshot is NOT in the key: a check that re-walks (D1, D4, R1) could in
-#: principle answer differently under new walk code for an unchanged page.  So the accept recheck runs
-#: with RULE_CHECK_CACHE=off (the measurement of record); packet AFTER renders and candidate censuses
-#: use the cache.  Unmeasured verdicts are never cached (alarms and caps depend on load).
+#: same.  Since 2026-12-02 the snapshot's walk/printer code and display data are in the key too
+#: (_walk_code_hash): before that, a tip render was scored with verdicts cached under base code.  The
+#: accept recheck still runs with RULE_CHECK_CACHE=off (the measurement of record).  Unmeasured verdicts are never cached (alarms and caps depend on load).
 CACHE = os.environ.get("RULE_CHECK_CACHE", os.path.expanduser("~/storage/apm-endgame/flag-cache"))
 #: claude-16, 2026-11-30: a run with the wrong environment (MFUTON_HOME not the snapshot: claude-10 sourced
 #: typed-flags-env.sh before cd) can return wrong *measured* verdicts on some checks, which the cache would
@@ -87,9 +86,23 @@ def _file_hash(paths):
     return h.hexdigest()
 
 
+def _walk_code_hash():
+    """claude-16, 2026-12-02: the snapshot's printer and walk code and its display data are part of every
+    check's key.  Without them a tip render was scored with verdicts cached from base code (claude-24's
+    CLOSERCHAIN yield: B1 changed on 4 text-identical pages, R1 served stale on aunk03; 937 of its verdicts
+    came from the cache).  Checks that re-walk (D1, D4, R1) or read printer state (B1 binder readings)
+    answer from this code, so a different snapshot never shares a cached verdict."""
+    home = os.environ.get("MFUTON_HOME", "")
+    paths = [p for p in glob.glob(os.path.join(home, "src", "mfuton", "lean", "**", "*.py"), recursive=True)
+             if os.path.isfile(p)]
+    paths += [p for p in glob.glob(os.path.join(home, "data", "lean", "lean-to-tex", "**", "*.json"), recursive=True)
+              if os.path.isfile(p)]
+    return _file_hash(paths)
+
+
 def _check_keys(checks, rules_dir):
     shared = [p for p in glob.glob(os.path.join(rules_dir, "*.py")) if not os.path.basename(p).startswith("check_")]
-    base = _file_hash(shared)
+    base = _file_hash(shared) + _walk_code_hash()
     return {c.RULE: hashlib.sha256((base + _file_hash([c.__file__])).encode()).hexdigest() for c in checks}
 
 
