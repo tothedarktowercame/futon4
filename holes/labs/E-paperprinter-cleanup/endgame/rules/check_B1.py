@@ -79,7 +79,48 @@ def _binder_names(expr, out, seen, consts=None):
             pass
 
 
-def _local_displays(const):
+class _BinderReadings:
+    """W14-B11L (claude-30): the display the printer gives a local binder.  The printer names a
+    binder through ApmPaperPrinter._resolve_binder_reading (binder-names.json overrides, ₀-style
+    index subscripts, binder-default-rules.json shapes: `tr` -> t_{r}, `hs` -> h_{s}), not through
+    name_to_latex (`tr` -> \\mathrm{tr}).  Without it the page's t_{r} is not a local display, and
+    its head letter t is read as the local t (148 B1.1 sole-page flags at head-e188106d, 44 of them
+    this).  Same resolver, same data files; no names in Python."""
+    _layer = None
+
+    def __init__(self, module):
+        from types import SimpleNamespace
+        if _BinderReadings._layer is None:
+            from mfuton.lean.blueprint_render.project_display_layer import display_layer_from
+            from pathlib import Path
+            base = os.path.join(os.environ.get("MFUTON_HOME", "."), "data/lean/lean-to-tex/apm-proofs/display.json")
+            try:
+                _BinderReadings._layer = display_layer_from(Path(base))
+            except Exception:
+                _BinderReadings._layer = False
+        lay = _BinderReadings._layer
+        self.macro_layer = (SimpleNamespace(module_name=module, binder_names=lay.binder_names,
+                                            binder_default_rules=lay.binder_default_rules) if lay else None)
+
+    def _resolve_binder_reading(self, name):
+        from mfuton.lean.blueprint_render.paper_walk import ApmPaperPrinter
+        return ApmPaperPrinter._resolve_binder_reading(self, name)
+
+    @staticmethod
+    def _attach_binder_subscript(reading, digits):
+        from mfuton.lean.blueprint_render.paper_walk import ApmPaperPrinter
+        return ApmPaperPrinter._attach_binder_subscript(reading, digits)
+
+    def reading(self, name):
+        if self.macro_layer is None:
+            return None
+        try:
+            return self._resolve_binder_reading(name)[0]
+        except Exception:
+            return None
+
+
+def _local_displays(const, module=None):
     names = set()
     seen = set()
     for f in ("type_expression", "value_expression"):
@@ -87,13 +128,19 @@ def _local_displays(const):
         if e is not None:
             _binder_names(e, names, seen)
     pairs = []
+    readings = _BinderReadings(module) if module else None
     for n in sorted(names):  # sorted: a set's order follows PYTHONHASHSEED, and the result must not
         if _is_internal(n):
             continue
         d = _n2l(n)
         if not d or d.startswith("\\mathrm{h") or len(d) > 40:
-            continue  # hypothesis names never print in math
-        pairs.append((d, n))
+            d = None  # hypothesis names never print in math
+        if d:
+            pairs.append((d, n))
+        if readings is not None:
+            r = readings.reading(n)
+            if r and r != d and len(r) <= 40:
+                pairs.append((r, n))   # W14-B11L: the printer's display of this binder
     return pairs
 
 
@@ -145,6 +192,9 @@ def _group(s, i):
 
 _ATOM = re.compile(r"^(\\?[A-Za-z]+|\\math\w+\{[^{}]*\}|[A-Za-z]_\{?\w+\}?|\\[A-Za-z]+_\{?\w+\}?)$")
 _NOTATION_HEAD = re.compile(r"^(\\?[A-Za-z]+)_")
+# W14-B11L: a constant's notation whose head letter sits under an accent, \\overline{B}_{r}(x)
+# (Metric.closedBall), or carries a superscript, S^{2}: the head is notation, the rest is read
+_ACCENT_HEAD = re.compile(r"^\\(?:overline|widetilde|tilde|hat|widehat|bar|mathring|check)\{(\\?[A-Za-z]+)\}(?=[_^(])|^(\\?[A-Za-z]+)(?=\^)")
 _TEXT_BINDER = re.compile(r"\b(for all|for every|for each|for some|for a\.e\.|for almost|frequently|eventually|there (?:is|exists))")
 _WRAPS = ("\\text", "\\operatorname", "\\mathrm", "\\mathbb", "\\mathcal", "\\mathfrak",
           "\\mathit", "\\mathsf", "\\mathbf", "\\seqsplit", "\\textit", "\\textbf")
@@ -188,6 +238,11 @@ def _clean(s, displays, anchors, decl):
                 # (singular homology): its head letter is notation, not the local P or H;
                 # the subscript and arguments are still read
                 out.append(" § " + _clean(a.strip()[h.end(1):], displays, anchors, decl))
+            elif (b and not b.startswith("local:")
+                  and (h := _ACCENT_HEAD.match(a.strip()))
+                  and not any(_sub_norm(a.strip()).startswith(d) for d in displays
+                              if len(d) > len(h.group(1) or h.group(2)))):
+                out.append(" § " + _clean(a.strip()[h.end():], displays, anchors, decl))
             else:
                 out.append(_clean(a, displays, anchors, decl))
             i = k
@@ -202,6 +257,8 @@ def _clean(s, displays, anchors, decl):
             whole = s[i:j]
             if whole in displays or whole == "\\mathrm{d}":
                 out.append(" " + whole + " ")
+            elif hit == "\\text" and a.strip() == "as":
+                out.append(" \x01 ")  # W14-B11L: "as n \to a" binds n (read by _bound_tokens)
             elif hit == "\\text" and _TEXT_BINDER.search(a):
                 out.append(" \\forall ")  # notation binder: "P(x) for all x near a"
             else:
@@ -391,6 +448,20 @@ def _bound_tokens(seg, rx):
         bound |= toks(m.group(1))   # family (D^{i})_{i \in N}
     for m in re.finditer(r"\\lambda\s*(.*?)(,|\.|\\mapsto)", seg):
         bound |= toks(m.group(1))
+    # W14-B11L: the printer's derivative of a function literal, D[ body ]_{v = a}: v is bound in body
+    for m in re.finditer(r"\\big\]_\{\s*([^{}=]*?)\s*=", seg):
+        bound |= toks(m.group(1))
+    # W14-B11L: integral against a scripted measure, d m_u(x), d vol^{2}(z): x is the variable
+    for m in re.finditer(r"\\mathrm\{d\}\s*(?:\\?[A-Za-z]+|§)\s*(?:_\{?[^{}\s()]*\}?)?\s*(?:\^\{[^{}]*\})?\s*\(([^()]*)\)", seg):
+        bound |= toks(m.group(1))
+    # W14-B11L: a function literal on a pair, (a, a') \mapsto ...: both names are bound
+    for m in re.finditer(r"\(([^()]*,[^()]*)\)\s*\\mapsto", seg):
+        if ":" not in m.group(1):
+            for part in _top_split(m.group(1)):
+                bound |= toks(part)
+    # W14-B11L: a limit read "F(n) -> g ... as n -> a": _clean marks \text{ as } with \x01
+    for m in re.finditer(r"\x01\s*([^\s\\]+|\\[A-Za-z]+)\s*\\to", seg):
+        bound |= toks(m.group(1))
     if not toks("\\Sigma"):
         # W11-T91 (ex): a sigma type "\Sigma x,\, B(x)" binds its variable for its body.  The
         # printer writes exactly one name between \Sigma and the comma; when a local is itself
@@ -420,7 +491,10 @@ def _claim_forall_heads(line, segs, rx):
             break
         head = m.group(1)
         r = _REL.search(head)
-        out |= {x.group(1) for x in rx.finditer(head[:r.start()] if r else head)}
+        # W14-B11L: the claim's own variable z' (z^{\\prime}) is not the outer z: a token followed by
+        # a prime is another name and does not hide z for the claim's block
+        out |= {x.group(1) for x in rx.finditer(head[:r.start()] if r else head)
+                if not re.match(r"\s*(?:'|\^\{\\prime)", (head[:r.start()] if r else head)[x.end():])}
         seg = seg[m.end():]
     return out
 
@@ -559,7 +633,7 @@ def check(row, const, constants):
     decl = row["declaration"]
     disp = {}
     name_disp = {}  # every display a name produces: two locals (x0, x₀) may share one, and an
-    for d, n in _local_displays(const):  # introduction of either introduces it
+    for d, n in _local_displays(const, row.get("module")):  # introduction of either introduces it
         ds = [_sub_norm(d)]
         m = re.match(r"^([A-Za-z]|\\[A-Za-z]+)(\d+)$", d)
         if m:  # name_to_latex("L0") is "L0", the page prints L_{0}
