@@ -598,8 +598,18 @@ def _listed_premise_hits(walked, lines, tags, flagged_nums):
             at = [k for k in at if "\\grammargap{" not in lines[k]]
             if not at:
                 continue
+            # CHK-R1Z2 (claude-28, W14-R11F1-TAIL): the Step's sentence can run over several lines
+            # (a reduction's "It suffices to show ...\nThis holds by (3) and (6)."); its zone is all of
+            # its own lines that the page prints right after the located one, plus the display after
+            # the last of them -- not the first line alone.  A page line that is not the sentence's
+            # next line ends the span, so a neighbouring sentence is never read as this Step's.
+            rest = [ln.strip() for ln in sent.split("\n")[1:]]
             for k in at:
-                zone = lines[k:_zone_end_align(lines, k)]
+                span = 1
+                while (span <= len(rest) and k + span < len(lines) and rest[span - 1]
+                       and lines[k + span].strip().startswith(rest[span - 1])):
+                    span += 1
+                zone = lines[k:_zone_end_align(lines, k + span - 1)]
                 text = "\n".join(zone)
                 nums, _c, _d = _cited(text)
                 restated = _restated(text)
