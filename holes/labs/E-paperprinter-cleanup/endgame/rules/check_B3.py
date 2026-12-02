@@ -379,6 +379,208 @@ def _unanchored_typed_copy(walked, name, raw):
     return False
 
 
+# ---- W14-B34-CHECK (claude-25, 2026-12-02): (d) exempts a calculation row that unfolds n --------------
+# A calculation row prints n's value V legitimately when the row's step IS the unfolding of n: its typed
+# endpoints (RewriteTransition.before_expr / after_expr) differ exactly by replacing n with its Define value,
+# so n's Define Step (value_expr / value_scope) is the row's whole justification.  n is identified by binder
+# identity: the owning Step's scope (render_scope, else fact_scope) extends the Define's value_scope, and the
+# binding right after it is n's.  The page line only locates the row (its printed `after`).  Undecidable
+# (no walk, row not located, no scope) keeps the flag.  Not exempt: a row that changes anything besides n
+# (another fact or lemma; bad case a), or one that unfolds a different Define m (bad case b: m's binding is
+# another identity).  An unfolding of a constant inside V (a01A12: rw [apm_a01A12_cayley]) is a different
+# typed step and is not exempt.
+# Decision claude-16 (2026-12-02): the comparison may also be made on the printer's explicit-spine display
+# erasure (paper_walk._display_erasure_tree(erasing_heads=True) then _explicit_spine_tree: implicit arguments
+# and the data-owned silent coercions of silent-coercions.json dropped) with an anonymous constructor
+# Subtype.mk v _ taken as v, on both sides: before with n := V must equal after, before alone must not.
+# The printer's own claim RewriteTransition.definition_unfold_steps is NOT taken as proof; it is read only
+# to pick which Define of n to test first.  A row whose endpoints differ by more than a silent coercion
+# (bad case c) still flags.
+# A row AFTER a verified unfolding row of n in the same chain, whose typed endpoints no longer contain n,
+# prints V because the calculation continues in the unfolded form (b90A01 heq: '&= c r c^{-1} (c t c^{-1}) ...
+# by (3)'); it is exempt too (bad cases d: no earlier unfold row in the chain, or n still in an endpoint).
+_REL = re.compile(r"^\s*&\s*(?:[=<>]|\\(?:leq|geq|le|ge|lt|gt|neq|ne|subseteq|subset|supseteq|iff|Leftrightarrow|Longleftrightarrow|to)(?![A-Za-z]))?\s*")
+
+
+def _row_term(raw):
+    """The printed term of an align row: relation and reason (``&& ...``) and the row break dropped."""
+    t = raw.split("&&", 1)[0]
+    t = re.sub(r"\\\\\s*$", "", t.strip())
+    return re.sub(r"\s+", " ", _strip_links(_REL.sub("", t, count=1))).strip()
+
+
+def _key_refs(k, ref):
+    if k == ref:
+        return True
+    return isinstance(k, tuple) and any(_key_refs(x, ref) for x in k)
+
+
+def _key_subst(k, ref, val):
+    if k == ref:
+        return val
+    return tuple(_key_subst(x, ref, val) for x in k) if isinstance(k, tuple) else k
+
+
+def _tree_is_mk(t):
+    return (isinstance(t, tuple) and len(t) == 4 and t[0] == "app" and isinstance(t[1], tuple)
+            and len(t[1]) == 2 and t[1][0] == "const" and str(t[1][1]) == "Subtype.mk"
+            and all(isinstance(a, tuple) and len(a) == 2 and a[0] == "default" for a in t[2:]))
+
+
+def _tree_anon(t):
+    """Explicit-spine tree with every Subtype.mk v _ taken as v."""
+    if not isinstance(t, tuple):
+        return t
+    if _tree_is_mk(t):
+        return _tree_anon(t[2][1])
+    return tuple(_tree_anon(x) for x in t)
+
+
+def _tree_map_bvars(t, f, d=0):
+    """Apply f(index, depth) to every bvar node of an erasure tree; binder bodies are one deeper."""
+    if not isinstance(t, tuple) or not t:
+        return t
+    if len(t) == 2 and t[0] == "bvar" and isinstance(t[1], int):
+        return f(t[1], d)
+    if t[0] in ("lam", "forallE") and len(t) == 3:
+        return (t[0], _tree_map_bvars(t[1], f, d), _tree_map_bvars(t[2], f, d + 1))
+    if t[0] == "letE" and len(t) == 4:
+        return (t[0], _tree_map_bvars(t[1], f, d), _tree_map_bvars(t[2], f, d), _tree_map_bvars(t[3], f, d + 1))
+    return tuple(_tree_map_bvars(x, f, d) for x in t)
+
+
+def _erased_unfold(before, after, value, top, lift):
+    """before (n is top-level bvar `top`) with n := value (loose bvars lifted by `lift`) equals after on the
+    explicit-spine display erasure, while before alone does not.  None when a tree cannot be built."""
+    from mfuton.lean.blueprint_render import paper_walk as PW
+
+    def tree(e):
+        t = PW._display_erasure_tree(e, erasing_heads=True)
+        return None if t is None else _tree_anon(PW._explicit_spine_tree(t))
+    tb, ta, tv = tree(before), tree(after), tree(value)
+    if tb is None or ta is None or tv is None:
+        return None
+    seen = []
+
+    def at(i, d):
+        if i == top + d:
+            seen.append(1)
+            return _tree_map_bvars(tv, lambda j, e: ("bvar", j + lift + d) if j >= e else ("bvar", j))
+        return ("bvar", i)
+    sub = _tree_map_bvars(tb, at)
+    return bool(seen) and tb != ta and sub == ta
+
+
+def _erased_refs(expr, top):
+    """Whether bvar `top` (n at the row's top level) occurs in the explicit-spine erasure of expr; None when
+    the tree cannot be built."""
+    from mfuton.lean.blueprint_render import paper_walk as PW
+    t = PW._display_erasure_tree(expr, erasing_heads=True)
+    if t is None:
+        return None
+    seen = []
+    _tree_map_bvars(_tree_anon(PW._explicit_spine_tree(t)),
+                    lambda i, d: seen.append(1) if i == top + d else None)
+    return bool(seen)
+
+
+def _unfolding_row(walked, name, prefix):
+    """True when every walk row the page line locates to is the unfolding of Define `name` (exact on the refold
+    key, or on the explicit-spine display erasure), or follows such a row in the same chain with n gone from
+    both of its typed endpoints (the calculation continues in the unfolded form)."""
+    if walked is None:
+        return False
+    every = walked[0]
+    from mfuton.lean.blueprint_render.paper_proof_walk import term_walk as TW
+    K = TW._Walk._fact_refold_key
+    # the page line is tied to a chain by position: the align block's terms up to this line must be the chain's
+    # opening term (row 0's before) and its rows' afters, in order; the line is then row p-1's after.  A later
+    # chain or sentence that reprints a row's text does not match (bad case e)
+    prefix = list(prefix)
+    if len(prefix) < 2 or not prefix[-1]:
+        return False
+    defines = [st for st in every if st.kind == "define" and st.name == name
+               and getattr(st, "value_expr", None) is not None and getattr(st, "value_scope", None) is not None]
+    if not defines:
+        return False
+    located = []
+    for st in every:
+        chains = [list(getattr(st, "rewrite_chain", None) or ())]
+        for piece in getattr(st, "rewrite_pieces", None) or ():
+            chains.append(list(getattr(piece, "rewrite_chain", None) or ()))
+        for chain in chains:
+            if len(chain) < len(prefix) - 1:
+                continue
+            texts = [getattr(chain[0], "before", None)] + [getattr(r, "after", None) for r in chain[:len(prefix) - 1]]
+            if all(isinstance(t, str) for t in texts) and \
+                    [re.sub(r"\s+", " ", _strip_links(t)).strip() for t in texts] == prefix:
+                located.append((st, chain, len(prefix) - 2))
+    if not located:
+        return False
+    memo = {}
+
+    def placed(st, r):
+        """(define, top index of n, lift of V's loose bvars) for each Define of n whose scope the row's
+        extends with n's binding next; at the row's recorded depth, else at guessed shifts (exact test only)."""
+        own = st.render_scope if getattr(st, "render_scope", None) is not None else getattr(st, "fact_scope", None)
+        if own is None:
+            return []
+        own = tuple(own)
+        claimed = [d for d in (getattr(r, "definition_unfold_steps", None) or ()) if any(d is e for e in defines)]
+        out = []
+        for d in claimed + [e for e in defines if not any(e is c for c in claimed)]:
+            vs = tuple(d.value_scope)
+            if len(own) <= len(vs) or any(a.identity is not b.identity for a, b in zip(own, vs)):
+                continue
+            if own[len(vs)].name != name:
+                continue
+            out.append((d, own, vs))
+        return out
+
+    def unfolds(st, r):
+        before, after = getattr(r, "before_expr", None), getattr(r, "after_expr", None)
+        if before is None or after is None:
+            return False
+        bd = getattr(r, "binder_depth", None)
+        for d, own, vs in placed(st, r):
+            ref = ("scope", own[len(vs)].identity)
+            shifts = B34_SHIFTS if bd is None else (range(bd - len(own), bd - len(own) + 1) if bd >= len(own) else ())
+            try:
+                vk = K(d.value_expr, vs, memo=memo)
+                for k in shifts:
+                    scope = own + tuple(TW._ScopeBinding("", None) for _ in range(k))
+                    kb, ka = K(before, scope, memo=memo), K(after, scope, memo=memo)
+                    if kb != ka and _key_refs(kb, ref) and _key_subst(kb, ref, vk) == ka:
+                        return True
+                if bd is not None and bd >= len(own):
+                    if _erased_unfold(before, after, d.value_expr, bd - 1 - len(vs), bd - len(vs)):
+                        return True
+            except Exception:
+                return False
+        return False
+
+    def n_gone(st, r):
+        """n occurs in neither typed endpoint (erasure tree at the row's recorded depth); undecidable -> False."""
+        before, after = getattr(r, "before_expr", None), getattr(r, "after_expr", None)
+        bd = getattr(r, "binder_depth", None)
+        if before is None or after is None or bd is None:
+            return False
+        tops = {bd - 1 - len(vs) for _d, own, vs in placed(st, r) if bd >= len(own)}
+        if not tops:
+            return False
+        try:
+            return all(_erased_refs(e, top) is False for e in (before, after) for top in tops)
+        except Exception:
+            return False
+
+    def ok(st, chain, i):
+        if unfolds(st, chain[i]):
+            return True
+        return n_gone(st, chain[i]) and any(unfolds(st, chain[j]) for j in range(i))
+
+    return all(ok(st, chain, i) for st, chain, i in located)
+
+
 _FAMILY_CONSTS = {"Classical.choose", "Exists.choose", "Classical.choose_spec", "Classical.indefiniteDescription",
                   "Classical.epsilon"}
 
@@ -580,13 +782,23 @@ def check(row, const, constants):
                     break
         # align blocks
         in_align = False
+        block = []
         for j, raw2, path2 in lines:
             s = raw2.strip()
             if "\\begin{align" in s:
                 in_align = True
+                block = []
+            if in_align and "\\begin{align" not in s and "\\end{align" not in s:
+                block.append(_row_term(raw2))
             if in_align and j > i and _in_scope(path, path2) and not s.startswith("Define"):
                 seg = _strip_links(s)
                 if _subterm_match(vrx, seg, value) and "\\begin{align" not in s:
+                    # W14-B34-CHECK: a row whose typed step is exactly the unfolding of n is justified by
+                    # n's own Define (the walk decides; the text only locates the row)
+                    if walked[0] is _UNWALKED:
+                        walked[0] = _r1()._walk_steps(row, constants)
+                    if _unfolding_row(walked[0], name, block):
+                        continue
                     hit(f"value of {name} printed where {name} stands ({value[:60]})", raw2)
             if "\\end{align" in s:
                 in_align = False
