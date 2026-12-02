@@ -306,6 +306,79 @@ def _typed_term_contains(root, root_scope, value_keys):
     return False
 
 
+# ---- W13-B34-CHECK (claude-22, 2026-12-02): (d) on a line with no fact anchor ----------------------
+# A goal sentence (closer, part, split goal) has no anchor and no node in the declaration's term (it is
+# the let body's expected type), so the typed data for it comes from the paper walk: the page line is
+# located among the walk's sentences (text locates only), and the flag stays only when that Step's
+# proposition has a subterm whose refold key equals the Define's value key (the key the printer's fact
+# refold uses).  No such subterm: the copy that prints like the value is a different term (aunk03: a
+# real sum vs its complex cast), and the line is clean.  Anything undecidable keeps the flag.
+#: shifts tried when the goal Step carries no scope of its own (`goal_scope`, if W13-B34-IMPL adds it)
+B34_SHIFTS = range(0, 11)
+_R1 = None
+_UNWALKED = object()
+
+
+def _r1():
+    """check_R1's walk (with its alarm budget) and its sentence locate key."""
+    global _R1
+    if _R1 is None:
+        here = os.path.dirname(os.path.abspath(__file__))
+        spec = importlib.util.spec_from_file_location("check_R1_for_B3", os.path.join(here, "check_R1.py"))
+        _R1 = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_R1)
+    return _R1
+
+
+def _subkeys(key):
+    stack = [key]
+    while stack:
+        part = stack.pop()
+        yield part
+        if isinstance(part, tuple):
+            stack.extend(p for p in part if isinstance(p, tuple))
+
+
+def _unanchored_typed_copy(walked, name, raw):
+    """For a page line with no fact anchor that prints the value of Define `name`: True when the walk's
+    Step for that line has a subterm with the value's refold key, False when it has none, None when
+    undecidable (no walk, line not located, no Define Step, no proposition, a key that raises)."""
+    if walked is None:
+        return None
+    every, _root, _layouts, sentences = walked
+    from mfuton.lean.blueprint_render.paper_proof_walk import term_walk as TW
+    K = TW._Walk._fact_refold_key
+    R1 = _r1()
+    want = R1._locate_key(raw)
+    if not want:
+        return None
+    steps = [st for st in every if sentences.get(id(st)) and R1._locate_key(sentences[id(st)]) == want]
+    defines = [st for st in every if st.kind == "define" and st.name == name
+               and getattr(st, "value_expr", None) is not None and getattr(st, "value_scope", None) is not None]
+    if not steps or not defines:
+        return None
+    memo = {}
+    for st in steps:
+        if getattr(st, "expr", None) is None:
+            return None
+        own = getattr(st, "goal_scope", None)
+        for d in defines:
+            try:
+                vk = K(d.value_expr, d.value_scope, memo=memo)
+            except Exception:
+                return None
+            scopes = ([tuple(own)] if own is not None else
+                      [tuple(d.value_scope) + tuple(TW._ScopeBinding("", None) for _ in range(k)) for k in B34_SHIFTS])
+            for scope in scopes:
+                try:
+                    sk = K(st.expr, scope, memo=memo)
+                except Exception:
+                    return None
+                if any(sub == vk for sub in _subkeys(sk)):
+                    return True
+    return False
+
+
 _FAMILY_CONSTS = {"Classical.choose", "Exists.choose", "Classical.choose_spec", "Classical.indefiniteDescription",
                   "Classical.epsilon"}
 
@@ -462,6 +535,7 @@ def check(row, const, constants):
 
     # (d): Define n = V, V printed again in n's scope
     stmt = _strip_links(row.get("body") or "")
+    walked = [_UNWALKED]  # the paper walk, run once and only when an unanchored line needs it
     for i, raw, path in lines:
         m = re.search(r"Define \\leanref\{\}\{" + re.escape(prefix) + r"([^}]*)\}\s*\\\((.*?)\\\)", raw)
         if not m:
@@ -496,6 +570,12 @@ def check(row, const, constants):
                 if (_subterm_match(vrx, seg, value) and seg not in stmt
                         and not ndisp_rx.search(vrx.sub(" ", seg))
                         and typed_fact is not False):
+                    if typed_fact is None:
+                        # W13-B34-CHECK: no fact anchor; the walk's Step for this line decides
+                        if walked[0] is _UNWALKED:
+                            walked[0] = _r1()._walk_steps(row, constants)
+                        if _unanchored_typed_copy(walked[0], name, raw2) is False:
+                            break
                     hit(f"value of {name} printed where {name} stands ({value[:60]})", raw2)
                     break
         # align blocks
