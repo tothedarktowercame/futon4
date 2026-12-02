@@ -198,6 +198,10 @@ def main(pattern, out_path, rules_dir):
                  f"Run from a snapshot under /tmp (or link {os.path.dirname(os.getcwd())}/codex4-r4 to "
                  f"/home/joe/worktrees/mfuton-share/codex4-r4).")
     paths = sorted(glob.glob(pattern))
+    # a pattern matching no census file used to check nothing and exit 0 (codex-22's W14-R11-F5 rechecks,
+    # 2026-12-02: two "comparisons" of zero records).  Refuse instead.
+    if not paths:
+        sys.exit(f"rule_checks: {pattern!r} matches no census file (cwd {os.getcwd()}): nothing would be checked.")
     jobs =[(p, f"{out_path}.part{i}", rules_dir) for i, p in enumerate(paths)]
     total = {}
     # under heavy.py, no more workers than the tokens the job holds (a 4-token job ran 8 shards, 2026-11-30)
