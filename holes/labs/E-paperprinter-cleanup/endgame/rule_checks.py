@@ -42,6 +42,16 @@ ALARM_MIN = float(os.environ.get("RULE_CHECK_ALARM_MIN", "120"))
 ALARM_MULT = float(os.environ.get("RULE_CHECK_ALARM_MULT", "5"))
 
 
+def _alarm_seconds(row):
+    """claude-16, 2026-12-02: a record whose census render hit its own deadline (proof_error "timeout",
+    proof_seconds = the deadline) gets ALARM_MIN, not ALARM_MULT x the deadline.  Audit 713caa592 sat
+    50 min in each re-walking check (D1, D2, L1, R1, ...) on t00A04 ..._aux_zero_cover (600 s render
+    timeout -> 3000 s alarm).  The verdict is unchanged: such a re-walk is unmeasured either way."""
+    if row.get("proof_error") == "timeout":
+        return ALARM_MIN
+    return max(ALARM_MIN, ALARM_MULT * (row.get("proof_seconds") or 0))
+
+
 class CheckTimeout(BaseException):
     """claude-23 (GEN-STALL): not an Exception.  The walk turns any Exception from a render call into
     a fallback (52 `except Exception` sites in paper_proof_walk/, paper_walk.py, latex_pp/paper/), so
@@ -132,7 +142,7 @@ def run_shard(args):
                     continue
                 signal.signal(signal.SIGALRM, _over_alarm)
                 # re-fires every 5 s until cleared: one swallowed alarm does not disarm the deadline
-                signal.setitimer(signal.ITIMER_REAL, max(ALARM_MIN, ALARM_MULT * (row.get("proof_seconds") or 0)), 5)
+                signal.setitimer(signal.ITIMER_REAL, _alarm_seconds(row), 5)
                 try:
                     hits = c.check(row, const, typed_flags.constants) or []
                 except CheckTimeout:
