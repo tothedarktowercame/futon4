@@ -635,6 +635,19 @@ def check(row, const, constants):
     except Exception:
         mod_consts = {}
     lines = proof.split("\n")
+    # Option B (claude-16, 2026-12-02): a numbered fact the page prints WITHOUT a local anchor (a
+    # hidden intermediary, "We have P -- by Lemma k ... (2)") whose line names a module lemma.  A step
+    # that cites (n) has the lemma named on the cited line; the lemma then counts as named for that
+    # step (the reader follows (n) to it), so the owner need not repeat it.
+    unanchored_named = {}
+    for ln in lines:
+        if ANCHOR.search(ln):
+            continue
+        ns = [m.group(1) for m in TAG.finditer(ln)] + [m.group(1) for m in PAREN_TAG.finditer(ln)]
+        if ns:
+            refs = set(LEMMA_REF.findall(ln))
+            for n in ns:
+                unanchored_named.setdefault(n, set()).update(refs)
     steps, owned = [], set()
     i = 0
     while i < len(lines):
@@ -665,8 +678,9 @@ def check(row, const, constants):
                 continue
             if not (ns & nums) and STATEMENTS.get(loc) not in restated:
                 found.append((f"uses ({min(ns, key=int)})={loc}, not cited", "fact", (frozenset(ns), loc)))
+        via_cited = set().union(*[unanchored_named.get(n, set()) for n in nums]) if nums else set()
         missing = [c for c in sorted(_module_lemmas(consts, mod_consts, decl))
-                   if c not in named and not _definition_lemma(c, defined)]
+                   if c not in named and c not in via_cited and not _definition_lemma(c, defined)]
         # "Lemma k" printed without its \\leanref (inside a row's \\text): the page numbers lemmas per
         # record, so k cannot be resolved here; each such number may stand for one used module lemma.
         plain = set(re.findall(r"(?<!\\leanref\{)Lemma (\d+)(?!\}\{)", text)) - set(
