@@ -5,12 +5,12 @@
 ## Finish line
 
 - Frozen classes: **71**: 30 done, 2 not defects, 34 open, 5 unknown.
-- Corpus gate: 8,778 records; accepted head with a full census: `60a93547`.
+- Corpus gate: 8,778 records; accepted head with a full census: `554795f2`.
 - Proof errors: 0 at the accepted head. Performance class: closed.
 - N1 (rows with an empty reason): **0 records** at this head, down from 1,035 records at the full-corpus freeze.
 - C4 (blocks with a repeated left side, scanner count): **0 records**.
 - Residual ink (audit surface; 29/39 open-or-unknown classes have markup, extractor precision not yet reviewed): **2.760%** of reader-visible proof-source characters, in 328 records; see `INK.md`.
-- Ink change since `e188106d`: union +0.016 points; C6 +1 records, C7 -15 records.
+- Ink change since `60a93547`: union -0.000 points; no class changed its record count.
 - Largest colors: C7 2.05%, P-claim-binders-unintroduced 0.43%, C16 0.27%, C6 0.06%.
 
 ## Work now
