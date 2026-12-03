@@ -131,6 +131,23 @@ def _open_reduction(s, closure_printed=False):
     return not (closure_printed and getattr(s, "sufficiency_closure", None) is not None)
 
 
+def _branch_closure_printed(row, constants, step, proof):
+    """W14-D25B (claude-22, packet 186): a branch block's reduction is closed by its typed
+    `sufficiency_closure` when the walk's own sentence for that Step carries the closing reading
+    ("It suffices to show Y. This holds by ...") and that sentence is on the page.  Same rule as the
+    root form's `_closure_printed`, located by the Step's sentence instead of the last paragraph
+    (a branch block has no anchor line)."""
+    if getattr(step, "sufficiency_closure", None) is None:
+        return False
+    import walk_once
+    walked = walk_once.walk(row, constants)
+    sentence = str((walked[1] or {}).get(id(step), "")) if walked else ""
+    k = sentence.find("It suffices")
+    h = sentence.find("This holds", k) if k >= 0 else -1
+    closing = sentence[h:].strip() if h >= 0 else ""
+    return bool(closing) and closing in proof
+
+
 def _closure_printed(para):
     """The paragraph holds a reduction line and, after it, the closure's reason line
     ("It suffices to show Y, since …" then "This holds by …")."""
@@ -321,7 +338,8 @@ def check(row, const, constants):
         closers = [j for j in kids if steps[j].kind == "closer"]
         # a reduction followed by a closer is "It suffices to show Y. Hence Y …": one closing
         finals = [j for n, j in enumerate(closers) if not (_reduction(steps[j]) and n + 1 < len(closers))]
-        if _open_reduction(steps[kids[-1]]):
+        if _open_reduction(steps[kids[-1]], s.kind == "branch"
+                           and _branch_closure_printed(row, constants, steps[kids[-1]], proof)):
             hits.append({"reason": f"sufficiency end: the block of {what} ends on a reduction of its goal "
                                    "(It suffices to show …) that nothing closes", "anchor": line})
         elif not _closes(steps, kids[-1], okey):
