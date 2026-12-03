@@ -257,7 +257,9 @@ def _fact_statement_uses_defined_name(raw, segment_start, segment_end, decl, bin
 
     A literal copy of the value in the source fact is faithful, not an
     unfolding.  Formulae in the sentence's justification are likewise not
-    the fact statement.  Return None only for a line with no fact anchor.
+    the fact statement.  Return None for a line with no fact anchor, and for an
+    anchor whose name more than one binder carries when one of their facts
+    states the value (W14-CHKMISC): then the walk's Step for the line decides.
     """
     anchors = list(_ANCHOR.finditer(raw))
     if not anchors:
@@ -275,6 +277,7 @@ def _fact_statement_uses_defined_name(raw, segment_start, segment_end, decl, bin
                  and all(node_id != id(r["node"]) for _n, node_id in r["enclosing"])]
         if not facts:
             continue
+        ambiguous = len({id(r["node"]) for r in binders.get(name, ())}) > 1
         shortest = min(len(r["enclosing"]) for r in facts)
         facts = [r for r in facts if len(r["enclosing"]) == shortest]
         ids = {id(rec["node"]) for rec in value_recs}
@@ -286,7 +289,12 @@ def _fact_statement_uses_defined_name(raw, segment_start, segment_end, decl, bin
         if any(_typed_term_uses_binding(r["domain"], r["enclosing"], ids)
                or _typed_term_contains(r["domain"], r["enclosing"], values)
                for r in facts):
-            return True
+            # W14-CHKMISC (B34-check-text-not-term): when the name belongs to more than one binder
+            # (m97A04 has h : <Fin equation using q> and h : ↑i + 1 = ↑j), the anchor does not say which
+            # typed fact this line states; a fact of one of them stating the value does not decide, the
+            # walk's Step for the line does, as for a line with no anchor.  If none of them states it,
+            # the line is clean as before.
+            return None if ambiguous else True
     return False
 
 
@@ -906,6 +914,10 @@ def check(row, const, constants):
                     if walked[0] is _UNWALKED:
                         walked[0] = _r1()._walk_steps(row, constants)
                     if _unfolding_row(walked[0], name, block) or _stated_opening(walked[0], name, block):
+                        continue
+                    # W14-CHKMISC: an align row has no fact anchor; the walk's Step for it decides, as
+                    # for an unanchored sentence (m97A04: (i + 1) in a real product, not q : Fin n)
+                    if _unanchored_typed_copy(walked[0], name, raw2) is False:
                         continue
                     hit(f"value of {name} printed where {name} stands ({value[:60]})", raw2)
             if "\\end{align" in s:
