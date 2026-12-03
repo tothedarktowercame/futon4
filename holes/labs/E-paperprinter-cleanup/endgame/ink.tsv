@@ -1859,3 +1859,36 @@ a96e94de	COVERAGE	-	29/39 open-or-unknown classes	lower-bound
 82218d1a	UNION	331	389329	2.806521
 82218d1a	TOTAL	8778	13872300	100.000000
 82218d1a	COVERAGE	-	29/39 open-or-unknown classes	lower-bound
+c2fce5aa	C1	0	0	0.000000
+c2fce5aa	C4	0	0	0.000000
+c2fce5aa	C5	1	65	0.000468
+c2fce5aa	C6	1	7698	0.055449
+c2fce5aa	C7	261	283769	2.043982
+c2fce5aa	C8	0	0	0.000000
+c2fce5aa	C12	0	0	0.000000
+c2fce5aa	C16	27	36451	0.262556
+c2fce5aa	C17	3	1808	0.013023
+c2fce5aa	C18	0	0	0.000000
+c2fce5aa	C19	0	0	0.000000
+c2fce5aa	C21	1	2484	0.017892
+c2fce5aa	C22	0	0	0.000000
+c2fce5aa	C23	1	782	0.005633
+c2fce5aa	C26	1	122	0.000879
+c2fce5aa	N1	1	989	0.007124
+c2fce5aa	N14	0	0	0.000000
+c2fce5aa	P-claim-binders-unintroduced	38	59610	0.429369
+c2fce5aa	P-duplicate-closer	0	0	0.000000
+c2fce5aa	P-duplicate-tag	0	0	0.000000
+c2fce5aa	P-empty-claim	0	0	0.000000
+c2fce5aa	P-missing-subproof	2	4391	0.031628
+c2fce5aa	P-nonprop-suffices	0	0	0.000000
+c2fce5aa	P-opaque-proof	0	0	0.000000
+c2fce5aa	P-overexpanded-setup	0	0	0.000000
+c2fce5aa	P-premature-conclusion	0	0	0.000000
+c2fce5aa	P-second-without-first	1	725	0.005222
+c2fce5aa	P-sufficiency-wall	1	417	0.003004
+c2fce5aa	R2	0	0	0.000000
+c2fce5aa	R3	0	0	0.000000
+c2fce5aa	UNION	331	382571	2.755650
+c2fce5aa	TOTAL	8778	13883149	100.000000
+c2fce5aa	COVERAGE	-	29/39 open-or-unknown classes	lower-bound
