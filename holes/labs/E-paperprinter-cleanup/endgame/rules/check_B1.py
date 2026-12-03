@@ -536,6 +536,10 @@ def _bound_tokens(seg, rx):
         bound |= toks(sub[:r.start()] if r else sub)
     for m in re.finditer(r"(?:\\left)?\\\{\s*(.*?)(\\mid|\\in|:|\|)", seg):
         bound |= toks(m.group(1))
+    # CHK-B11-notation-misreads (claude-22, pack 82): the printer's image set-builder (Set.image f E):
+    # \{ f(x) \mid x \in E \} binds the names between \mid and \in
+    for m in re.finditer(r"(?:\\left)?\\\{[^{}]*?\\mid\s*([^{}]*?)\s*\\in\b", seg):
+        bound |= toks(m.group(1))
     for inner in _paren_binders(seg):
         for part in _top_split(inner):
             bound |= toks(part.split(":", 1)[0])
@@ -775,6 +779,24 @@ def check(row, const, constants):
             name_disp.setdefault(n, set()).add(x)
     if not disp:
         return []
+    # CHK-B11-notation-misreads (claude-22, pack 82): the printer writes a pair coordinate of a binder whose
+    # reading is subscripted (Prod.fst tx, tx read t_{x}) as the reading with the index appended,
+    # ApmPaperPrinter._proj_sub -> _attach_binder_subscript: t_{x,1}.  That token is a use of tx, not of the
+    # locals t and x.  The coordinate is read as a use of tx, so tx's own scope still decides it (a
+    # t_{x,1} where tx is not introduced is flagged as tx).  A display another local already owns stays its.
+    # (The elaborated constant does not show the projection itself, so it is not a precondition here.)
+    coords = {}   # coordinate display -> the display it is a coordinate of
+    for d, n in _local_displays(const, row.get("module")):
+        if n not in name_disp or "_" not in d:
+            continue
+        for idx in ("1", "2"):
+            try:
+                c = _sub_norm(_BinderReadings._attach_binder_subscript(d, idx))
+            except Exception:
+                continue
+            if c not in disp:
+                disp[c] = n
+                coords[c] = _sub_norm(d)
     alts = sorted(disp, key=len, reverse=True)
     rx = _display_rx(alts)
     bare = _bare_constant_displays(const)
@@ -874,6 +896,8 @@ def check(row, const, constants):
                     continue  # W11-T91: q_k, a variable of this Choose line's family, not the local q
                 if d in in_scope or d in bound or d in typed_here:
                     continue
+                if d in coords and (coords[d] in in_scope or coords[d] in bound or coords[d] in typed_here):
+                    continue  # CHK-B11-notation-misreads: t_{x,1}, a coordinate of t_{x} in scope
                 if any(w.startswith(_WITNESS) and len(w) - 1 > len(d)
                        and seg_clean.startswith(w[1:], t.start())
                        and not seg_clean[t.start() + len(w) - 1:t.start() + len(w)].isalpha()
