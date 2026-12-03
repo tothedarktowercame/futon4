@@ -70,6 +70,23 @@ PAREN_TAG = re.compile(r"\\\) \((\d+)\)")
 STEP = re.compile(r"^(?:\\item )?(?:We have|We claim) \\leanref\{\}\{local:([^}]*)\}")
 LEMMA_REF = re.compile(r"\\leanref\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}\{([^{}]+)\}")
 CASES_REF = re.compile(r"\\leanref\{the cases of (?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}\{([^{}]+)\}")
+# W14-MODFIELD (claude-31, 2026-12-03): "\\leanref{the definition of <reading>}{S}" (render.py
+# _module_structure_definition_citation) names the fields and constructors of the module structure or
+# inductive S.  Which constants those are is decided on the typed table (render's
+# _module_structure_owner: a projection of bvar 0 under lambdas, or a constructor), not on names.
+STRUCT_DEF_REF = re.compile(r"\\leanref\{the definition of (?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}\{([^{}]+)\}")
+
+
+def _structure_owner(name, mod_consts):
+    """The module structure/inductive whose field or constructor `name` is, by the renderer's own
+    typed test; "" when the renderer has no such test (heads before mfuton 9296f14d6), which
+    excuses nothing and so checks exactly as before."""
+    from types import SimpleNamespace
+    from mfuton.lean.blueprint_render.paper_proof_walk import render as _render
+    owner_of = getattr(_render, "_module_structure_owner", None)
+    if owner_of is None:
+        return ""
+    return owner_of(name, SimpleNamespace(_const_table=mod_consts or {})) or ""
 AUX_LEMMA = _uses_AUX_LEMMA
 #: proof constants that transport, unfold or assemble, not reasons of their own
 PLUMBING = {"Eq.mpr", "Eq.mp", "id", "congrArg", "congrFun", "congr", "Eq.refl", "rfl", "Eq.trans",
@@ -834,8 +851,10 @@ def check(row, const, constants):
             if not (ns & nums) and STATEMENTS.get(loc) not in restated:
                 found.append((f"uses ({min(ns, key=int)})={loc}, not cited", "fact", (frozenset(ns), loc)))
         via_cited = set().union(*[unanchored_named.get(n, set()) for n in nums]) if nums else set()
+        structures = set(STRUCT_DEF_REF.findall(text))
         missing = [c for c in sorted(_module_lemmas(consts, mod_consts, decl))
-                   if c not in named and c not in via_cited and not _definition_lemma(c, defined)]
+                   if c not in named and c not in via_cited and not _definition_lemma(c, defined)
+                   and not (structures and _structure_owner(c, mod_consts) in structures)]
         # "Lemma k" printed without its \\leanref (inside a row's \\text): the page numbers lemmas per
         # record, so k cannot be resolved here; each such number may stand for one used module lemma.
         plain = set(re.findall(r"(?<!\\leanref\{)Lemma (\d+)(?!\}\{)", text)) - set(
