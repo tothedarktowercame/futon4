@@ -668,6 +668,95 @@ def _repeated_citations(lines):
     return out
 
 
+
+# W14-R1INL (claude-28, 2026-12-03): a step whose `have` the elaborator inlined.  The page anchors it
+# ("We claim \\leanref{}{local:<decl>:hl}...") and the walk has a visible Step for it, but the
+# elaborated value binds no letE / letFun called so (a98J03: hl's proof is the argument of
+# Filter.mp_mem under Filter.Tendsto.congr').  `_bindings` then has no reading, the step is unmeasured,
+# and the facts its proof uses were charged to the enclosing step.  The walk Step's proof_term is the
+# raw subterm up to binder names (the walk cleans hygienic names), so that subterm is located on typed
+# data: equal to the Step's proof_term with binder names ignored, and the only such subterm.  It is
+# then the step's value, and the enclosing steps do not enter it (as for an anchored letFun value).
+
+def _alpha_eq(a, b, memo):
+    """a == b, binder names ignored (`binding.name`); compared fields only."""
+    if a is b:
+        return True
+    key = (id(a), id(b))
+    if key in memo:
+        return memo[key]
+    import dataclasses
+    if type(a) is not type(b):
+        out = False
+    elif dataclasses.is_dataclass(a):
+        out = True
+        for f in dataclasses.fields(a):
+            if not f.compare or (f.name == "name" and hasattr(a, "binder_info")):
+                continue
+            if not _alpha_eq(getattr(a, f.name), getattr(b, f.name), memo):
+                out = False
+                break
+    elif isinstance(a, tuple):
+        out = len(a) == len(b) and all(_alpha_eq(u, v, memo) for u, v in zip(a, b))
+    else:
+        out = a == b
+    memo[key] = out
+    return out
+
+
+def _inlined_step_values(walked, value, names_wanted):
+    """name -> [(subterm, binder stack)] for anchored step names the value does not bind: the unique
+    raw subterm alpha-equal to the proof_term of the unique visible walk Step of that name."""
+    if walked is None or not names_wanted:
+        return {}
+    every = walked[0]
+    want = {}
+    for name in names_wanted:
+        sts = [st for st in every if getattr(st, "name", "") == name
+               and getattr(st, "proof_term", None) is not None]
+        terms = {id(st.proof_term): st for st in sts}
+        if len(terms) != 1:
+            continue  # no Step, or several readings: stays unmeasured
+        st = next(iter(terms.values()))
+        if getattr(st, "kind", "") == "silent" or getattr(st, "suppress_output", False):
+            continue  # hidden: its uses stay with the enclosing step
+        want[name] = st.proof_term
+    if not want:
+        return {}
+    found = {n: [] for n in want}
+    seen, work = set(), [(value, ())]
+    while work:
+        x, nm = work.pop()
+        if (id(x), nm) in seen:
+            continue
+        seen.add((id(x), nm))
+        for n, pt in want.items():
+            if getattr(x, "head", None) == getattr(pt, "head", None) and _alpha_eq(x, pt, {}):
+                if all(y is not x for y, _ in found[n]):
+                    found[n].append((x, nm))
+        for child, pushed in _uses.children(x):
+            work.append((child, nm + (pushed,) if pushed is not None else nm))
+    return {n: got for n, got in found.items() if len(got) == 1}
+
+
+def _without(x, targets, root=True):
+    """x with every subterm in `targets` (by id; never x itself) replaced by a plumbing leaf, so the
+    enclosing step's uses skip an inlined step's proof."""
+    if not root and id(x) in targets:
+        import dataclasses
+        return dataclasses.replace(x, head="True.intro", arguments=(), function=None, binding=None,
+                                   literal=None, metadata=None, projection=None, bound_index=None,
+                                   universe_levels=(), argument_binder_infos=())
+    args = getattr(x, "arguments", ()) or ()
+    fn = getattr(x, "function", None)
+    new_args = tuple(_without(a, targets, False) for a in args)
+    new_fn = _without(fn, targets, False) if fn is not None else None
+    if all(u is v for u, v in zip(new_args, args)) and new_fn is fn:
+        return x
+    import dataclasses
+    return dataclasses.replace(x, arguments=new_args, function=new_fn)
+
+
 def check(row, const, constants):
     proof = row.get("proof") or ""
     if not proof.strip():
@@ -717,10 +806,21 @@ def check(row, const, constants):
         i += 1
     hits, unmeasured = [], []
     pending = []  # (name, is_main, cands, anchor, reason, kind, arg)
+    # W14-R1INL: anchored steps the value does not bind, located by their walk Step's proof_term
+    unbound = [n for n, _i, _e in steps if not binds.get(n) and n in _ANCHORED_ONCE[0]]
+    inlined = _inlined_step_values(_walk_steps(row, constants), value, unbound) if unbound else {}
+    if inlined and {n for n, _i, _e in steps if not binds.get(n)} - set(inlined):
+        # a step of the page the value does not bind stays unlocated (anchored more than once, or
+        # no unique subterm); it may sit inside a located one, whose uses would then include its
+        # proof (m93J02: e_u around two e_s).  Measure no inlined step.
+        inlined = {}
+    skip = {id(v) for got in inlined.values() for v, _nm in got}
 
     def judge(name, cands, zone_lines, anchor, bare_line=None, is_main=False):
         text = "\n".join(zone_lines)
         nums, named, defined = _cited(text)
+        if skip:
+            cands = [(_without(v, skip), nm) for v, nm in cands]
         per = [_expanded(v, nm, binds, shown) for v, nm in cands]
         # a fact counts as used when every reading of the binder uses it (shadowed names: all)
         locs = set.intersection(*[l for l, _c in per]) if per else set()
@@ -775,7 +875,7 @@ def check(row, const, constants):
             pending.append((name, is_main, cands, anchor, f"step {name}: {text}", kind, arg))
 
     for name, i, end in steps:
-        cands = binds.get(name)
+        cands = binds.get(name) or inlined.get(name)
         if not cands:
             unmeasured.append(f"step {name}: binder not in typed value")
             continue
