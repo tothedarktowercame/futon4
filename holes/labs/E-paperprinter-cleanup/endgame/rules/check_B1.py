@@ -854,7 +854,10 @@ def check(row, const, constants):
         typed_here = set(sentence_binders.get(_sentence_key(s), ()))
         for nm in intro_names:
             typed_here |= intro_domain_binders.get(nm, set())
-        for seg in segs:
+        # CHK-B11-gapmark-reflag (claude-22, pack 82): the printer already marked this line's B1.1 fallback
+        # with \grammargap{B1.1}; the gap keeps the page unclean, so a use flag here counts it twice.
+        # The line still introduces what it introduces (scopes below)
+        for seg in (() if "\\grammargap{B1.1}" in raw else segs):
             seg_clean = seg.replace("\x00", " ")
             bound = _bound_tokens(seg_clean, rx)
             arms = _case_arms(seg_clean, rx) if "\\begin{cases}" in seg_clean else ()
