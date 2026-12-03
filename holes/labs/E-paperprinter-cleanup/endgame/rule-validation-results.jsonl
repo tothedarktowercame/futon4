@@ -5420,3 +5420,238 @@
 {"expect": "clean", "head": "9e398cba", "id": "d2-5f-numbered-row-merged", "ok": true, "rule": "D2", "why": "clean"}
 {"expect": "clean", "head": "9e398cba", "id": "b1-bydef-subscripted-parameter", "ok": true, "rule": "B1", "why": "clean"}
 {"expect": "flag", "head": "9e398cba", "id": "b1-bydef-subscript-does-not-escape", "ok": true, "rule": "B1", "why": "uses o_X (local oX) with no introduction in scope, origin: statement, walk: step"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-typed-integral-binder", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-typed-formula-binder", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-typed-binder-does-not-escape", "ok": true, "rule": "B1", "why": "uses t (local t) with no introduction in scope, origin: lambda, walk: no-step"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-statement-binder", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-define-removed", "ok": true, "rule": "B1", "why": "uses R (local R) with no introduction in scope, origin: let, walk: step"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-good", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-obtain-witness-removed", "ok": true, "rule": "B1", "why": "uses z (local z) with no introduction in scope, origin: obtain, walk: step"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-t96j04-unnamed-w", "ok": false, "rule": "B1", "why": "not flagged"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-c17-seqsplit", "ok": true, "rule": "V1", "why": "raw name: \\seqsplit marker (the printer's unruled-name fallback) on the page"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-q308-toLin", "ok": true, "rule": "V1", "why": "raw name: Matrix.toLin has no reading in the printer and prints as its Lean name"}
+{"expect": "clean", "head": "82218d1a", "id": "v1-b94-good", "ok": true, "rule": "V1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-c13-name", "ok": true, "rule": "V1", "why": "raw name: T96J02PresentedGroup has no reading in the printer and prints as its Lean name"}
+{"expect": "clean", "head": "82218d1a", "id": "v1-t96-good", "ok": true, "rule": "V1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-c7-dotted", "ok": true, "rule": "V1", "why": "raw name: HilbertBasis.repr (a constant of the term or tagged on the page) printed verbatim as its dotted Lean name"}
+{"expect": "clean", "head": "82218d1a", "id": "v1-m05-good", "ok": true, "rule": "V1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-rawapp-head", "ok": true, "rule": "V1", "why": "name words: t96J02_cut_l1 has no reading in the printer and prints as its identifier cut into words"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-c7-head", "ok": true, "rule": "V1", "why": "raw name: APMM02A03Plane has no reading in the printer and prints as its Lean name"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-isc2-head", "ok": true, "rule": "V1", "why": "name words: apm_t98a04_submersion_aux_affine_isManifold_aux_transition10_aux_toC has no reading in the printer and prints as its identifier cut into words"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-mine-nat-raw", "ok": true, "rule": "V1", "why": "raw name: Nat has the reading \\mathbb{N} but prints as its Lean name"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-c10-xx", "ok": true, "rule": "B3", "why": "formula binds x and also shows another object (Classical.choose) as x"}
+{"expect": "clean", "head": "82218d1a", "id": "b3-c10-good", "ok": true, "rule": "B3", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-duptag", "ok": true, "rule": "B3", "why": "tag (8) names two facts"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-shadow-y-head", "ok": true, "rule": "B3", "why": "two binders printed as y in overlapping scopes (y, y)"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-unfold-f-head", "ok": true, "rule": "B3", "why": "value of f printed where f stands ((D))"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-unfold-j-head", "ok": true, "rule": "B3", "why": "value of j printed where j stands ((\\operatorname{ord}(\\sum_{n \\geq 0} a(n)X^n) \\text{ as a nat)"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-unfold-R", "ok": true, "rule": "B3", "why": "value of R printed where R stands (n + \\frac{1}{2})"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-two-obtain-c-head", "ok": true, "rule": "B3", "why": "two binders printed as c in overlapping scopes (c, c)"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-redefined-K-head", "ok": true, "rule": "B3", "why": "two binders printed as K in overlapping scopes (K, K)"}
+{"expect": "clean", "head": "82218d1a", "id": "b3-precedence-good", "ok": true, "rule": "B3", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-mine-tag-reused", "ok": true, "rule": "B3", "why": "tag (3) names two facts"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-n1-empty-row", "ok": true, "rule": "R1", "why": "step hr: row with an empty reason"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-q308-t98j06-empty-row", "ok": true, "rule": "R1", "why": "step j06_det_core: row with an empty reason"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-empty-chain-reason", "ok": true, "rule": "R1", "why": "step tensorMulRepresentation_finrank_ker_of_finrank_eq: uses (1)=hfin, not cited, walk: not-premise"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-c20-merged-rows", "ok": true, "rule": "R1", "why": "step apm_m02J04_sqrt_div_parameter: uses (3)=heq, not cited, walk: not-premise"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-n6-congrarg-row-edit", "ok": true, "rule": "R1", "why": "step apm_m02J04_sqrt_div_parameter: uses (3)=heq, not cited, walk: not-premise"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-n6-congrarg-row-head", "ok": true, "rule": "R1", "why": "step lower_ne_pole: uses (4)=hc, not cited, walk: not-premise"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-c21-library-lemma", "ok": true, "rule": "R1", "why": "step hparts: 'a library lemma' names no lemma"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-c21-module-lemma-unnamed", "ok": true, "rule": "R1", "why": "step hparts: uses module lemma ApmCanaries.A01A10.damped_fresnel_integration_by_parts, not named, position: head, walk: premise"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-plain-lemma-dropped", "ok": true, "rule": "R1", "why": "step tensorMulRepresentation_finrank_ker_of_finrank_eq: uses module lemma tensorMulRepresentation_finrank_ker, not named, position: inner, walk: not-premise"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-unnamed-library-edit", "ok": true, "rule": "R1", "why": "step hper: no reason; its proof is ConstructionTargets.CotangentLocal.cot_pi_add_int, position: head, walk: premise"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-unnamed-library-head", "ok": true, "rule": "R1", "why": "step hs: no reason; its proof is Real.sqrt_pos_of_pos, position: head, walk: premise"}
+{"expect": "clean", "head": "82218d1a", "id": "r1-good-tensormul", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-head-side-condition", "ok": true, "rule": "R1", "why": "step heq: uses (1)=hc, not cited, walk: premise, listed: other"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-head-fieldsimp-side-condition", "ok": false, "rule": "R1", "why": "not flagged"}
+{"expect": "clean", "head": "82218d1a", "id": "r1-good-outer-calibration", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "r1-good-a97j06", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "r1-good-modified", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "r1-good-a99j04", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "r1-root-calculation-good", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-root-calculation-citation-removed", "ok": true, "rule": "R1", "why": "step apm_a94J06_integrand_eq_rational: uses (1)=hζ, not cited, walk: premise"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-mine-wrong-tag", "ok": true, "rule": "R1", "why": "step hs: uses (2)=hy0, not cited, walk: not-premise"}
+{"expect": "flag", "head": "82218d1a", "id": "b2-unused-define-q308", "ok": true, "rule": "B2", "why": "B2-unused-define: Define leftMap (\\iota_{*}) is not used on the page after it"}
+{"expect": "flag", "head": "82218d1a", "id": "b2-unused-define-built", "ok": true, "rule": "B2", "why": "B2-unused-define: Define R (\\tilde{R}) is not used on the page after it"}
+{"expect": "flag", "head": "82218d1a", "id": "b2-restated-built", "ok": true, "rule": "B2", "why": "B2-restated: Define R restated (same definition still in scope)"}
+{"expect": "flag", "head": "82218d1a", "id": "b2-restated-v-657", "ok": true, "rule": "B2", "why": "B2-restated: Define V restated (same definition still in scope)"}
+{"expect": "flag", "head": "82218d1a", "id": "b2-alias-head", "ok": true, "rule": "B2", "why": "B2-alias: Define cg names a local already named (its let value is a variable)"}
+{"expect": "flag", "head": "82218d1a", "id": "b2-dead-let-head", "ok": true, "rule": "B2", "why": "B2-dead-let: Define T is never used (no let body refers to it)"}
+{"expect": "flag", "head": "82218d1a", "id": "b2-dead-fact-head", "ok": false, "rule": "B2", "why": "not flagged"}
+{"expect": "clean", "head": "82218d1a", "id": "b2-good-define-used", "ok": true, "rule": "B2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "b2-good-sibling-defines", "ok": true, "rule": "B2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "b2-good-same-line-use", "ok": true, "rule": "B2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b2-mine-restated-z", "ok": true, "rule": "B2", "why": "B2-restated: Define z restated (same definition still in scope)"}
+{"as": "already-edited", "expect": "flag", "head": "82218d1a", "id": "d2-empty-claim", "ok": false, "rule": "D2", "why": "not flagged"}
+{"as": "already-edited", "expect": "flag", "head": "82218d1a", "id": "d2-missing-subproof", "ok": false, "rule": "D2", "why": "not flagged"}
+{"as": "already-edited", "expect": "flag", "head": "82218d1a", "id": "d2-opaque-proof", "ok": false, "rule": "D2", "why": "not flagged"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-missing-closer", "ok": false, "rule": "D2", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-duplicate-closer", "ok": false, "rule": "D2", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-C3-conclusion-twice", "ok": false, "rule": "D2", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-N5-claim-twice", "ok": true, "rule": "D2", "why": "closed twice on the page: the block of let hf_inj repeats its closing sentence"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-premature-conclusion", "ok": false, "rule": "D2", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-empty-sentence", "ok": true, "rule": "D2", "why": "empty sentence: an item with no text"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-closer-then-suffices", "ok": false, "rule": "D2", "why": "not flagged"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-q308-stale-goal", "ok": true, "rule": "D2", "why": "stale goal: the block of let hf_inj opens with intro Steps and its closer restates the claim, not the goal left by them"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-missing-closer-witness", "ok": true, "rule": "D2", "why": "missing closer: the block of part (unnamed) ends on a witness Step (-), its goal is never stated"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-good-1", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-good-2", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-good-3", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-good-4", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-sufficiency-end-root", "ok": true, "rule": "D2", "why": "sufficiency end (unprinted-theorem): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-sufficiency-end-page", "ok": true, "rule": "D2", "why": "sufficiency end on the page: the proof's last reduction has a reason in the walk but the page ends on It suffices to show … without it"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-good-sufficiency", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-good-5", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-mine-hdvd-closer-dropped", "ok": false, "rule": "D2", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "d1-swf-putback", "ok": true, "rule": "D1", "why": "second without first: part 2 prints its ordinal, part 1 does not"}
+{"expect": "clean", "head": "82218d1a", "id": "d1-swf-good", "ok": true, "rule": "D1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d1-nonprop-putback", "ok": true, "rule": "D1", "why": "sufficiency target is not a proposition: \\leanref{\\operatorname{dist}(u, 0)}{Dist.dist}"}
+{"expect": "clean", "head": "82218d1a", "id": "d1-nonprop-good", "ok": true, "rule": "D1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d1-n4-putback", "ok": true, "rule": "D1", "why": "calculation with no statement of its goal (let)"}
+{"expect": "clean", "head": "82218d1a", "id": "d1-n4-good", "ok": true, "rule": "D1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d1-n14-head", "ok": true, "rule": "D1", "why": "calculation with no statement of its goal (part)"}
+{"expect": "flag", "head": "82218d1a", "id": "d1-mine-first-dropped", "ok": true, "rule": "D1", "why": "second without first: part 2 prints its ordinal, part 1 does not"}
+{"expect": "flag", "head": "82218d1a", "id": "d3-c1-split-or-as-cases-on", "ok": true, "rule": "D3", "why": "split: an Or split (Or.casesOn/elim) is presented as 'distinguish cases on' its disjunction, not by its alternatives"}
+{"expect": "clean", "head": "82218d1a", "id": "d3-c1-good", "ok": true, "rule": "D3", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d3-c9-wrong-alternative", "ok": true, "rule": "D3", "why": "alternative: the page says alternative 3 holds 1 time(s); the term selects alternative 3 0 time(s) (typed selections: {1: 1, 2: 1})"}
+{"expect": "clean", "head": "82218d1a", "id": "d3-c9-good", "ok": true, "rule": "D3", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d3-r3-supposition-removed", "ok": true, "rule": "D3", "why": "supposition: proof by contradiction on 'h' is never stated (its binder is not introduced on the page; its argument is printed: h1, hz)"}
+{"expect": "clean", "head": "82218d1a", "id": "d3-r3-good", "ok": true, "rule": "D3", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d3-r2-omega-as-contradiction", "ok": false, "rule": "D3", "why": "STALE: find occurs 0 times"}
+{"expect": "clean", "head": "82218d1a", "id": "d3-r2-good-omega", "ok": true, "rule": "D3", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "d3-r2-good-author-by-contra", "ok": true, "rule": "D3", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d3-c22-self-comparison-goal", "ok": true, "rule": "D3", "why": "self-comparison: a numeral compared strictly with itself is printed as a row/goal instead of as the contradiction"}
+{"expect": "clean", "head": "82218d1a", "id": "d3-c22-good", "ok": true, "rule": "D3", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d3-mine-alt-swapped", "ok": true, "rule": "D3", "why": "alternative: the page says alternative 1 holds 1 time(s); the term selects alternative 1 0 time(s) (typed selections: {2: 1})"}
+{"expect": "clean", "head": "82218d1a", "id": "d3-good-b99a01-shared", "ok": true, "rule": "D3", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-c4-row-repeated", "ok": true, "rule": "D4", "why": "repeated row: align row 5 repeats row 4 (the term has this row once): ( - 1)^{3} \\cdot ( - 1)"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-n2-rows-swapped", "ok": true, "rule": "D4", "why": "row out of order: align row 3 is reached in the term only through a row printed after it: ( - 1)^{3} \\cdot ( - 1)"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-lost-row-deleted", "ok": true, "rule": "D4", "why": "lost row: between align rows 1 and 2 the term has a step 'since \\(\\omega =  - p_{C}\\)' the page does not print"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-reason-removed", "ok": true, "rule": "D4", "why": "row without a reason: align row 4 prints no reason; its typed row has 'since \\(p_{C}^{3} =  - 1\\)'"}
+{"expect": "clean", "head": "82218d1a", "id": "d4-calc-good", "ok": true, "rule": "D4", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-suffices-target-twice", "ok": true, "rule": "D4", "why": "repeated row: It suffices to show row 2 repeats row 1 (the term has this row once): \\mu_{1}|_{(0, 1)^{c}} \\perp \\mu_{1}|_{(0, 1)}"}
+{"expect": "clean", "head": "82218d1a", "id": "d4-suffices-good", "ok": true, "rule": "D4", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-parallel-head", "ok": true, "rule": "D4", "why": "parallel steps: 3 consecutive facts each restate (4) alone; one step printed as 3"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-n2-row-from-another-chain", "ok": false, "rule": "D4", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-restate-head-m98a05", "ok": false, "rule": "D4", "why": "not flagged"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-restate-put-back", "ok": true, "rule": "D4", "why": "restate: a printed fact the walk has no step for, directly after the fact it re-reads: \\operatorname{kernel} \\text{ is integrable on the boundary of the rectangle with"}
+{"expect": "flag", "head": "82218d1a", "id": "d4-mine-cited-row-deleted", "ok": true, "rule": "D4", "why": "lost row: between align rows 2 and 3 the term has a step 'by (1)' the page does not print"}
+{"expect": "clean", "head": "82218d1a", "id": "d1-first-paragraph-good", "ok": true, "rule": "D1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "split-r1-dropped-premise", "ok": false, "rule": "R1", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "split-r1-library-head-position", "ok": true, "rule": "R1", "why": "step hs: no reason; its proof is Real.sqrt_pos_of_pos, position: head, walk: premise"}
+{"expect": "flag", "head": "82218d1a", "id": "split-r1-closer-lemma-head", "ok": true, "rule": "R1", "why": "step cut_lt_succ: uses module lemma ApmCanaries.A02J07.PiecewiseSmoothSlitPath.cut_mono, not named, position: head, walk: premise"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-intro-let-removed", "ok": true, "rule": "B1", "why": "uses \\xi (local ξ) with no introduction in scope, origin: lambda, walk: step"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-obtain-witness-removed-axis", "ok": true, "rule": "B1", "why": "uses z (local z) with no introduction in scope, origin: obtain, walk: step"}
+{"expect": "flag", "head": "82218d1a", "id": "chk-r1z-part-no-block", "ok": true, "rule": "R1", "why": "step ?: uses (6)=hx, not cited, walk: premise, listed: part with no block"}
+{"expect": "flag", "head": "82218d1a", "id": "chk-r1z-rewrite-fact", "ok": true, "rule": "R1", "why": "step hh: uses (1)=h₂, not cited, walk: premise, listed: rewrite fact"}
+{"expect": "flag", "head": "82218d1a", "id": "chk-r1z-heading-block", "ok": true, "rule": "R1", "why": "step ?: uses (5)=hx0, not cited, walk: premise, listed: heading with a block"}
+{"expect": "flag", "head": "82218d1a", "id": "chk-r1z-aux-closer", "ok": false, "rule": "R1", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-named-citation-head", "ok": true, "rule": "V1", "why": "named citation: Fin.isLt is cited by its Lean name (library lemma, reading deferred)"}
+{"expect": "flag", "head": "82218d1a", "id": "v1-named-citation-unwrapped", "ok": true, "rule": "V1", "why": "raw name: Fin.isLt has no reading in the printer and prints as its Lean name"}
+{"expect": "flag", "head": "82218d1a", "id": "r2-221-shown-rewrite", "ok": true, "rule": "R2", "why": "'this is (5)' but the value of hga rewrites with tagged hp0, hpw"}
+{"expect": "flag", "head": "82218d1a", "id": "r2-221-module-lemma", "ok": false, "rule": "R2", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "r2-221-linarith", "ok": true, "rule": "R2", "why": "'this is (13)' but the value of hre is not (13)=habs (its head is not a local fact; also rests on hnorm)"}
+{"expect": "clean", "head": "82218d1a", "id": "r2-221-data-witness", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "r1z-stale-pass", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b3-hyg-twin-real-clash", "ok": true, "rule": "B3", "why": "two binders printed as g in overlapping scopes (g, h)"}
+{"expect": "clean", "head": "82218d1a", "id": "b3-hyg-twin-good", "ok": true, "rule": "B3", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-reduction-closed-by-reading-tendsto", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-reduction-reading-line-removed-tendsto", "ok": true, "rule": "D2", "why": "sufficiency end (unprinted-theorem): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-reduction-closed-by-reading-majorant", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-reduction-reading-line-removed-majorant", "ok": true, "rule": "D2", "why": "sufficiency end (local-fact): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-reading-vars-clean", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-reading-vars-edited", "ok": true, "rule": "B1", "why": "uses b (local b) with no introduction in scope, origin: lambda, walk: no-step"}
+{"expect": "clean", "head": "82218d1a", "id": "r1prem-restated-unnamed-clean", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r1prem-since-unlisted-flag", "ok": true, "rule": "R1", "why": "step hq: uses (3)=hδ, not cited, walk: premise, listed: other"}
+{"expect": "clean", "head": "82218d1a", "id": "r1prem-restated-reused-name-clean", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-repeated-citation-flag", "ok": false, "rule": "R1", "why": "STALE: find occurs 0 times"}
+{"expect": "flag", "head": "82218d1a", "id": "b28-goal-reread-flag", "ok": false, "rule": "D4", "why": "not flagged"}
+{"expect": "clean", "head": "82218d1a", "id": "r1-reduced-fact-cites-for-claim", "ok": true, "rule": "R1", "why": "clean"}
+{"as": "already-edited", "expect": "flag", "head": "82218d1a", "id": "r1-reduced-fact-without-citation", "ok": false, "rule": "R1", "why": "not flagged"}
+{"expect": "clean", "head": "82218d1a", "id": "r1-good-simp-chain-under-funext", "ok": true, "rule": "R1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r1-bare-simp-under-funext", "ok": true, "rule": "R1", "why": "step h₁: no reason; its proof is funext, position: head, walk: premise"}
+{"expect": "clean", "head": "82218d1a", "id": "b34fact-binder-absent-clean", "ok": true, "rule": "B3", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "b34fact-no-same-head-clean", "ok": true, "rule": "B3", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "b34fact-other-structure-clean", "ok": true, "rule": "B3", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b34fact-hanti-still-flags", "ok": true, "rule": "B3", "why": "value of cNN printed where cNN stands (c^{-1})"}
+{"expect": "flag", "head": "82218d1a", "id": "b4-define-literal-a97j06", "ok": true, "rule": "B4", "why": "B4-literal: Define γ names a literal (its let value is a numeral, or a cast or constructor of one)"}
+{"expect": "flag", "head": "82218d1a", "id": "b4-define-literal-m94j05", "ok": true, "rule": "B4", "why": "B4-literal: Define u0 names a literal (its let value is a numeral, or a cast or constructor of one)"}
+{"expect": "flag", "head": "82218d1a", "id": "b4-define-variable-head-m93j02", "ok": true, "rule": "B4", "why": "B4-variable: Define p0 names a variable already in scope (its let value is a cast or constructor of one)"}
+{"expect": "clean", "head": "82218d1a", "id": "b4-gap-stands-a97j06", "ok": true, "rule": "B4", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "b4-new-object-aunk03", "ok": true, "rule": "B4", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "b4-new-object-a97j06-fourier", "ok": true, "rule": "B4", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "t1-scope-bad", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
+{"expect": "flag", "head": "82218d1a", "id": "t1-sum-factor-bad", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
+{"expect": "flag", "head": "82218d1a", "id": "t1-grouping-bad", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
+{"expect": "flag", "head": "82218d1a", "id": "t1-sign-bad", "ok": true, "rule": "T1", "why": "a minus sign directly before a negation without parentheses"}
+{"expect": "flag", "head": "82218d1a", "id": "t1-power-bad", "ok": true, "rule": "T1", "why": "a pointwise power applied to an argument is printed with exponent '0'; the term's exponent is '3'"}
+{"expect": "clean", "head": "82218d1a", "id": "t1-sum-factor-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "t1-sum-paren-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "t1-sum-paren-good-2", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "t1-sum-product-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "t1-sum-product-good-2", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r2-cite-unused", "ok": true, "rule": "R2", "why": "cites (2)=hpq, which the value of hq0 does not use"}
+{"expect": "clean", "head": "82218d1a", "id": "r2-cite-good", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r2-lemma-unmentioned", "ok": true, "rule": "R2", "why": "cites Lemma ApmCanaries.A94J08.norm_quadraticQuotient_le, which the value of hf1 does not mention"}
+{"expect": "flag", "head": "82218d1a", "id": "r2-definition-other-lemma", "ok": true, "rule": "R2", "why": "'by definition of ApmCanaries.A94J08.quadraticQuotient' but the value of hf1 uses ApmCanaries.A94J08.nonzero_of_lower_bound, one_ne_zero"}
+{"expect": "clean", "head": "82218d1a", "id": "r2-lemma-good", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "r2-definition-good", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r2-this-is-multi-unused", "ok": true, "rule": "R2", "why": "'this is (6, 10)' but the value of hw' does not use hle"}
+{"expect": "clean", "head": "82218d1a", "id": "r2-this-is-multi-good", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "r2-def-transposition", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "r2-def-distance-symmetry", "ok": true, "rule": "R2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r2-def-inverse-uses-lemmas", "ok": true, "rule": "R2", "why": "'by definition of (unnamed)' but the value of hu uses inv_le_one₀, le_of_lt, norm_inv, norm_pos_iff"}
+{"expect": "flag", "head": "82218d1a", "id": "t1-function-operand-bad", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
+{"expect": "flag", "head": "82218d1a", "id": "t1-function-operand-bad-2", "ok": true, "rule": "T1", "why": "read by ordinary precedence, the printed formula is a different expression than the term"}
+{"expect": "clean", "head": "82218d1a", "id": "t1-sup-function-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "l1b-fact-before-argument", "ok": true, "rule": "L1", "why": "L1b: a fact is printed before the inline proof of an argument it depends on"}
+{"expect": "flag", "head": "82218d1a", "id": "l1c-argument-reduction", "ok": false, "rule": "L1", "why": "not flagged"}
+{"expect": "clean", "head": "82218d1a", "id": "l1-good-argument-display", "ok": false, "rule": "L1", "why": "unmeasured: census render took 2.121 s > 2.0 s re-walk cap"}
+{"expect": "flag", "head": "82218d1a", "id": "l1c-outside-goal", "ok": true, "rule": "L1", "why": "L1c: the sentence's rewrite belongs to a goal outside its step's goal"}
+{"expect": "clean", "head": "82218d1a", "id": "l1-good-suffices-align", "ok": true, "rule": "L1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "l1-good-shape-b", "ok": true, "rule": "L1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "l1-calc-argument-is-step-own", "ok": true, "rule": "L1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "l1-calc-argument-after-suffices", "ok": false, "rule": "L1", "why": "unmeasured: census render took 2.635 s > 2.0 s re-walk cap"}
+{"expect": "flag", "head": "82218d1a", "id": "t2-have-x0", "ok": true, "rule": "T2", "why": "have hrange: x/0"}
+{"expect": "flag", "head": "82218d1a", "id": "t2-statement-x0", "ok": true, "rule": "T2", "why": "statement: x/0"}
+{"expect": "flag", "head": "82218d1a", "id": "t2-proof-div-zero", "ok": true, "rule": "T2", "why": "proof: uses div_zero (a / 0 = 0)"}
+{"expect": "flag", "head": "82218d1a", "id": "t2-have-inv-zero", "ok": true, "rule": "T2", "why": "have hfun: uses inv_zero (0⁻¹ = 0)"}
+{"expect": "flag", "head": "82218d1a", "id": "t2-have-log-zero", "ok": true, "rule": "T2", "why": "have hfun: uses Real.log_zero (log 0 = 0)"}
+{"expect": "flag", "head": "82218d1a", "id": "t2-proof-sqrt-nonpos", "ok": true, "rule": "T2", "why": "proof: uses Real.sqrt_eq_zero' (√x = 0 ↔ x ≤ 0)"}
+{"expect": "flag", "head": "82218d1a", "id": "t2-statement-nat-sub", "ok": true, "rule": "T2", "why": "statement: ℕ subtraction 0 - 1"}
+{"expect": "flag", "head": "82218d1a", "id": "t2-have-div-eq-zero-iff", "ok": true, "rule": "T2", "why": "have hc: uses div_eq_zero_iff (a / b = 0 ↔ a = 0 ∨ b = 0: the b = 0 disjunct is the convention)"}
+{"expect": "clean", "head": "82218d1a", "id": "t2-good-case-split-guard", "ok": true, "rule": "T2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "t2-good-positive-hypothesis", "ok": true, "rule": "T2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-used-after-scope-closes", "ok": true, "rule": "B1", "why": "uses x (local x) with no introduction in scope, origin: obtain, walk: step"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-reduction-strips-quantifier", "ok": true, "rule": "B1", "why": "uses a (local a) with no introduction in scope, origin: lambda, walk: step"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-used-before-obtain", "ok": true, "rule": "B1", "why": "uses w (local w) with no introduction in scope, origin: obtain, walk: step"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-never-introduced", "ok": true, "rule": "B1", "why": "uses B (local B) with no introduction in scope, origin: lambda, walk: no-step"}
+{"expect": "clean", "head": "82218d1a", "id": "t2-ae-null-good", "ok": true, "rule": "T2", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "t2-non-ae-still-bad", "ok": true, "rule": "T2", "why": "have hf0: x/0"}
+{"expect": "clean", "head": "82218d1a", "id": "t1-located-foreign-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "t1-located-link-target-good", "ok": true, "rule": "T1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5d1-ordering", "ok": true, "rule": "D2", "why": "sufficiency end (ordering): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5d2-reflexivity", "ok": true, "rule": "D2", "why": "sufficiency end (reflexivity): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5d3-local-fact", "ok": true, "rule": "D2", "why": "sufficiency end (local-fact): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5d4-unprinted-theorem", "ok": true, "rule": "D2", "why": "sufficiency end (unprinted-theorem): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5d5-transitivity", "ok": true, "rule": "D2", "why": "sufficiency end (transitivity): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5d6-eliminator", "ok": true, "rule": "D2", "why": "sufficiency end (eliminator): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5d7-instance", "ok": true, "rule": "D2", "why": "sufficiency end (instance): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5e-earlier-fact", "ok": true, "rule": "D2", "why": "sufficiency end (earlier-fact): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5a-nonempty-intro", "ok": true, "rule": "D2", "why": "sufficiency end (constructor): the proof ends on a reduction of its goal (It suffices to show …) that nothing closes"}
+{"expect": "flag", "head": "82218d1a", "id": "d2-5f-dropped-row", "ok": false, "rule": "D2", "why": "not flagged"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-5f-row-kept-control", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-5f-past-the-closer", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "d2-5f-numbered-row-merged", "ok": true, "rule": "D2", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-bydef-subscripted-parameter", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-bydef-subscript-does-not-escape", "ok": true, "rule": "B1", "why": "uses o_X (local oX) with no introduction in scope, origin: statement, walk: step"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-gapmarked-line-not-recounted", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-gapmark-same-use-unmarked-flags", "ok": true, "rule": "B1", "why": "uses n (local n) with no introduction in scope, origin: lambda, walk: step"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-pair-coordinate-of-binder", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-pair-coordinate-unbound-flags", "ok": true, "rule": "B1", "why": "uses t_{x,1} (local tx) with no introduction in scope, origin: lambda, walk: step"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-image-setbuilder-binder", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "b1-image-setbuilder-outside-flags", "ok": true, "rule": "B1", "why": "uses x (local x) with no introduction in scope, origin: obtain, walk: step"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-continuousmap-notation-head", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "clean", "head": "82218d1a", "id": "b1-hypothesis-subscript-in-formula", "ok": true, "rule": "B1", "why": "clean"}
+{"expect": "flag", "head": "82218d1a", "id": "r2-nested-connective-citation", "ok": false, "rule": "R2", "why": "not flagged"}
+{"expect": "clean", "head": "82218d1a", "id": "r2-plain-citation-reading-clean", "ok": false, "rule": "R2", "why": "STALE: find occurs 0 times"}
