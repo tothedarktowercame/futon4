@@ -205,6 +205,88 @@ def _sub_norm(t):
     return re.sub(r"_\{([A-Za-z0-9])\}", r"_\1", t)
 
 
+def _wrapped_displays(displays):
+    """Local displays that contain a wrapper command, longest first."""
+    return sorted((d for d in displays if any(w + "{" in d for w in _WRAPS)), key=len, reverse=True)
+
+
+def _balanced(t):
+    depth = 0
+    for k, ch in enumerate(t):
+        if ch in "{}" and (k == 0 or t[k - 1] != "\\"):
+            depth += 1 if ch == "{" else -1
+            if depth < 0:
+                return False
+    return depth == 0
+
+
+_PRINTER = None
+_HEADS = {}
+_PLACEHOLDER = "\\leanref{\\text{\\seqsplit{\u00a7"
+_HEAD_ARITIES = range(0, 5)
+
+
+_NAMED_GROUP = re.compile(r"\\(?:text|operatorname|mathrm|mathbb|mathcal|mathfrak|mathit|mathsf|mathbf|seqsplit)\{[^{}]*\}")
+
+
+def _head_names(t):
+    """Single-letter names printed in t (outside command names and wrapped words)."""
+    t = re.sub(r"\\[A-Za-z]+", " ", _NAMED_GROUP.sub(" ", t))
+    return set(re.findall(r"(?<![A-Za-z])[A-Za-z](?![A-Za-z])", t))
+
+
+def _printed_heads(const_name):
+    """W14-CHKMISC: the fixed text the printer prints before the first argument of `const_name`.
+
+    Typed source: the APM printer is run on the constant applied to 0..4 placeholder constants; where
+    it prints the whole application inside the constant's own \\leanref{..}{const_name} (its notation,
+    not the generic name fallback), the text before the first placeholder is the head.  A head that is
+    empty, not brace-balanced, or the fallback is not kept.  Any failure gives no heads (the line is
+    then read as before)."""
+    global _PRINTER
+    if const_name in _HEADS:
+        return _HEADS[const_name]
+    heads = set()
+    try:
+        if _PRINTER is None:
+            from mfuton.lean.blueprint_render.paper_walk import ApmPaperPrinter
+            _BinderReadings("")  # loads the display layer once
+            _PRINTER = ApmPaperPrinter(macro_layer=_BinderReadings._layer) if _BinderReadings._layer else False
+        if _PRINTER:
+            from mfuton.lean.ast.lean_parser.python_compiled_expression import LeanTypeExpression
+            for n in _HEAD_ARITIES:
+                e = LeanTypeExpression(const_name, tuple(LeanTypeExpression("\u00a7" + str(k)) for k in range(n)),
+                                       argument_binder_infos=(0,) * n)
+                tex = _PRINTER.run(e).latex
+                if not tex.startswith("\\leanref{"):
+                    continue
+                inner, end = _group(tex, len("\\leanref"))
+                if tex[end:] != "{" + const_name + "}" or inner.startswith("\\text{\\seqsplit{"):
+                    continue
+                cut = inner.find(_PLACEHOLDER)
+                head = inner if cut < 0 else inner[:cut]
+                # a head that binds a variable of the print (\sum_{n} ..(n), \bigcup_{i}, \left\{ x \in .. \mid ..x..)
+                # is not fixed text: cutting it would unbind the variable.  The printer's own placeholder
+                # print shows it: a single-letter name of the head recurs after the first placeholder
+                rest = "" if cut < 0 else inner[cut:]
+                if _head_names(head) & _head_names(rest):
+                    continue
+                if head.strip() and re.search(r"[A-Za-z]", head) and _balanced(head):
+                    heads.add(head)
+    except Exception:
+        heads = set()
+    _HEADS[const_name] = sorted(heads, key=len, reverse=True)
+    return _HEADS[const_name]
+
+
+def _printed_head(shown, const_name):
+    """The longest printer head of `const_name` that the shown text starts with, or None."""
+    for h in _printed_heads(const_name):
+        if shown.startswith(h) and (len(shown) == len(h) or not shown[len(h)].isalnum() or h[-1] in "({"):
+            return h
+    return None
+
+
 def _clean(s, displays, anchors, decl):
     """Drop constant names (leanref 2nd arg; atomic constant symbols), wrapper contents, and
     record intro anchors as markers \x00name\x00."""
@@ -230,6 +312,13 @@ def _clean(s, displays, anchors, decl):
                 out.append(" § " + " § ".join(_clean(f, displays, anchors, decl) for f in fills) + " § ")
             elif _ATOM.match(a.strip()) and a.strip() not in displays:
                 out.append(" § ")
+            elif b and not b.startswith("local:") and (head := _printed_head(a.strip(), b)):
+                # W14-CHKMISC K8/K9/K13: the head the printer itself prints for this constant (C_b(,
+                # C(, \partial_{y}(, \operatorname{torus\ word\ } a b a^{-1} b^{-1}( ) is its notation,
+                # not a use; the arguments after it are read
+                # (an opening bracket the head ends with stays, so the arguments' brackets balance)
+                cut = len(head) - (1 if head[-1] in "({" else 0)
+                out.append(" § " + _clean(a.strip()[cut:], displays, anchors, decl))
             elif (b and not b.startswith("local:")
                   and (h := _NOTATION_HEAD.match(a.strip())) and h.group(1) in displays
                   and not any(len(d) > len(h.group(1)) and _sub_norm(a.strip()).startswith(d)
@@ -246,6 +335,14 @@ def _clean(s, displays, anchors, decl):
             else:
                 out.append(_clean(a, displays, anchors, decl))
             i = k
+            continue
+        # W14-CHKMISC K11: a local's display that contains a wrapper (h_{\mathrm{weak}}, the printer's
+        # binder reading) is matched whole before its wrapper is cleaned, so both sides read the same
+        shown = next((d for d in _wrapped_displays(displays) if s.startswith(d, i)
+                      and not (i and (s[i - 1].isalpha() or s[i - 1] == "\\"))), None)
+        if shown:
+            out.append(" " + shown + " ")
+            i += len(shown)
             continue
         hit = None
         for w in _WRAPS:
@@ -303,10 +400,14 @@ def _template_fills(shown, const_name):
             start = at if n < len(pieces) - 1 else len(shown)
         elif n == len(pieces) - 1:
             start = shown.rfind(piece, at)
-            if start < 0 or shown[start + len(piece):].strip():
+            if start < 0 or shown[start + len(piece):].strip() or not _balanced(shown[at:start]):
                 return None
         else:
+            # W14-CHKMISC K12: a piece is matched at brace depth 0 only: the "(" of the template's
+            # {1}({2} - y) is not the "(" inside the nested \\leanref{\\operatorname{..}(v, \\varphi)}{..}
             start = shown.find(piece, at)
+            while start >= 0 and not _balanced(shown[at:start]):
+                start = shown.find(piece, start + 1)
             if start < 0:
                 return None
         if n == 0:
@@ -554,7 +655,36 @@ def _mask_readings(raw):
     for r in _readings():
         if r in raw:
             raw = raw.replace(r, _MATH.sub(r"\\(\\)", r))
-    return raw
+    return _mask_cited_statements(raw)
+
+
+_CITED_STATEMENT = " (\\("
+
+
+def _mask_cited_statements(raw):
+    """W14-CHKMISC K10: a library lemma cited with its statement, \\leanref{reading}{Lemma} (\\(S\\)),
+    the form render._justification_phrase prints: S is the lemma's own statement over its own binders
+    (rendered with the lemma's binder names), so its math is emptied like a reading's."""
+    out, i = [], 0
+    while True:
+        j = raw.find("\\leanref{", i)
+        if j < 0:
+            break
+        _a, k = _group(raw, j + len("\\leanref"))
+        if k >= len(raw) or raw[k] != "{":
+            out.append(raw[i:k]); i = k
+            continue
+        b, m = _group(raw, k)
+        out.append(raw[i:m]); i = m
+        if b.startswith("local:") or not raw.startswith(_CITED_STATEMENT, m):
+            continue
+        close = raw.find("\\))", m + len(_CITED_STATEMENT))
+        if close < 0:
+            continue
+        out.append(" (\\(\\))")
+        i = close + len("\\))")
+    out.append(raw[i:])
+    return "".join(out)
 
 
 def _typed_binder_displays(expression):
