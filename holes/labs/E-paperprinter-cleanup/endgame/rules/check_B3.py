@@ -361,15 +361,29 @@ def _unanchored_typed_copy(walked, name, raw):
     if not want:
         return None
     steps = [st for st in every if sentences.get(id(st)) and R1._locate_key(sentences[id(st)]) == want]
+    if not steps:
+        # W14-B34-MISC (packet 152): the line's own label locates its Step when the walk's sentence text
+        # differs from the page line elsewhere (t91A02: the walk prints ebase(...) where the page prints xi(...)):
+        # the line's opening words and first local anchor name exactly one Step of the walk with that sentence start
+        lab = re.match(r"[^\\]*\\leanref\{\}\{local:[^}]*:([^}:]*)\}", raw)
+        if lab:
+            named = [st for st in every if sentences.get(id(st)) and getattr(st, "name", None) == lab.group(1)
+                     and sentences[id(st)].startswith(raw[:lab.end()])]
+            if len(named) == 1:
+                steps = named
     defines = [st for st in every if st.kind == "define" and st.name == name
                and getattr(st, "value_expr", None) is not None and getattr(st, "value_scope", None) is not None]
     if not steps or not defines:
         return None
     memo = {}
     for st in steps:
-        if getattr(st, "expr", None) is None:
+        # W14-B34-MISC (packet 152): a witness ("Take x = w") prints a term, not a proposition; the walk keeps
+        # it as witness_expr with the exact scope it was printed under (render_scope)
+        witness = st.kind == "witness"
+        expr = getattr(st, "witness_expr", None) if witness else getattr(st, "expr", None)
+        if expr is None:
             return None
-        own = getattr(st, "goal_scope", None)
+        own = getattr(st, "render_scope", None) if witness else getattr(st, "goal_scope", None)
         for d in defines:
             try:
                 vk = K(d.value_expr, d.value_scope, memo=memo)
@@ -379,7 +393,7 @@ def _unanchored_typed_copy(walked, name, raw):
                       [tuple(d.value_scope) + tuple(TW._ScopeBinding("", None) for _ in range(k)) for k in B34_SHIFTS])
             for scope in scopes:
                 try:
-                    sk = K(st.expr, scope, memo=memo)
+                    sk = K(expr, scope, memo=memo)
                 except Exception:
                     return None
                 if any(sub == vk for sub in _subkeys(sk)):
@@ -588,6 +602,64 @@ def _unfolding_row(walked, name, prefix):
 
     return all(ok(st, chain, i) for st, chain, i in located)
 
+
+
+# ---- W14-B34-MISC (claude-30, 2026-12-03, packet 152): (d) an align row decided on its typed endpoints ----------
+# An align row is not a walk sentence, so _unanchored_typed_copy cannot locate it (None: undecidable, the flag
+# stays).  The row is located as _unfolding_row does (the block's terms up to the line are the chain's opening
+# term and its rows' afters, in order), and the decision is the row's typed after_expr, the term the line prints:
+# True when it has a subterm with the value refold key of a Define of n, False when it has none, None when
+# undecidable (no walk, row not located, no scope, a key that raises).  m97A04 erased_norm_sum_first: q : Fin n
+# is i + 1; the row's (i + 1) is a real number, so no subterm has q's value key.  Bad case: a row whose after
+# contains n's value as the same term still flags.
+def _align_row_typed_copy(walked, name, prefix):
+    if walked is None:
+        return None
+    every = walked[0]
+    from mfuton.lean.blueprint_render.paper_proof_walk import term_walk as TW
+    K = TW._Walk._fact_refold_key
+    prefix = list(prefix)
+    if len(prefix) < 2 or not prefix[-1]:
+        return None
+    defines = [st for st in every if st.kind == "define" and st.name == name
+               and getattr(st, "value_expr", None) is not None and getattr(st, "value_scope", None) is not None]
+    if not defines:
+        return None
+    located = []
+    for st in every:
+        chains = [list(getattr(st, "rewrite_chain", None) or ())]
+        for piece in getattr(st, "rewrite_pieces", None) or ():
+            chains.append(list(getattr(piece, "rewrite_chain", None) or ()))
+        for chain in chains:
+            if len(chain) < len(prefix) - 1:
+                continue
+            texts = [getattr(chain[0], "before", None)] + [getattr(r, "after", None) for r in chain[:len(prefix) - 1]]
+            if all(isinstance(t, str) for t in texts) and \
+                    [re.sub(r"\s+", " ", _strip_links(t)).strip() for t in texts] == prefix:
+                located.append((st, chain[len(prefix) - 2]))
+    if not located:
+        return None
+    memo = {}
+    for st, r in located:
+        after = getattr(r, "after_expr", None)
+        own = st.render_scope if getattr(st, "render_scope", None) is not None else getattr(st, "fact_scope", None)
+        bd = getattr(r, "binder_depth", None)
+        if after is None or own is None:
+            return None
+        own = tuple(own)
+        shifts = B34_SHIFTS if bd is None else ((bd - len(own),) if bd >= len(own) else ())
+        if not shifts:
+            return None
+        for d in defines:
+            try:
+                vk = K(d.value_expr, d.value_scope, memo=memo)
+                for k in shifts:
+                    sk = K(after, own + tuple(TW._ScopeBinding("", None) for _ in range(k)), memo=memo)
+                    if any(sub == vk for sub in _subkeys(sk)):
+                        return True
+            except Exception:
+                return None
+    return False
 
 # ---- W14-B34-STATED (claude-30, 2026-12-02, pack 68): (d) exempts a calculation that opens at the fact as stated --
 # The first term of an align block is the chain's opening term (row 0's before_expr).  When that term is, on the
@@ -918,6 +990,9 @@ def check(row, const, constants):
                     # W14-CHKMISC: an align row has no fact anchor; the walk's Step for it decides, as
                     # for an unanchored sentence (m97A04: (i + 1) in a real product, not q : Fin n)
                     if _unanchored_typed_copy(walked[0], name, raw2) is False:
+                        continue
+                    # W14-B34-MISC: the row's own typed endpoint decides when no sentence locates it
+                    if _align_row_typed_copy(walked[0], name, block) is False:
                         continue
                     hit(f"value of {name} printed where {name} stands ({value[:60]})", raw2)
             if "\\end{align" in s:
