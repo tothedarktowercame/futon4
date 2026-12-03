@@ -627,6 +627,10 @@ _READING_FILES = ("citation-readings.json", "rewrite-readings.json", "claim-reas
 _READINGS = None
 _MATH = re.compile(r"\\\((.*?)\\\)")
 
+# Mirror paper_proof_walk.render._linked_head_reading: these are exactly the
+# data-owned leading connectives moved outside a reading's lemma link.
+_LINKED_READING_LEADS = ("by ", "since ")
+
 
 def _readings():
     """Every reading string with a math segment, longest first."""
@@ -650,6 +654,11 @@ def _readings():
             except (OSError, ValueError):
                 continue
             out.update(t for t in strings(data) if _MATH.search(t))
+        # `_linked_head_reading` leaves a leading connective outside the
+        # `\\leanref` label.  Mask the linked remainder as the same authored
+        # reading, so its schematic variables are not mistaken for page locals.
+        out.update(t[len(lead):] for t in tuple(out)
+                   for lead in _LINKED_READING_LEADS if t.startswith(lead))
         _READINGS = sorted(out, key=len, reverse=True)
     return _READINGS
 
