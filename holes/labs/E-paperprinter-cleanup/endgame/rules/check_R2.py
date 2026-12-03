@@ -405,7 +405,28 @@ def _reason(line):
     return m.group(1) if m else ""
 
 
+# CHK-nested-connective-citation (claude-22, pack 82): a citation's reading that itself starts with a connective,
+# printed after the sentence's own connective, reads "by since the summands agree" / "by by linearity of the
+# integral".  The reason clause then has two connectives; whatever the step, that reason is misprinted.  The
+# reading is the \leanref's first argument (the printed text of a citation-readings entry), checked on every line.
+_CONNECTIVE = r"(?:by|since|as|because|using|from|via|hence|thus|so|therefore)"
+_NESTED_CONNECTIVE = re.compile(r"\b(by|using|since|from)\s+\\leanref\{\s*(" + _CONNECTIVE + r")\b")
+
+
+def _nested_connectives(proof):
+    hits = []
+    for line in proof.split("\n"):
+        for m in _NESTED_CONNECTIVE.finditer(line):
+            hits.append({"reason": f"citation reading starts with a connective: '{m.group(1)} {m.group(2)} ...'",
+                         "anchor": line.strip()[:200]})
+    return hits
+
+
 def check(row, const, constants):
+    return _nested_connectives(row.get("proof") or "") + _check_facts(row, const, constants)
+
+
+def _check_facts(row, const, constants):
     proof = row.get("proof") or ""
     if "We have \\leanref{}{local:" not in proof:
         return []
