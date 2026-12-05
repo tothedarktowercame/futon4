@@ -260,23 +260,40 @@ def _branch_closes(steps, b):
     return bool(kids) and _closes(steps, kids[-1], None)
 
 
-def _anchor(proof, decl, s):
-    """The page line that announces Step s (its local anchor or tag), else ""."""
-    keys = []
-    if s.name:
-        keys.append("\\leanref{}{local:" + decl + ":" + s.name + "}")
-    if s.tag:
-        keys.append("⟦" + str(s.tag) + "⟧")
-    lines = proof.split("\n")
-    for n, line in enumerate(lines):
-        if any(k in line for k in keys) and (
-                re.search(r":\s*(⟦\d+⟧)?\s*$", line)
+def _announcing(lines, n):
+    """lines[n] announces a block: it ends in ":" (its tag after it), or "We have X. ⟦n⟧" with its
+    sub-proof in the itemize below."""
+    return bool(re.search(r":\s*(⟦\d+⟧)?\s*$", lines[n])
                 # claude-16 (review, 2026-11-28): "We have X. ⟦n⟧" with its sub-proof in the itemize
                 # below is an announcing line too (1469 such blocks at c8076d84, 20% of the total); for it
                 # only the empty block is judged (below)
-                or (n + 1 < len(lines) and lines[n + 1].startswith("\\begin{itemize}"))):
-            return line
-    return ""
+                or (n + 1 < len(lines) and lines[n + 1].startswith("\\begin{itemize}")))
+
+
+def _anchor(proof, decl, s, same_name=None):
+    """The page line that announces Step s, else "".
+
+    Its tag ⟦n⟧ is the Step's own and is tried first.  The local anchor `local:<decl>:<name>` is
+    shared by every Step of that name (aunk04 bridge_1 has three owners named `heq`, only the first
+    tagged; each untagged one was anchored on the first heq's line).  ``same_name``: the owners of
+    that name in walk order (default: s alone); when there are several, their announcing lines are
+    matched in page order, and a count that differs leaves s unlocated rather than anchored on
+    another owner's line."""
+    lines = proof.split("\n")
+    if s.tag:
+        key = "⟦" + str(s.tag) + "⟧"
+        for n, line in enumerate(lines):
+            if key in line and _announcing(lines, n):
+                return line
+    if not s.name:
+        return ""
+    key = "\\leanref{}{local:" + decl + ":" + s.name + "}"
+    found = [line for n, line in enumerate(lines) if key in line and _announcing(lines, n)]
+    same_name = list(same_name or (s,))
+    if len(same_name) > 1:
+        at = next(n for n, owner in enumerate(same_name) if owner is s)
+        return found[at] if len(found) == len(same_name) else ""
+    return found[0] if found else ""
 
 
 def _page_block(lines, k):
@@ -333,7 +350,8 @@ def check(row, const, constants):
         s = steps[i]
         kids = _direct(steps, _block(steps, i))
         okey = _key(s.expr) if s.kind != "branch" else None
-        line = _anchor(proof, decl, s) if s.kind != "branch" else ""
+        line = _anchor(proof, decl, s, [steps[o] for o in owners if steps[o].kind != "branch"
+                                        and s.name and steps[o].name == s.name]) if s.kind != "branch" else ""
         what = f"{s.kind} {s.name or '(unnamed)'}"
         closers = [j for j in kids if steps[j].kind == "closer"]
         # a reduction followed by a closer is "It suffices to show Y. Hence Y …": one closing
