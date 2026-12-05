@@ -58,10 +58,10 @@
     (setq mojira-futon-alignment--rows rows
           mojira-futon-alignment--generated (alist-get 'generated data)
           tabulated-list-entries (mapcar #'mojira-futon-alignment--entry rows)
-          header-line-format
-          (format "※ f a · FUTON alignment · projection %s · %d rows · f/g refresh · RET source"
-                  (or mojira-futon-alignment--generated "time unknown")
-                  (length rows)))
+          mode-line-process
+          (list (format " · ※ f a · projection %s · %d rows · f/g refresh · RET source"
+                        (or mojira-futon-alignment--generated "time unknown")
+                        (length rows))))
     (tabulated-list-print t)))
 
 (defun mojira-futon-alignment-open-source ()

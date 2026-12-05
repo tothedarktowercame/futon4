@@ -25,6 +25,13 @@
             (mojira-futon-alignment-mode)
             (mojira-futon-alignment-refresh)
             (should (equal mojira-futon-alignment--generated "2026-12-05T00:00Z"))
+            ;; `tabulated-list-mode' renders its column titles through the
+            ;; header line.  The projection timestamp must not replace them.
+            (let ((header (mapconcat (lambda (part)
+                                       (if (stringp part) part ""))
+                                     header-line-format "")))
+              (should (string-match-p "Benefit / capability" header))
+              (should (string-match-p "Mission" header)))
             (should (search-forward "B01 (A record)" nil t))
             (goto-char (point-min))
             (search-forward "M-one")
