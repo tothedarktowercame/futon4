@@ -67,6 +67,7 @@ LISTED = _os.environ.get("R1_LISTED", "1") != "0"
 ANCHOR = re.compile(r"\\leanref\{\}\{local:([^}]*)\}")
 TAG = re.compile(r"⟦(\d+)⟧")
 PAREN_TAG = re.compile(r"\\\) \((\d+)\)")
+ARGUMENT_CLAIM = re.compile(r"^\\item We claim \\\(.*\\\): ⟦(\d+)⟧$")
 STEP = re.compile(r"^(?:\\item )?(?:We have|We claim) \\leanref\{\}\{local:([^}]*)\}")
 LEMMA_REF = re.compile(r"\\leanref\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}\{([^{}]+)\}")
 CASES_REF = re.compile(r"\\leanref\{the cases of (?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}\{([^{}]+)\}")
@@ -823,6 +824,16 @@ def check(row, const, constants):
             refs = set(LEMMA_REF.findall(ln))
             for n in ns:
                 unanchored_named.setdefault(n, set()).update(refs)
+    # aunk04 bridge_2 hsum (claude-25, 2026-12-05): an argument claim is an unanchored numbered claim
+    # with a block ("We claim \\(∀ b ∉ s, f b = 0\\): ⟦4⟧", the inline proof of an argument of the
+    # theorem a fact is justified by), printed before the fact, which cites it ("— since …, using
+    # (4)").  The facts that proof uses are cited in the claim's block; a step citing (n) counts as
+    # citing them too (the reader follows (n) to the block), as Option B does for lemmas.
+    claim_cites = {}
+    for k, ln in enumerate(lines):
+        m = ARGUMENT_CLAIM.match(ln)
+        if m and not ANCHOR.search(ln) and k + 1 < len(lines) and lines[k + 1].startswith("\\begin{itemize}"):
+            claim_cites[m.group(1)] = _cited("\n".join(lines[k + 1:_zone_end(lines, k)]))[0]
     steps, owned = [], set()
     i = 0
     while i < len(lines):
@@ -850,6 +861,13 @@ def check(row, const, constants):
     def judge(name, cands, zone_lines, anchor, bare_line=None, is_main=False):
         text = "\n".join(zone_lines)
         nums, named, defined = _cited(text)
+        reached = set(nums)
+        while True:  # a claim's block can cite a claim of its own
+            more = set().union(*[claim_cites.get(n, set()) for n in reached]) - reached
+            if not more:
+                break
+            reached |= more
+        nums = reached
         if skip:
             cands = [(_without(v, skip), nm) for v, nm in cands]
         per = [_expanded(v, nm, binds, shown) for v, nm in cands]

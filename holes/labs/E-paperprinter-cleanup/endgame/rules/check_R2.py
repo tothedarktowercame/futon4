@@ -426,6 +426,46 @@ def check(row, const, constants):
     return _nested_connectives(row.get("proof") or "") + _check_facts(row, const, constants)
 
 
+ARGUMENT_CLAIM = re.compile(r"^\\item We claim \\\(.*\\\): ⟦(\d+)⟧$")
+
+
+def _argument_claim_tags(proof):
+    """Tags of the page's argument claims: an unanchored numbered "We claim \\(P\\): ⟦n⟧" with a
+    block (Q526 D3; render prints a fact's argument claim before the fact, aunk04 hsum)."""
+    lines = proof.split("\n")
+    return {m.group(1) for k, ln in enumerate(lines)
+            if (m := ARGUMENT_CLAIM.match(ln)) and not ANCHOR.search(ln)
+            and k + 1 < len(lines) and lines[k + 1].startswith("\\begin{itemize}")}
+
+
+def _applies_to_lambda(value):
+    """The typed value applies a theorem (a constant outside PLUMBING) to a proof lambda, reached
+    through mdata and PLUMBING applications only."""
+    todo, seen = [value], 0
+    while todo and seen < 200:
+        e, seen = todo.pop(), seen + 1
+        c = _expr.ctor_of(e)
+        if c == "mdata":
+            todo.append(_expr.mdata_child(e))
+            continue
+        if c != "app":
+            continue
+        head, args = _expr.app_spine(e)
+        argv = [a for a, _bi in args]
+        if _expr.ctor_of(head) == "const" and _expr.const_name(head) not in PLUMBING:
+            if any(_expr.ctor_of(_strip_mdata(a)) == "lam" for a in argv):
+                return True
+            continue
+        todo.extend(argv)
+    return False
+
+
+def _strip_mdata(e):
+    while _expr.ctor_of(e) == "mdata":
+        e = _expr.mdata_child(e)
+    return e
+
+
 def _check_facts(row, const, constants):
     proof = row.get("proof") or ""
     if "We have \\leanref{}{local:" not in proof:
@@ -451,6 +491,7 @@ def _check_facts(row, const, constants):
         if binds is None:
             binds = _bindings_cached((row["module"], row["declaration"]), const.value_expression)
             tags = _tag_names(proof, row["declaration"])
+            claim_tags = _argument_claim_tags(proof)
             shown = set(re.findall(r"local:[^}]*:([^:}]*)\}", proof))
             try:
                 mod_consts = constants(row["module"])
@@ -505,6 +546,12 @@ def _check_facts(row, const, constants):
             continue
         for n in dict.fromkeys(cites):
             target = tags.get(n)
+            if target is None and n in claim_tags and all(_applies_to_lambda(v) for v, _nm in cands):
+                # aunk04 bridge_2 hsum (claude-25, 2026-12-05): (n) is an argument claim printed
+                # before the fact, the inline proof of an argument of the theorem the fact's value
+                # applies; the value uses it when that theorem is applied to a proof lambda.
+                # R1 follows (n) into the claim's block for the facts that proof uses.
+                continue
             if target is None:
                 unmeasured.append(f"fact {name}: tag ({n}) unresolved")
             elif not any(target in _uses_mod.expanded(v, nm, binds, shown, positions="any")[0]
