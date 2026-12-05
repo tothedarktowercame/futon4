@@ -355,7 +355,11 @@ def _value_at_zero(e, ctx, depth):
             return 1
         if isinstance(b, int) and ex is not None and ex > 0:
             return b ** ex
-        if b in ("pos",) :
+        # claude-34, 12-05 (claude-16 46077, a03J06 iteratedDeriv_eq_zero_of_natDegree_lt: 2 ^ (n * (k - m))): a base
+        # known positive -- "pos", or a positive numeral -- to any exponent (ℕ, ℤ or ℝ) is positive.  Only positive:
+        # a nonzero base is not enough, since rpow (-2) (1/2) = 0 in Mathlib.  A base not decided (x unconstrained,
+        # or 0, since 0 ^ 0 = 1) stays UNKNOWN.
+        if b == "pos" or (isinstance(b, int) and b > 0):
             return "pos"
         if b == "nz":
             return "pos" if ex is not None and ex % 2 == 0 else "nz"
