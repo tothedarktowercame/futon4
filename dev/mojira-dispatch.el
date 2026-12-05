@@ -55,6 +55,18 @@
   (expand-file-name "~/storage/cascade-live/hazel-harness/paperprinter/intake.json")
   "Hazel intake used to derive family-room shortcodes such as `h z b 3'.")
 
+(defvar mojira-cascade-manifest-file
+  (expand-file-name "~/storage/cascade-live/cascade-live.dispatch.json")
+  "Cascade Live's generated dispatch graph.")
+
+(defun mojira--cascade-load ()
+  (unless (fboundp 'mojira-cascade-codes)
+    (load (expand-file-name "mojira-cascade.el" (file-name-directory mojira-codes-file)) nil t)))
+
+(defun mojira--cascade-codes ()
+  (mojira--cascade-load)
+  (or (and (fboundp 'mojira-cascade-codes) (mojira-cascade-codes)) nil))
+
 (defvar mojira-shortcodes nil
   "Fixed shortcodes: (CODE . FUNCTION), from the shared table (`mojira--load-table').
 Repo shortcodes are derived from the allowlist.")
@@ -172,7 +184,8 @@ buffer, as `buffer-list' orders them."
 (defun mojira--all-codes ()
   "Every complete shortcode: fixed codes, ?, l, repo keys, repo keys with a kind or l."
   (let ((codes (append (list "?") (mapcar #'car mojira-shortcodes)
-                       (mojira--hazel-family-codes) (mapcar #'car (mojira--agents)))))
+                       (mojira--hazel-family-codes) (mojira--cascade-codes)
+                       (mapcar #'car (mojira--agents)))))
     (when (assoc "l" mojira-agent-modals) (push "l" codes))
     (dolist (r (mojira--repos))
       (push (car r) codes)
@@ -257,6 +270,9 @@ Accepts `h z b 3', `hzb3', and Joe's compact `h zhb2'."
   (or (mojira--fixed-label code)
       (let ((family (mojira--hazel-family-from-code code)))
         (and family (mojira--hazel-family-label family)))
+      (progn (mojira--cascade-load)
+             (and (member code (mojira--cascade-codes))
+                  (mojira-cascade-label code)))
       (let ((repo (cdr (assoc code (mojira--repos)))))
         (and repo (format "repository %s" repo)))
       code))
@@ -269,6 +285,7 @@ Each result is (CODE . LABEL); contextual help codes themselves are omitted."
          (codes (delete-dups
                  (append (mapcar #'car mojira-shortcodes)
                          (mojira--hazel-family-codes)
+                         (mojira--cascade-codes)
                          (mapcar #'car (mojira--repos)))))
          (matches (seq-filter
                    (lambda (code)
@@ -397,6 +414,7 @@ possible next characters."
          (words (split-string code " " t))
          (fixed (cdr (assoc code mojira-shortcodes)))
          (hazel-family (mojira--hazel-family-from-code code))
+         (cascade (member code (mojira--cascade-codes)))
          (help-prefix (and (string-match "\\`\\(.*?\\)\\s-*\\?\\'" code)
                            (string-trim (match-string 1 code))))
          (named (equal (car words) "r"))
@@ -414,6 +432,7 @@ possible next characters."
       (user-error "※ %s: no open REPL buffer for that agent" code))
      (fixed (funcall fixed))
      (hazel-family (mojira--open-hazel-family hazel-family))
+     (cascade (mojira-cascade-open code))
      ((string-prefix-p "arxana://" code) (mojira--open-uri code))
      ((and repo (equal kind "l"))
       (let ((f (mojira--last-file-in (expand-file-name repo mojira-code-dir))))
