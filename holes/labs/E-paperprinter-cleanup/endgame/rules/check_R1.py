@@ -670,6 +670,20 @@ def _lemma_keys(text):
     return keys | {("num", n) for n in _LEMMA_NUM.findall(text)}
 
 
+# R1.6 notation (claude-24, 2026-12-05, claude-16 46166): a \leanref inside an inline formula \( ... \)
+# links notation, not a citation: "\(\leanref{\lim_{n \to +\infty} ...}{Filter.Tendsto}\)" is the
+# limit sign.  A97J07 printed "We have \(\lim ... \) -- by the product of limits, using (20); where
+# \(\lim ... \) by the composition of limits", which names no lemma twice, and R1.6 read the two
+# limit signs as "Filter.Tendsto named again".  Only the text outside the formulas is compared; a
+# reading's own formula (\leanref{the identity \(1/a = a^{-1}\)}{one_div}) drops its formula and
+# keeps its citation.
+_INLINE_MATH = re.compile(r"\\\(.*?\\\)", re.S)
+
+
+def _citation_keys(text):
+    return _lemma_keys(_INLINE_MATH.sub(" ", text))
+
+
 def _repeated_citations(lines):
     out = []
     for ln in lines:
@@ -677,7 +691,7 @@ def _repeated_citations(lines):
             head, sep, clause = sentence.partition(", using ")
             if not sep:
                 continue
-            both = _lemma_keys(head) & _lemma_keys(clause)
+            both = _citation_keys(head) & _citation_keys(clause)
             if both:
                 kind, key = sorted(both)[0]
                 ref = key if kind == "decl" else "Lemma " + key
