@@ -116,13 +116,22 @@ def _walk(row, constants):
         return None
     cap, sentences = [], {}
     orig_gp, orig_s = R._gather_prelude, R._sentence
+    # claude-25, 12-05: the G1 base-wins check (mfuton `_BASE_PROBE_RENDER`) renders a dry probe
+    # pass after the page's own pass, through `_proof_body_pass_impl`, so `one_pass` below never
+    # clears it and its Steps became the "last pass": R1 then read numbering the page does not
+    # have (a03J06 heq, "uses (17)=heq, not cited").  The probe's Steps and sentences are skipped.
+    probe = getattr(R, "_BASE_PROBE_RENDER", None)
 
     def gp(steps):
+        if probe is not None and probe.get():
+            return orig_gp(steps)  # the G1 base-wins probe is a dry pass, not the page
         cap.append(list(steps))
         return orig_gp(steps)
 
     def sentence(step, has_block=False, *, apm_policy=False):
         out = orig_s(step, has_block, apm_policy=apm_policy)
+        if probe is not None and probe.get():
+            return out
         sentences[id(step)] = out
         return out
 
