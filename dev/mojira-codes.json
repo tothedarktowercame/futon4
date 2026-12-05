@@ -5,6 +5,7 @@
     {"code": "m x p", "label": "Missions sharing these patterns", "emacs": {"command": "mojira-related-missions", "load": "~/code/futon4/dev/mojira-related-missions.el"}},
     {"code": "s x p", "label": "Current sessions sharing these patterns", "emacs": {"command": "mojira-related-sessions", "load": "~/code/futon4/dev/mojira-related-sessions.el"}},
     {"code": "t x p", "label": "Turns sharing these patterns", "emacs": {"command": "mojira-related-turns", "load": "~/code/futon4/dev/mojira-related-turns.el"}},
+    {"code": "f a", "label": "FUTON layer alignment", "emacs": {"command": "mojira-futon-alignment", "load": "~/code/futon4/dev/mojira-futon-alignment.el"}},
     {"code": "p", "label": "Patterns", "emacs": {"uri": "arxana://view/patterns"}, "mojira": {"page": "pg"}},
     {"code": "i", "label": "GCC items", "mojira": {"page": "gcc"}},
     {"code": "y", "label": "Gauntlet party", "mojira": {"page": "gparty"}},
