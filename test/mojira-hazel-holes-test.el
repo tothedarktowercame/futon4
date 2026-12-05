@@ -93,6 +93,38 @@
             (should (equal opened "B3"))))
       (delete-file file))))
 
+(ert-deftest mojira-context-help-codes-and-hazel-entries-follow-the-intake ()
+  (let* ((file (make-temp-file "mojira-hazel-help-" nil ".json"))
+         (mojira-hazel-intake-file file))
+    (unwind-protect
+        (progn
+          (with-temp-file file
+            (insert (json-encode
+                     '((items . [((parent . "B2")) ((parent . "B3"))
+                                  ((parent . "B3"))])))))
+          (should (member "h z ?"
+                          (mojira--context-help-codes '("h z" "h z b 2"))))
+          (should (member "f a ?"
+                          (mojira--context-help-codes '("f a"))))
+          (should (equal
+                   '(("h z b 2" . "binding rules · 1 tracked")
+                     ("h z b 3" . "binding rules · 2 tracked"))
+                   (mojira--context-entries "h z"))))
+      (delete-file file))))
+
+(ert-deftest mojira-context-help-explains-a-leaf-command ()
+  (should (equal '(("f a" . "FUTON layer alignment"))
+                 (mojira--context-entries "f a"))))
+
+(ert-deftest mojira-dispatch-routes-contextual-question-mark ()
+  (let (seen)
+    (cl-letf (((symbol-function 'mojira-context-help)
+               (lambda (prefix) (setq seen prefix))))
+      (mojira-dispatch "h z ?")
+      (should (equal seen "h z"))
+      (mojira-dispatch "?")
+      (should (equal seen "")))))
+
 (ert-deftest mojira-hazel-holes-family-filter-is-a-room ()
   (let ((mojira-hazel-holes--family "B4"))
     (should (equal

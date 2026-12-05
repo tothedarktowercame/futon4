@@ -28,6 +28,7 @@
 ;; Keys: <f9> and ※.  (<f9> used to insert ※; ※ used to open the Arxana browser home,
 ;; which is now "※ RET".)
 
+(require 'cl-lib)
 (require 'subr-x)
 (require 'json)
 
@@ -177,7 +178,17 @@ buffer, as `buffer-list' orders them."
       (push (car r) codes)
       (when (assoc "l" mojira-agent-modals) (push (concat (car r) " l") codes))
       (dolist (k mojira-kinds) (push (concat (car r) " " (car k)) codes)))
-    codes))
+    (append codes (mojira--context-help-codes codes))))
+
+(defun mojira--context-help-codes (codes)
+  "Return `PREFIX ?' codes for every command and intermediate PREFIX."
+  (let (out)
+    (dolist (code codes)
+      (push (concat code " ?") out)
+      (let ((words (split-string code " " t)))
+        (dotimes (n (1- (length words)))
+          (push (concat (string-join (seq-take words (1+ n)) " ") " ?") out))))
+    (delete-dups out)))
 
 (defun mojira--hazel-families ()
   "Return the sorted native family IDs present in Hazel's intake."
@@ -215,6 +226,93 @@ Accepts `h z b 3', `hzb3', and Joe's compact `h zhb2'."
   (if (fboundp 'mojira-hazel-holes-family)
       (mojira-hazel-holes-family family)
     (user-error "Hazel family browser is unavailable")))
+
+(defconst mojira--hazel-family-kinds
+  '(("B" . "binding") ("D" . "discourse") ("L" . "locality")
+    ("R" . "reference") ("T" . "truth") ("V" . "vocabulary"))
+  "Plain-language names used by the PaperPrinter grammar ledger.")
+
+(defun mojira--hazel-family-label (family)
+  "Return a self-explanatory label for Hazel FAMILY."
+  (let* ((letter (and (string-match "\\`\\([A-Z]+\\)" family)
+                      (match-string 1 family)))
+         (kind (or (cdr (assoc letter mojira--hazel-family-kinds)) "grammar"))
+         (count (when (file-readable-p mojira-hazel-intake-file)
+                  (ignore-errors
+                    (let* ((json-object-type 'alist) (json-array-type 'list)
+                           (json-key-type 'symbol)
+                           (data (json-read-file mojira-hazel-intake-file)))
+                      (seq-count (lambda (row) (equal family (alist-get 'parent row)))
+                                 (alist-get 'items data)))))))
+    (format "%s rules%s" kind (if count (format " · %d tracked" count) ""))))
+
+(defun mojira--fixed-label (code)
+  "Return the shared-table label for fixed CODE."
+  (let ((row (seq-find (lambda (candidate) (equal code (alist-get 'code candidate)))
+                       (alist-get 'codes (mojira--table)))))
+    (and row (alist-get 'label row))))
+
+(defun mojira--code-label (code)
+  "Return a human label for CODE."
+  (or (mojira--fixed-label code)
+      (let ((family (mojira--hazel-family-from-code code)))
+        (and family (mojira--hazel-family-label family)))
+      (let ((repo (cdr (assoc code (mojira--repos)))))
+        (and repo (format "repository %s" repo)))
+      code))
+
+(defun mojira--context-entries (prefix)
+  "Return immediate or leaf shortcode entries below PREFIX.
+Each result is (CODE . LABEL); contextual help codes themselves are omitted."
+  (let* ((prefix (string-trim prefix))
+         (start (if (string-empty-p prefix) "" (concat prefix " ")))
+         (codes (delete-dups
+                 (append (mapcar #'car mojira-shortcodes)
+                         (mojira--hazel-family-codes)
+                         (mapcar #'car (mojira--repos)))))
+         (matches (seq-filter
+                   (lambda (code)
+                     (and (string-prefix-p start code)
+                          (not (equal code prefix))))
+                   codes)))
+    (if matches
+        (mapcar (lambda (code) (cons code (mojira--code-label code)))
+                (sort matches #'string<))
+      (when (member prefix codes)
+        (list (cons prefix (mojira--code-label prefix)))))))
+
+(defun mojira-context-help (prefix)
+  "Show contextual shortcode help below PREFIX, using Hydra when available."
+  (interactive "sMojira prefix: ")
+  (let ((entries (mojira--context-entries prefix)))
+    (unless entries (user-error "※ %s ?: no child shortcodes" prefix))
+    (if (and (or (fboundp 'defhydra) (require 'hydra nil t))
+             (fboundp 'defhydra))
+        (let* ((title (if (string-empty-p prefix) "※" (format "※ %s" prefix)))
+               (numbered (cl-mapcar (lambda (n entry) (list (number-to-string n) entry))
+                                    (number-sequence 1 (length entries)) entries))
+               (hint (concat "\n" title " contextual help\n\n"
+                             (mapconcat
+                              (lambda (pair)
+                                (format "  _%s_  %-14s %s" (car pair)
+                                        (cadr pair) (cdr (cadr pair))))
+                              numbered "\n")
+                             "\n\n  _q_  quit\n")))
+          (when (fboundp 'mojira-context-hydra/body)
+            (fmakunbound 'mojira-context-hydra/body))
+          (eval `(defhydra mojira-context-hydra (:hint nil :color blue)
+                   ,hint
+                   ,@(mapcar
+                      (lambda (pair)
+                        (let ((key (car pair)) (code (car (cadr pair))))
+                          `(,key (lambda () (interactive) (mojira-dispatch ,code)) nil)))
+                      numbered)
+                   ("q" nil "quit")))
+          (mojira-context-hydra/body))
+      (with-help-window "*※ contextual help*"
+        (princ (format "※ %s contextual help\n\n" prefix))
+        (dolist (entry entries)
+          (princ (format "  %-16s %s\n" (car entry) (cdr entry))))))))
 
 (defun mojira--last-file-in (root)
   "The file under ROOT visited most recently, by any route: a file buffer other than the
@@ -299,6 +397,8 @@ possible next characters."
          (words (split-string code " " t))
          (fixed (cdr (assoc code mojira-shortcodes)))
          (hazel-family (mojira--hazel-family-from-code code))
+         (help-prefix (and (string-match "\\`\\(.*?\\)\\s-*\\?\\'" code)
+                           (string-trim (match-string 1 code))))
          (named (equal (car words) "r"))
          (key (if named (string-join (seq-take words 2) " ") (car words)))
          (kind (nth (if named 2 1) words))
@@ -306,7 +406,8 @@ possible next characters."
     (cond
      ((string-empty-p code)
       (if (fboundp 'arxana-browser-home) (arxana-browser-home) (mojira--open-uri "arxana://view/home")))
-     ((equal code "?") (mojira-help))
+     ((equal code "?") (mojira-context-help ""))
+     (help-prefix (mojira-context-help help-prefix))
      ((equal code "l") (switch-to-buffer (other-buffer (current-buffer) t)))
      ((assoc code (mojira--agents)) (pop-to-buffer (cdr (assoc code (mojira--agents)))))
      ((string-match "\\`[cxzk] \\([0-9]+\\|l\\)\\'" code)
