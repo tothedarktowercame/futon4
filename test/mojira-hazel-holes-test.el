@@ -5,6 +5,8 @@
   (file-name-directory (or load-file-name buffer-file-name)))
 (load-file (expand-file-name "../dev/mojira-hazel-holes.el"
                              mojira-hazel-holes-test-dir))
+(load-file (expand-file-name "../dev/mojira-dispatch.el"
+                             mojira-hazel-holes-test-dir))
 
 (ert-deftest mojira-hazel-holes-renders-status-and-opens-evidence ()
   (let* ((dir (make-temp-file "mojira-hazel-holes-" t))
@@ -58,9 +60,38 @@
          (json-object-type 'alist) (json-array-type 'list) (json-key-type 'symbol)
          (table (json-read-file file)))
     (should (seq-find (lambda (row) (equal (alist-get 'code row) "h z"))
-                      (alist-get 'codes table)))
-    (should (seq-find (lambda (row) (equal (alist-get 'code row) "h z b 4"))
                       (alist-get 'codes table)))))
+
+(ert-deftest mojira-hazel-family-shortcodes-are-derived-and-compact ()
+  (let* ((file (make-temp-file "mojira-hazel-families-" nil ".json"))
+         (mojira-hazel-intake-file file))
+    (unwind-protect
+        (progn
+          (with-temp-file file
+            (insert (json-encode
+                     '((items . [((parent . "B2")) ((parent . "B3"))
+                                  ((parent . "R2"))])))))
+          (should (equal '("h z b 2" "h z b 3" "h z r 2")
+                         (mojira--hazel-family-codes)))
+          (should (equal "B3" (mojira--hazel-family-from-code "h z b 3")))
+          (should (equal "B2" (mojira--hazel-family-from-code "h zhb2")))
+          (should (equal "R2" (mojira--hazel-family-from-code "hzr2")))
+          (should-not (mojira--hazel-family-from-code "h z b 9")))
+      (delete-file file))))
+
+(ert-deftest mojira-dispatch-opens-any-hazel-family ()
+  (let* ((file (make-temp-file "mojira-hazel-dispatch-" nil ".json"))
+         (mojira-hazel-intake-file file)
+         opened)
+    (unwind-protect
+        (progn
+          (with-temp-file file
+            (insert (json-encode '((items . [((parent . "B3"))])))))
+          (cl-letf (((symbol-function 'mojira--open-hazel-family)
+                     (lambda (family) (setq opened family))))
+            (mojira-dispatch "h z b 3")
+            (should (equal opened "B3"))))
+      (delete-file file))))
 
 (ert-deftest mojira-hazel-holes-family-filter-is-a-room ()
   (let ((mojira-hazel-holes--family "B4"))

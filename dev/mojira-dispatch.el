@@ -50,6 +50,10 @@
 
 (defvar mojira-code-dir (expand-file-name "~/code/"))
 
+(defvar mojira-hazel-intake-file
+  (expand-file-name "~/storage/cascade-live/hazel-harness/paperprinter/intake.json")
+  "Hazel intake used to derive family-room shortcodes such as `h z b 3'.")
+
 (defvar mojira-shortcodes nil
   "Fixed shortcodes: (CODE . FUNCTION), from the shared table (`mojira--load-table').
 Repo shortcodes are derived from the allowlist.")
@@ -166,13 +170,51 @@ buffer, as `buffer-list' orders them."
 
 (defun mojira--all-codes ()
   "Every complete shortcode: fixed codes, ?, l, repo keys, repo keys with a kind or l."
-  (let ((codes (append (list "?") (mapcar #'car mojira-shortcodes) (mapcar #'car (mojira--agents)))))
+  (let ((codes (append (list "?") (mapcar #'car mojira-shortcodes)
+                       (mojira--hazel-family-codes) (mapcar #'car (mojira--agents)))))
     (when (assoc "l" mojira-agent-modals) (push "l" codes))
     (dolist (r (mojira--repos))
       (push (car r) codes)
       (when (assoc "l" mojira-agent-modals) (push (concat (car r) " l") codes))
       (dolist (k mojira-kinds) (push (concat (car r) " " (car k)) codes)))
     codes))
+
+(defun mojira--hazel-families ()
+  "Return the sorted native family IDs present in Hazel's intake."
+  (when (file-readable-p mojira-hazel-intake-file)
+    (ignore-errors
+      (let* ((json-object-type 'alist) (json-array-type 'list)
+             (json-key-type 'symbol) (data (json-read-file mojira-hazel-intake-file)))
+        (sort (delete-dups (delq nil (mapcar (lambda (row) (alist-get 'parent row))
+                                             (alist-get 'items data))))
+              #'string<)))))
+
+(defun mojira--hazel-family-code (family)
+  "Return the canonical spaced shortcode for FAMILY, or nil."
+  (when (and (stringp family)
+             (string-match "\\`\\([A-Za-z]+\\)\\([0-9]+\\)\\'" family))
+    (format "h z %s %s" (downcase (match-string 1 family)) (match-string 2 family))))
+
+(defun mojira--hazel-family-codes ()
+  "Return canonical Hazel family-room codes derived from the intake."
+  (delq nil (mapcar #'mojira--hazel-family-code (mojira--hazel-families))))
+
+(defun mojira--hazel-family-from-code (code)
+  "Resolve spaced or compact Hazel room CODE to its native family ID.
+Accepts `h z b 3', `hzb3', and Joe's compact `h zhb2'."
+  (let ((compact (downcase (replace-regexp-in-string "[[:space:]]+" "" code))))
+    (when (string-match "\\`hzh?\\([a-z]+\\)\\([0-9]+\\)\\'" compact)
+      (let ((family (concat (upcase (match-string 1 compact))
+                            (match-string 2 compact))))
+        (and (member family (mojira--hazel-families)) family)))))
+
+(defun mojira--open-hazel-family (family)
+  "Load the Hazel browser and open FAMILY."
+  (unless (fboundp 'mojira-hazel-holes-family)
+    (load (expand-file-name "~/code/futon4/dev/mojira-hazel-holes.el") nil t))
+  (if (fboundp 'mojira-hazel-holes-family)
+      (mojira-hazel-holes-family family)
+    (user-error "Hazel family browser is unavailable")))
 
 (defun mojira--last-file-in (root)
   "The file under ROOT visited most recently, by any route: a file buffer other than the
@@ -256,6 +298,7 @@ possible next characters."
   (let* ((code (string-trim code))
          (words (split-string code " " t))
          (fixed (cdr (assoc code mojira-shortcodes)))
+         (hazel-family (mojira--hazel-family-from-code code))
          (named (equal (car words) "r"))
          (key (if named (string-join (seq-take words 2) " ") (car words)))
          (kind (nth (if named 2 1) words))
@@ -269,6 +312,7 @@ possible next characters."
      ((string-match "\\`[cxzk] \\([0-9]+\\|l\\)\\'" code)
       (user-error "※ %s: no open REPL buffer for that agent" code))
      (fixed (funcall fixed))
+     (hazel-family (mojira--open-hazel-family hazel-family))
      ((string-prefix-p "arxana://" code) (mojira--open-uri code))
      ((and repo (equal kind "l"))
       (let ((f (mojira--last-file-in (expand-file-name repo mojira-code-dir))))
