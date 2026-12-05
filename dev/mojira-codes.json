@@ -7,6 +7,7 @@
     {"code": "t x p", "label": "Turns sharing these patterns", "emacs": {"command": "mojira-related-turns", "load": "~/code/futon4/dev/mojira-related-turns.el"}},
     {"code": "f a", "label": "FUTON layer alignment", "emacs": {"command": "mojira-futon-alignment", "load": "~/code/futon4/dev/mojira-futon-alignment.el"}},
     {"code": "h z", "label": "Hazel holes and status", "emacs": {"command": "mojira-hazel-holes", "load": "~/code/futon4/dev/mojira-hazel-holes.el"}},
+    {"code": "h z b 4", "label": "Hazel B4 room", "emacs": {"command": "mojira-hazel-holes-b4", "load": "~/code/futon4/dev/mojira-hazel-holes.el"}},
     {"code": "p", "label": "Patterns", "emacs": {"uri": "arxana://view/patterns"}, "mojira": {"page": "pg"}},
     {"code": "i", "label": "GCC items", "mojira": {"page": "gcc"}},
     {"code": "y", "label": "Gauntlet party", "mojira": {"page": "gparty"}},
