@@ -57,9 +57,13 @@ LEMMAS = {
 # ordinary log |x| into Lean's log x, an unprinted intermediate; the printed facts are judged as sites.
 # A lemma use is exempt when its result only feeds a refutation (the enclosing term proves False)
 # or the disjunction it yields is resolved against the convention disjunct.
+# An iff used backwards is exempt when it is given the non-convention disjunct (_SUPPLIED).
 _REFUTE_HEADS = {"False.elim", "absurd", "False.rec", "False.casesOn", "Not.elim", "Classical.byContradiction",
                  "Decidable.byContradiction", "Classical.by_contradiction", "by_contra", "Not.intro"}
-_RESOLVED = {("Or.resolve_right", "div_eq_zero_iff"), ("Or.casesOn", "div_eq_zero_iff"), ("Or.elim", "div_eq_zero_iff")}  # a / b = 0 → a = 0 ∨ b = 0, b = 0 excluded
+_RESOLVED = {("Or.resolve_right", "div_eq_zero_iff"), ("Or.casesOn", "div_eq_zero_iff"), ("Or.elim", "div_eq_zero_iff"),
+             ("Or.inl", "div_eq_zero_iff")}  # a / b = 0 → a = 0 ∨ b = 0, b = 0 excluded
+# (div_eq_zero_iff).mpr (Or.inl h): a / b = 0 proved from a = 0 alone; the b = 0 disjunct is never used
+_SUPPLIED = {("Iff.mpr", "div_eq_zero_iff", "Or.inl")}
 _SUB_EXEMPT_IF_EQUAL = {"Nat.sub_eq_zero_of_le", "tsub_eq_zero_of_le"}
 _SUB_LEMMAS = {"Nat.sub_eq_zero_of_le", "tsub_eq_zero_of_le", "Nat.sub_eq_zero_iff_le", "tsub_eq_zero_iff_le"}
 _NULL_ZERO_LEMMAS = {"div_zero", "zero_div_zero", "inv_zero", "zero_inv", "inv_eq_zero"}
@@ -723,6 +727,8 @@ def _rec(e, ctx, depth, row, hits, unknown, have, mode=None):
                 elif sub != "refute" and n in ("Or.casesOn", "Or.elim") and len(a) == 6 and i == 3 \
                         and _branch_refutes(a[5], ctx, depth):
                     m = "resolved:" + n  # the b = 0 branch is closed by a hypothesis
+                elif sub != "refute" and i == 2 and len(a) == 4 and (n, _head(a[2])[0], _head(a[3])[0]) in _SUPPLIED:
+                    m = "resolved:" + _head(a[3])[0]  # the iff's lemma, given the non-convention disjunct
                 elif sub != "refute" and (mode or "").startswith("resolved:") and n not in ("Iff.mp", "Iff.mpr"):
                     m = None  # the resolved mode reaches only the Iff.mp lemma producing the disjunction
                 _rec(x, ctx, depth, row, hits, unknown, have, m)
