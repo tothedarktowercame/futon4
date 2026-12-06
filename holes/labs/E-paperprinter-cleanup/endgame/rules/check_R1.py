@@ -771,6 +771,65 @@ def _inlined_step_values(walked, value, names_wanted):
     return {n: got for n, got in found.items() if len(got) == 1}
 
 
+def _refers_to_binder(body):
+    """Whether `body` has a bound variable that refers to the binder directly outside it (index 0)."""
+    stack, seen = [(body, 0)], set()
+    while stack:
+        x, k = stack.pop()
+        if (id(x), k) in seen:
+            continue
+        seen.add((id(x), k))
+        c = _expr.ctor_of(x)
+        if c == "bvar" and not getattr(x, "arguments", ()):
+            if _expr.bvar_index(x) == k:
+                return True
+            continue
+        if c in ("lam", "forallE"):
+            stack.append((_expr.binder_domain(x), k))
+            stack.append((_expr.binder_body(x), k + 1))
+            continue
+        if c == "letE":
+            stack.append((_expr.binder_domain(x), k))
+            stack.append((_expr.let_value(x), k))
+            stack.append((_expr.binder_body(x), k + 1))
+            continue
+        if c in ("app", "bvar"):
+            head, args = _expr.app_spine(x)
+            if _expr.ctor_of(head) == "bvar":
+                if _expr.bvar_index(head) == k:
+                    return True
+            else:
+                stack.append((head, k))
+            stack.extend((a, k) for a, _bi in args)
+            continue
+        if c == "mdata":
+            stack.append((_expr.mdata_child(x), k))
+            continue
+        if c == "proj":
+            stack.append((_expr.proj_struct(x), k))
+            continue
+    return False
+
+
+def _dead_have_values(value, shown):
+    """ids of the values of `letE` binders the page does not anchor (`shown`) whose body never refers to
+    them: a `have` the proof never uses."""
+    out, stack, seen = set(), [value], set()
+    while stack:
+        x = stack.pop()
+        if id(x) in seen:
+            continue
+        seen.add(id(x))
+        if _expr.ctor_of(x) == "letE" and (_expr.binder_name(x) or "_") not in shown \
+                and not _refers_to_binder(_expr.binder_body(x)):
+            out.add(id(_expr.let_value(x)))
+        stack.extend(getattr(x, "arguments", ()) or ())
+        fn = getattr(x, "function", None)
+        if fn is not None:
+            stack.append(fn)
+    return out
+
+
 def _without(x, targets, root=True):
     """x with every subterm in `targets` (by id; never x itself) replaced by a plumbing leaf, so the
     enclosing step's uses skip an inlined step's proof."""
@@ -857,6 +916,10 @@ def check(row, const, constants):
         # proof (m93J02: e_u around two e_s).  Measure no inlined step.
         inlined = {}
     skip = {id(v) for got in inlined.values() for v, _nm in got}
+    # Pilot m01J05 hx₀s / hx₀bij (claude-25, 2026-12-06): a have the page does not anchor and whose body
+    # never refers to it is dropped as unused (room elision E_UNUSED_HAVE_DROPPED); no sentence states it,
+    # so its proof's uses are no step's uses.
+    skip |= _dead_have_values(value, shown)
 
     def judge(name, cands, zone_lines, anchor, bare_line=None, is_main=False):
         text = "\n".join(zone_lines)
