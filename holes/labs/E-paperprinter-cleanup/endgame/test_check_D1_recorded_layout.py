@@ -75,3 +75,13 @@ def test_typed_hidden_enumeration_is_not_guessed_from_page(monkeypatch):
         second_entry=["part", 2, 0, ""],
     )
     assert _check(monkeypatch, row) == []
+
+
+def test_partly_hidden_enumeration_is_unmeasured_not_skipped(monkeypatch):
+    # claude-16 review: the hidden-group skip needs every member's span empty;
+    # one hidden member beside a printed one is not evidence of a hidden group
+    row = _row(first_entry=["part", 1, 0, ""])
+    assert _check(monkeypatch, row) == [{
+        "reason": "unmeasured: enumeration part not found on the page",
+        "anchor": "",
+    }]
