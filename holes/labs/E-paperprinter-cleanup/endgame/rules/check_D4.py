@@ -134,7 +134,7 @@ def walk_steps(row, const, constants):
     det.TRANSPORTS.clear()
     try:
         R.proof_body(const, _layer(row["module"], constants), source, const_table=constants(row["module"]),
-                     dep_table=_library(), deadline=time.monotonic() + max(6.0, 3 * CAP))
+                     dep_table=_library())
     finally:
         R._gather_prelude = orig
     return cap[-1] if cap else None
@@ -428,7 +428,12 @@ def check_restate(page, steps, det):
         if (ko == kc or kc in ko or ko in kc) and plain_page.count(kc) < 2:
             continue  # the closer prints as "Hence the claim.": the fact is on the page once
         anchor = c.tex if c.tex and page.count(c.tex) == 1 else ""
-        if h["shape"] == "B" and not h.get("same_prop") and ko != kc:
+        two_props = h["shape"] == "B" or (h["shape"] == "A" and h.get("owner_chain"))
+        if two_props and not h.get("same_prop") and ko != kc:
+            # Shape A (claude-16 2026-12-06, from c16-K codex-11): the owner prints the rewrite chain
+            # from its proposition to the closer's transported goal (aunk04 hrem: eval remainder = -6,
+            # then z^4 - 3z^3 + z^2 = -6 by linear_combination), so the closer is the next step of the
+            # proof, not the fact printed twice. Without an owner chain the shape-A hit stays.
             # B2.8 (claude-16 2026-11-30, from W8-B26 claude-10): two typed propositions, so the goal is
             # not the fact printed twice (sqrt 1 < sqrt 3, then sqrt 3 > 1); the defect is a goal line
             # that calls itself the fact ("this is (n)") when it is one rewrite away from it.
@@ -522,10 +527,6 @@ def check(row, const, constants):
         return []
     if const is None or const.value_expression is None:
         return [{"reason": "unmeasured: no elaborated value", "anchor": ""}]
-    took = render_seconds(row)
-    if took > CAP:
-        return [{"reason": f"unmeasured: census render took {took} s > {CAP} s re-walk cap",
-                 "anchor": ""}]
     import signal, time
 
     class _ReWalkTimeout(BaseException):  # not an Exception: the walk's fallbacks must not swallow it
