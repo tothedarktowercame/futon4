@@ -124,8 +124,57 @@ def _prefix(line, n=70):
     return line[:n]
 
 
-def _enumerations(steps, sentences, page):
+def _recorded_index_map(steps, recorded):
+    """Align typed walk Steps to the serializer layout without using prose."""
+    if not isinstance(recorded, list):
+        return {}
+    from difflib import SequenceMatcher
+    walked = [(s.kind, s.case_index, s.depth) for s in steps]
+    emitted = [tuple(e[:3]) if isinstance(e, list) and len(e) >= 3 else None
+               for e in recorded]
+    out = {}
+    for block in SequenceMatcher(a=walked, b=emitted, autojunk=False).get_matching_blocks():
+        for offset in range(block.size):
+            out[block.a + offset] = block.b + offset
+    return out
+
+
+def _recorded_lead(recorded, i, step, page, index_map=None):
+    """Read the ordinal from a typed layout entry's exact emitted span."""
+    ri = (index_map or {}).get(i, i)
+    if not isinstance(recorded, list) or ri >= len(recorded):
+        return None
+    entry = recorded[ri]
+    if (not isinstance(entry, list) or len(entry) < 4
+            or entry[:3] != [step.kind, step.case_index, step.depth]):
+        return None
+    span = entry[3]
+    if (not isinstance(span, list) or len(span) != 2
+            or not all(isinstance(x, int) for x in span)
+            or span[0] < 0 or span[1] < span[0] or span[1] > len(page)):
+        return None
+    return bool(_ORDINAL.match(page[span[0]:span[1]].lstrip()))
+
+
+def _recorded_group_hidden(recorded, indices, index_map):
+    """True only when every typed member exists and was deliberately not emitted."""
+    if not isinstance(recorded, list):
+        return False
+    entries = []
+    for i in indices:
+        ri = index_map.get(i)
+        if ri is None or ri >= len(recorded):
+            return False
+        entries.append(recorded[ri])
+    return bool(entries) and all(
+        isinstance(entry, list) and len(entry) >= 4 and entry[3] == ""
+        for entry in entries
+    )
+
+
+def _enumerations(steps, sentences, page, recorded=None):
     hits, unmeasured = [], []
+    index_map = _recorded_index_map(steps, recorded)
     groups = {}
     for i, s in enumerate(steps):
         if s.kind == "part" and s.case_index >= 1:
@@ -137,9 +186,19 @@ def _enumerations(steps, sentences, page):
         if 1 not in by_index or not any(k >= 2 for k in by_index):
             continue
         first = by_index[1]
-        lead1 = _printed_lead(page, sentences.get(id(steps[first]), ""))
+        members = [first, *(i for k, i in sorted(by_index.items()) if k >= 2)]
+        if recorded is not None and _recorded_group_hidden(recorded, members, index_map):
+            continue
+        lead1 = (_recorded_lead(recorded, first, steps[first], page, index_map)
+                 if recorded is not None else
+                 _printed_lead(page, sentences.get(id(steps[first]), "")))
         later = [(k, i) for k, i in sorted(by_index.items()) if k >= 2]
-        leads = [(k, i, _printed_lead(page, sentences.get(id(steps[i]), ""))) for k, i in later]
+        leads = []
+        for k, i in later:
+            lead = (_recorded_lead(recorded, i, steps[i], page, index_map)
+                    if recorded is not None else
+                    _printed_lead(page, sentences.get(id(steps[i]), "")))
+            leads.append((k, i, lead))
         if lead1 is None or any(l is None for _k, _i, l in leads):
             unmeasured.append("enumeration part not found on the page")
             continue
@@ -250,8 +309,11 @@ def check(row, const, constants):
     layouts, sentences = walked
     every = [s for steps in layouts for s in steps]
     out, unmeasured = [], []
-    for steps in layouts:
-        h, u = _enumerations(steps, sentences, page); out += h; unmeasured += u
+    recorded_layouts = (row.get("steps") or {}).get("layouts")
+    aligned = (recorded_layouts if isinstance(recorded_layouts, list)
+               and len(recorded_layouts) == len(layouts) else [None] * len(layouts))
+    for block, steps in enumerate(layouts):
+        h, u = _enumerations(steps, sentences, page, aligned[block]); out += h; unmeasured += u
     h, u = _sufficiency(every, page); out += h; unmeasured += u
     out += _calculations(list({id(s): s for s in every}.values()), sentences, page)
     seen = set()
