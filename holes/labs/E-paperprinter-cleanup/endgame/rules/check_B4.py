@@ -23,8 +23,9 @@ A line the printer already printed as the B4.1 gap (`\\grammargap{B4.1}{…}` in
 Define) is not a Define line and is not flagged: the gap is the grammar's answer where no form is
 admitted, and G counts it.
 Unmeasured: no elaborated constant; a Define anchor whose name binds no let in the terms; a name
-with several lets whose values are not all of one class (the check cannot tell which let the line
-stands for).  A constructor is recognised by its declaration kind in the module's constants or the
+with several lets whose values are not all of one class, unless the render's Define evidence joins
+the line to one let (its anchor lies in exactly one Define step's sentence span, and that step's
+typed `binding_path` resolves to a let of the name); then only that let is classified.  A constructor is recognised by its declaration kind in the module's constants or the
 census library (MFUTON_TYPED_TEST_LIBRARY); a head constant in neither is not a constructor.
 
 Cost: one pass over each term to index the lets; no walk.  Page text is used only to find the
@@ -183,6 +184,35 @@ def _b2_alias(v, rhs):
     return len(explicit) == 1 and _ctor(_strip(explicit[0])) in ("bvar", "fvar")
 
 
+def _joined_let(row, const, name, at):
+    """The one let this printed Define line belongs to, from the render's typed evidence.
+
+    The render records, per Define step, the span of its own sentence in the proof and the
+    structural path from the declaration value to its letE (`binding_path`).  A Define line
+    whose anchor lies in exactly one such span is decided on that binder alone, so two
+    shadowed lets of one name no longer have to agree.  No evidence, or a path that does
+    not resolve to a let of this name, falls back to the name lookup (unchanged).
+    """
+    from mfuton.lean.blueprint_render.paper_proof_walk import term_walk
+    from mfuton.lean.latex_pp import _expr
+    steps = row.get("steps")
+    defines = steps.get("defines") if isinstance(steps, dict) else None
+    owners = [d for d in defines or ()
+              if d.get("span") and d["span"][0] <= at < d["span"][1]]
+    if len(owners) != 1:
+        return []
+    path = owners[0].get("binding_path") or []
+    if not path or path[0] != "value":
+        return []
+    resolve = getattr(term_walk, "expression_at_path", None)   # mfuton trees before c16-V3 lack it
+    if resolve is None:
+        return []
+    node = resolve(const.value_expression, path[1:])
+    if node is None or _expr.ctor_of(node) != "letE" or _expr.binder_name(node) != name:
+        return []
+    return [node]
+
+
 def check(row, const, constants):
     from mfuton.lean.latex_pp import _expr
     text = row.get("proof") or ""
@@ -208,7 +238,7 @@ def check(row, const, constants):
         if name in seen:          # a restated Define is B2.5; one B4 flag per name
             continue
         seen.add(name)
-        nodes = lets.get(name, [])
+        nodes = _joined_let(row, const, name, m.start()) or lets.get(name, [])
         if not nodes:
             unmeasured.append({"reason": f"unmeasured: Define {name} binds no let in the terms", "anchor": anchor})
             continue
