@@ -298,6 +298,13 @@ class Ctx:
                 if strict:
                     self._facts["pos"].add(canon(hi, depth))
                     self._facts["nz"].add(canon(hi, depth))
+                    # Strict positivity of a norm/absolute value also proves
+                    # that its typed argument is nonzero.  Record that
+                    # certificate while the binder is in scope, so a later
+                    # inverse/division of the argument itself can use it.
+                    hi_head, hi_args = _head(hi)
+                    if hi_head in ("Norm.norm", "abs") and hi_args:
+                        self._facts["nz"].add(canon(hi_args[-1], depth))
             elif _num(lo) is not None and _num(lo) > 0:
                 self._facts["nn"].add(canon(hi, depth))
                 self._facts["pos"].add(canon(hi, depth))
