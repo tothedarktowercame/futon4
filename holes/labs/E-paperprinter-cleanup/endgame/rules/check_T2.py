@@ -79,6 +79,7 @@ UNKNOWN = object()
 _SEEN = set()
 _CERTIFIED_NONNEG = set()
 _SPINE_CERTIFIED_NONZERO = set()
+_SPINE_CERTIFIED_NONZERO_APPS = set()
 import sys as _sys
 _sys.setrecursionlimit(max(_sys.getrecursionlimit(), 20000))
 
@@ -234,6 +235,21 @@ def _scoped_site_key(e, depth):
     return canon(e, depth)
 
 
+def _pointwise_nonzero_app_key(t, depth):
+    """Typed function key from a direct ``forall x, f x != 0`` certificate."""
+    body = _strip(X.binder_body(t))
+    nbody, abody = _head(body)
+    if nbody != "Ne" or len(abody) != 3:
+        return None
+    target = abody[1] if _num(abody[2]) == 0 else abody[2] if _num(abody[1]) == 0 else None
+    if target is None:
+        return None
+    h, args = _spine(target)
+    if not args or X.ctor_of(args[-1]) != "bvar" or X.bvar_index(args[-1]) != 0:
+        return None
+    return canon(h, depth + 1), tuple(canon(x, depth + 1) for x in args[:-1])
+
+
 class Ctx:
     """Binder stack: entries (domain, depth_of_domain, role, facts learned from the domain)."""
 
@@ -259,6 +275,16 @@ class Ctx:
         return merged
 
     def _learn(self, t, depth):
+        t = _strip(t)
+        if X.ctor_of(t) == "forallE":
+            # A direct pointwise certificate `forall x, f x != 0` is valid
+            # for every application of that same typed function in scope.
+            # Do not look through a second proposition binder: in
+            # `forall x, P x -> f x != 0`, the conclusion is conditional.
+            key = _pointwise_nonzero_app_key(t, depth)
+            if key is not None:
+                self._facts["nz_app"].add(key)
+            return
         n, a = _head(t)
         if n == "And" and len(a) == 2:
             self._learn(a[0], depth)
@@ -318,7 +344,6 @@ class Ctx:
                 if strict:
                     self._facts["nz"].add(canon(lo, depth))
                     self._facts["neg"].add(canon(lo, depth))
-
     def _learn_mem(self, st, x, depth):
         """x ∈ Ioi/Ioo/Ioc a (a ≥ 0), Ici/Icc/Ico a (a > 0 → pos, a = 0 → nn), Iio/Iic b (b ≤ 0 / b < 0 → neg)."""
         m, b = _head(st)
@@ -451,6 +476,11 @@ def _from_hyp(e, ctx, depth, default=UNKNOWN):
         return "pos"
     if ctx.has("nz", e, depth):
         return "nz"
+    h, args = _spine(e)
+    if args:
+        app_key = (canon(h, depth), tuple(canon(x, depth) for x in args[:-1]))
+        if app_key in ctx.facts["nz_app"] or app_key in _SPINE_CERTIFIED_NONZERO_APPS:
+            return "nz"
     if ctx.has("nn", e, depth):
         return "nn"
     return default
@@ -647,6 +677,7 @@ def check(row, const, constants):
     hits, unknown = [], []
     _CERTIFIED_NONNEG.clear()
     _SPINE_CERTIFIED_NONZERO.clear()
+    _SPINE_CERTIFIED_NONZERO_APPS.clear()
     if const.value_expression is not None:
         _collect_nonneg_certificates(const.value_expression, 0)
         _collect_outer_spine_nonzero(const.value_expression)
@@ -698,6 +729,7 @@ def _collect_outer_spine_nonzero(e):
             domain = X.binder_domain(e)
             ctx.push(domain)
             _SPINE_CERTIFIED_NONZERO.update(ctx.stack[-1][3]["nz"])
+            _SPINE_CERTIFIED_NONZERO_APPS.update(ctx.stack[-1][3]["nz_app"])
             e = X.binder_body(e)
             depth += 1
             continue
