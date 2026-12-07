@@ -18,9 +18,10 @@ in the output).  A record violates L1 when
 
 Cost: a full re-render of the census is about 6000 s, so a record is re-rendered only when its
 page contains a sentence that can break L1b/L1c (a sufficiency sentence, or a fact sentence
-directly followed by a nested claim) - text used only to select and locate - and the census
-rendered it in at most CAP seconds.  Heavier candidates are returned as unmeasured.  L1a is
-therefore measured only on the re-rendered records (stated in the report).
+directly followed by a nested claim) - text used only to select and locate.  The census render
+time no longer gates the re-render (c16-U, 2026-12-07: a 2 s cap made L1 unmeasured on heavy pages
+and cleared a03J06 only by timing luck); the runner's per-record alarm is the cost limit, and an
+alarm is still unmeasured.  L1a is measured only on the re-rendered records (stated in the report).
 """
 from __future__ import annotations
 
@@ -221,16 +222,12 @@ def check(row, const, constants):
         return []
     if const is None or const.value_expression is None:
         return [{"reason": "unmeasured: no elaborated value", "anchor": ""}]
-    took = render_seconds(row)
-    if took > CAP:
-        return [{"reason": f"unmeasured: census render took {took} s > {CAP} s re-walk cap",
-                 "anchor": ""}]
     pid = row["module"].split(".")[1]
     source = (project_lean_checkout("apm-proofs") or Path("/nonexistent")) / "problems" / pid / "lean/Main.lean"
     _STATE.update(active=True, walks=[], sentences=[], piece_stack=[])
     try:
         R.proof_body(const, _layer(row["module"], constants), source, const_table=constants(row["module"]),
-                     dep_table=_library(), deadline=time.monotonic() + max(6.0, 3 * CAP))
+                     dep_table=_library())
     except Exception as ex:
         _STATE["active"] = False
         return [{"reason": f"unmeasured: re-render failed ({type(ex).__name__})", "anchor": ""}]
