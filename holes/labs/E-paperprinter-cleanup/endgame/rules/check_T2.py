@@ -77,6 +77,7 @@ _NONNEG_HEADS = {"abs", "Norm.norm", "Real.sqrt", "Dist.dist", "NNReal.toReal", 
 
 UNKNOWN = object()
 _SEEN = set()
+_CERTIFIED_NONNEG = set()
 import sys as _sys
 _sys.setrecursionlimit(max(_sys.getrecursionlimit(), 20000))
 
@@ -224,6 +225,14 @@ def canon(e, depth):
     return (k, id(e))
 
 
+def _scoped_site_key(e, depth):
+    """Typed occurrence key, erasing only elaborator-chosen operator instances."""
+    n, a = _head(e)
+    if n == "HMul.hMul" and len(a) == 6:
+        return ("mul", canon(a[4], depth), canon(a[5], depth))
+    return canon(e, depth)
+
+
 class Ctx:
     """Binder stack: entries (domain, depth_of_domain, role, facts learned from the domain)."""
 
@@ -338,7 +347,7 @@ def _value_at_zero(e, ctx, depth):
     if k == "bvar":
         if ctx.role(e, depth) == "index0":
             return 0
-        if ctx.role(e, depth) == "index1":
+        if ctx.role(e, depth) in ("index1", "eventual_atTop"):
             return "pos"
         return _from_hyp(e, ctx, depth)
     if k == "const":
@@ -488,6 +497,18 @@ def _sites(fact, ctx, depth, out):
         role = _finset_role(a[3], ctx, depth)
         if X.ctor_of(a[4]) == "lam":
             lam_role[4] = role
+    elif n == "Filter.Tendsto" and len(a) >= 4 \
+            and _head(a[3])[0] == "Filter.atTop" and X.ctor_of(a[2]) == "lam":
+        # A Tendsto f atTop statement only asserts the tail of f.  Its bound
+        # variable is therefore eventually positive; the role is attached to
+        # this exact typed lambda binder, never to an equal-looking term in a
+        # different fact or scope.
+        lam_role[2] = "eventual_atTop"
+    elif n == "Filter.EventuallyEq" and len(a) == 5 \
+            and _head(a[2])[0] == "Filter.atTop":
+        for i in (3, 4):
+            if X.ctor_of(a[i]) == "lam":
+                lam_role[i] = "eventual_atTop"
     _judge(n, a, ctx, depth, out)
     h, _ = _spine(e)
     if X.ctor_of(h) != "const":
@@ -550,6 +571,8 @@ def _judge(n, a, ctx, depth, out):
         elif not _isp(v):
             out.append(("unknown", "log of an undecided argument"))
     elif n == "Real.sqrt" and len(a) == 1:
+        if _scoped_site_key(a[0], depth) in _CERTIFIED_NONNEG:
+            return
         v = _value_at_zero(a[0], ctx, depth)
         if isinstance(v, int) and v < 0:
             out.append(("violation", "√ of %d" % v))
@@ -599,6 +622,9 @@ def check(row, const, constants):
     if const is None or const.type_expression is None:
         return [{"reason": "unmeasured: no elaborated constant", "anchor": ""}]
     hits, unknown = [], []
+    _CERTIFIED_NONNEG.clear()
+    if const.value_expression is not None:
+        _collect_nonneg_certificates(const.value_expression, 0)
     # the statement
     ctx = Ctx()
     out = []
@@ -625,6 +651,26 @@ def check(row, const, constants):
 
 def _walk_value(e, ctx, depth, row, hits, unknown, have):
     _rec(e, ctx, depth, row, hits, unknown, have)
+
+
+def _collect_nonneg_certificates(e, depth):
+    """Record exact radicands certified by a typed ``Real.le_sqrt`` use."""
+    e = _strip(e)
+    k = X.ctor_of(e)
+    if k == "app":
+        n, a = _head(e)
+        if n == "Real.le_sqrt" and len(a) == 4 and X.is_proof(a[3]) is True:
+            _CERTIFIED_NONNEG.add(_scoped_site_key(a[1], depth))
+    if k in ("lam", "forallE"):
+        _collect_nonneg_certificates(X.binder_domain(e), depth)
+        _collect_nonneg_certificates(X.binder_body(e), depth + 1)
+    elif k == "letE":
+        _collect_nonneg_certificates(X.binder_domain(e), depth)
+        _collect_nonneg_certificates(X.let_value(e), depth)
+        _collect_nonneg_certificates(X.binder_body(e), depth + 1)
+    else:
+        for ch in e.children():
+            _collect_nonneg_certificates(ch, depth)
 
 
 def _is_false(t):
