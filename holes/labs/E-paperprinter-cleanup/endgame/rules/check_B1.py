@@ -725,6 +725,7 @@ def _typed_binder_displays(expression):
 def _typed_line_binders(row, const):
     """Printed sentence -> locals which that sentence's typed formula binds."""
     sentence = {}
+    direction = {}
     named = {}
     try:
         import typed_flags
@@ -749,6 +750,22 @@ def _typed_line_binders(row, const):
                 bound = set()
                 for field in ("expr", "trans_result_expr"):
                     bound |= _typed_binder_displays(getattr(step, field, None))
+                # A direction sentence may fuse lambdas immediately outside
+                # its hypothesis into “suppose y ∈ ...”.  Those binders have
+                # no standalone Step, but the typed direction Step records
+                # them in its render scope.  They are bound on this sentence;
+                # do not grant the same exemption to ordinary Steps, where a
+                # missing scope introduction remains a B1 violation.
+                if getattr(step, "kind", "") == "direction":
+                    introduced = set()
+                    for binding in getattr(step, "render_scope", ()) or ():
+                        name = str(getattr(binding, "name", "") or "")
+                        if not _is_internal(name):
+                            shown = _n2l(name)
+                            if shown:
+                                introduced.add(_sub_norm(shown))
+                    bound |= introduced
+                    direction.setdefault(_sentence_key(str(text)), set()).update(introduced)
                 sentence.setdefault(_sentence_key(str(text)), set()).update(bound)
                 name = str(getattr(step, "name", "") or "")
                 if name:
@@ -766,7 +783,7 @@ def _typed_line_binders(row, const):
         e = _expr.binder_body(e)
     for name, bound in named.items():
         domains.setdefault(name, set()).update(bound)
-    return sentence, domains
+    return sentence, domains, direction
 
 
 def check(row, const, constants):
@@ -809,7 +826,7 @@ def check(row, const, constants):
     alts = sorted(disp, key=len, reverse=True)
     rx = _display_rx(alts)
     bare = _bare_constant_displays(const)
-    sentence_binders, intro_domain_binders = _typed_line_binders(row, const)
+    sentence_binders, intro_domain_binders, direction_binders = _typed_line_binders(row, const)
     scopes = [{_sub_norm(d) for d in _statement_displays(const)}]
     hidden = [set()]   # per scope: names a claim heading's leading forall rebinds (shadowing)
     pending = set()
@@ -840,6 +857,7 @@ def check(row, const, constants):
             intro_names.add(nm)
             ds = name_disp.get(nm) or {_sub_norm(_n2l(nm))}
             intro |= {d for d in ds if d}
+        intro |= direction_binders.get(_sentence_key(s), set())
         lead = _LEAD.match(line.strip())
         segs = _math_segments(line, state)
         # W11-T91: a generated Choose line introduces its witness and nothing else.  The witness

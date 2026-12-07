@@ -689,14 +689,18 @@ def _repeated_citations(lines):
     out = []
     for ln in lines:
         for sentence in _SENTENCE.split(ln):
-            head, sep, clause = sentence.partition(", using ")
-            if not sep:
-                continue
-            both = _citation_keys(head) & _citation_keys(clause)
-            if both:
-                kind, key = sorted(both)[0]
-                ref = key if kind == "decl" else "Lemma " + key
-                out.append((f"repeated citation: {ref} named again in the sentence's 'using' clause", ln))
+            # Each semicolon-separated “where” is its own typed subgoal
+            # clause.  A lemma may justify both subgoals without being named
+            # twice in either clause; compare only within the owning clause.
+            for subgoal in re.split(r";\s*where\s+", sentence):
+                head, sep, clause = subgoal.partition(", using ")
+                if not sep:
+                    continue
+                both = _citation_keys(head) & _citation_keys(clause)
+                if both:
+                    kind, key = sorted(both)[0]
+                    ref = key if kind == "decl" else "Lemma " + key
+                    out.append((f"repeated citation: {ref} named again in the sentence's 'using' clause", ln))
     return out
 
 

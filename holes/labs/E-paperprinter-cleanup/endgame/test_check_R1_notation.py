@@ -24,6 +24,14 @@ A92 = ("by \\leanref{Lemma 1}{apm_a92J01_p_exponent_lt_neg_one}, using "
        "\\leanref{Lemma 1}{apm_a92J01_p_exponent_lt_neg_one}")
 # The hc line with the "where" clause's lemma changed to the sentence's own: a real repeat.
 HC_REPEAT = HC.replace("{Filter.Tendsto.comp}, using (20)", "{Filter.Tendsto.mul}, using (20)")
+T97 = r'\item We claim \(x \in K \cap \leanref{K^{c}}{Compl.compl}\); where \( x \in K\) by \leanref{the fact that the interior of a set is contained in the set}{interior_subset}, using (12); where \( x \in \leanref{K^{c}}{Compl.compl}\) by \leanref{the fact that the interior of a set is contained in the set}{interior_subset}, using (13):'
+T97_REPEAT = T97.replace(
+    "using (12)",
+    r"using \leanref{the fact that the interior is contained in the set}{interior_subset}",
+    1,
+)
+NOTATION_REPEAT = (r'We have \(\leanref{P}{Filter.Tendsto}\), using '
+                   r'\(\leanref{Q}{Filter.Tendsto}\).')
 
 
 def _reasons(lines):
@@ -40,18 +48,27 @@ def test_bad_case_formulas_compared():
     saved = R1._INLINE_MATH
     R1._INLINE_MATH = re.compile(r"(?!)")
     try:
-        assert _reasons([HC]) == ["repeated citation: Filter.Tendsto named again in the sentence's 'using' clause"]
-        assert _reasons([HU2]) == ["repeated citation: Complex.exp named again in the sentence's 'using' clause"]
+        assert _reasons([NOTATION_REPEAT]) == [
+            "repeated citation: Filter.Tendsto named again in the sentence's 'using' clause"]
     finally:
         R1._INLINE_MATH = saved
 
 
 def test_a_cited_lemma_named_again_is_still_flagged():
-    assert HC_REPEAT != HC
-    assert _reasons([HC_REPEAT]) == [
-        "repeated citation: Filter.Tendsto.mul named again in the sentence's 'using' clause"]
+    # Reuse in a distinct typed `where` subgoal is not repetition within a
+    # using clause; both occurrences own different local premises.
+    assert HC_REPEAT != HC and _reasons([HC_REPEAT]) == []
     assert _reasons([A92]) == [
         "repeated citation: apm_a92J01_p_exponent_lt_neg_one named again in the sentence's 'using' clause"]
+
+
+def test_distinct_where_subgoals_may_name_the_same_lemma():
+    assert _reasons([T97]) == []
+
+
+def test_real_repeat_inside_one_where_using_clause_is_still_flagged():
+    assert _reasons([T97_REPEAT]) == [
+        "repeated citation: interior_subset named again in the sentence's 'using' clause"]
 
 
 if __name__ == "__main__":
