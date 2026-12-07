@@ -78,6 +78,7 @@ _NONNEG_HEADS = {"abs", "Norm.norm", "Real.sqrt", "Dist.dist", "NNReal.toReal", 
 UNKNOWN = object()
 _SEEN = set()
 _CERTIFIED_NONNEG = set()
+_SPINE_CERTIFIED_NONZERO = set()
 import sys as _sys
 _sys.setrecursionlimit(max(_sys.getrecursionlimit(), 20000))
 
@@ -619,6 +620,8 @@ def _judge(n, a, ctx, depth, out):
 
 
 def _zero_site(d, ctx, depth, out, what):
+    if canon(d, depth) in _SPINE_CERTIFIED_NONZERO:
+        return
     v = _value_at_zero(d, ctx, depth)
     if v == 0:
         out.append(("violation", what))
@@ -643,8 +646,10 @@ def check(row, const, constants):
         return [{"reason": "unmeasured: no elaborated constant", "anchor": ""}]
     hits, unknown = [], []
     _CERTIFIED_NONNEG.clear()
+    _SPINE_CERTIFIED_NONZERO.clear()
     if const.value_expression is not None:
         _collect_nonneg_certificates(const.value_expression, 0)
+        _collect_outer_spine_nonzero(const.value_expression)
     # the statement
     ctx = Ctx()
     out = []
@@ -667,6 +672,36 @@ def check(row, const, constants):
         u = collections.Counter(what for _, what, _ in unknown)
         return [{"reason": "unmeasured: " + "; ".join("%s ×%d" % kv for kv in sorted(u.items())), "anchor": ""}]
     return res
+
+
+def _collect_outer_spine_nonzero(e):
+    """Collect nonzero facts proved unconditionally on the outer proof spine.
+
+    A theorem statement is scanned before its proof, but Lean proofs often
+    begin by deriving exactly the denominator certificate the statement
+    needs (``have hd : d != 0 := ...``).  Lambdas and sequential ``letE``
+    nodes on the outer spine are valid for everything that follows.  Stop at
+    the first other node: facts inside constructor arms, cases, or auxiliary
+    argument proofs are branch-local and must not escape their owner.
+    """
+    depth = 0
+    ctx = Ctx()
+    while True:
+        e = _strip(e)
+        k = X.ctor_of(e)
+        if k in ("lam", "forallE"):
+            ctx.push(X.binder_domain(e))
+            e = X.binder_body(e)
+            depth += 1
+            continue
+        if k == "letE":
+            domain = X.binder_domain(e)
+            ctx.push(domain)
+            _SPINE_CERTIFIED_NONZERO.update(ctx.stack[-1][3]["nz"])
+            e = X.binder_body(e)
+            depth += 1
+            continue
+        return
 
 
 def _walk_value(e, ctx, depth, row, hits, unknown, have):
