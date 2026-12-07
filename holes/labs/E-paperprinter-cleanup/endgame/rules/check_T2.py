@@ -272,6 +272,16 @@ class Ctx:
                 self._facts["nz"].add(canon(a[1], depth))
             if _num(a[1]) == 0:
                 self._facts["nz"].add(canon(a[2], depth))
+        elif n == "Eq" and len(a) == 3:
+            # A norm equal to a positive numeral is a typed certificate that
+            # its argument is nonzero.  This is the common contour premise
+            # `‖z‖ = 1`; use the proposition's structure, not its spelling on
+            # the rendered page.
+            for norm_side, numeral_side in ((a[1], a[2]), (a[2], a[1])):
+                norm_head, norm_args = _head(norm_side)
+                numeral = _num(numeral_side)
+                if norm_head == "Norm.norm" and norm_args and numeral is not None and numeral > 0:
+                    self._facts["nz"].add(canon(norm_args[-1], depth))
         elif n == "Not" and len(a) == 1:
             m, b = _head(a[0])
             if m == "Eq" and len(b) == 3:
