@@ -49,10 +49,13 @@ def test_definition_citation_names_the_structure_fields():
         assert _unnamed(_r1(_row(declaration)), prefix) == [], declaration
 
 
-def test_without_the_renderer_test_nothing_is_excused(monkeypatch=None):
+def test_without_the_renderer_test_nothing_is_excused(monkeypatch):
     # heads before 9296f14d6 have no _module_structure_owner: check exactly as c27de21 did
     saved = _render.__dict__.pop("_module_structure_owner", None)
     try:
+        # Isolate this test's structure-owner decision.  Removing a helper which the typed walk also
+        # calls is now correctly an unmeasured walk error, covered by test_check_R1_dead_have.
+        monkeypatch.setattr(R1, "_walk_steps", lambda *_args, **_kwargs: None)
         assert R1._structure_owner(PSSP + ".avoids", typed_flags.constants("problems.a02J07.lean.Main")) == ""
         assert _unnamed(_r1(_row(A01)), "ApmCanaries.A01A06.OrliczBound.") != []
     finally:

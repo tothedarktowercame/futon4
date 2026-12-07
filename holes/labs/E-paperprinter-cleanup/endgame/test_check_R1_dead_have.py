@@ -27,6 +27,14 @@ def _load(name):
 
 R1 = _load("check_R1")
 FLAG = "step apm_m01j05: uses (30)=hx₀ball, not cited"
+HGDERIV = (r"\item We have \leanref{}{local:apm_m01j05:hGderiv}"
+           r"\(\leanref{\mathrm{D}\leanref{\operatorname{newton\ step}(F)}"
+           r"{apm_m01J05_newtonStep}(x^{*})}{fderiv} = 0\). ⟦17⟧")
+COMPLETED = [
+    {"reason": f"step hGderiv: uses ({tag})={name}, not cited, walk: not-premise",
+     "anchor": HGDERIV}
+    for tag, name in (("13", "hA"), ("7", "hF"), ("8", "hFx"), ("14", "hprod"))
+]
 
 
 def _row():
@@ -40,6 +48,10 @@ def _const(row):
 
 def _reasons(row):
     return [h["reason"].split(", walk")[0] for h in R1.check(row, _const(row), typed_flags.constants)]
+
+
+def _verdicts(row):
+    return R1.check(row, _const(row), typed_flags.constants)
 
 
 def _lets(value):
@@ -82,6 +94,47 @@ def test_bad_case_dead_haves_counted():
         assert FLAG in _reasons(_row())
     finally:
         R1._dead_have_values = saved
+
+
+def test_completed_walk_full_output_is_stable():
+    assert _verdicts(_row()) == COMPLETED
+
+
+def test_walk_timeout_is_one_unmeasured_verdict(monkeypatch):
+    import walk_once
+
+    def timeout(*_args, **_kwargs):
+        raise R1._WalkTimeout("planted timeout")
+
+    nonwalk = ("repeated citation: planted named again in the sentence's 'using' clause",
+               "A planted non-walk R1 line.")
+    monkeypatch.setattr(walk_once, "walk", timeout)
+    monkeypatch.setattr(R1, "_repeated_citations", lambda _lines: [nonwalk])
+    assert _verdicts(_row()) == [
+        {"reason": nonwalk[0], "anchor": nonwalk[1]},
+        {"reason": "unmeasured: walk timeout", "anchor": ""},
+    ]
+
+
+def test_walk_error_is_one_unmeasured_verdict(monkeypatch):
+    import walk_once
+
+    def error(*_args, **_kwargs):
+        raise RuntimeError("planted error")
+
+    monkeypatch.setattr(walk_once, "walk", error)
+    assert _verdicts(_row()) == [{"reason": "unmeasured: walk error: RuntimeError", "anchor": ""}]
+
+
+def test_old_none_conversion_does_not_satisfy_timeout_contract(monkeypatch):
+    """Planted old behavior: None yields measured unknowns instead of the timeout verdict."""
+    monkeypatch.setattr(R1, "_walk_steps", lambda *_args, **_kwargs: None)
+    got = _verdicts(_row())
+    assert got != [{"reason": "unmeasured: walk timeout", "anchor": ""}]
+    assert [v["reason"] for v in got] == [
+        f"step hGderiv: uses ({tag})={name}, not cited, walk: unknown"
+        for tag, name in (("13", "hA"), ("7", "hF"), ("8", "hFx"), ("14", "hprod"))
+    ]
 
 
 if __name__ == "__main__":

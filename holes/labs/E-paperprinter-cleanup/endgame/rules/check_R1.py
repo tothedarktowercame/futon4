@@ -362,8 +362,15 @@ class _WalkTimeout(BaseException):  # not an Exception: the walk's fallbacks mus
     pass
 
 
+class _WalkFailure:
+    """Typed result for a walk which did not complete (distinct from a walk with no steps)."""
+
+    def __init__(self, reason):
+        self.reason = reason
+
+
 def _walk_steps(row, constants):
-    """Every Step of the record's walk, as (all steps, root steps), or None when the walk fails."""
+    """Every Step as a tuple, None for no steps, or _WalkFailure when traversal did not complete."""
     import signal, time
     import walk_once
 
@@ -377,9 +384,9 @@ def _walk_steps(row, constants):
     try:
         got = walk_once.walk(row, constants)
     except _WalkTimeout:
-        got = None
-    except Exception:
-        got = None
+        return _WalkFailure("walk timeout")
+    except Exception as ex:
+        return _WalkFailure(f"walk error: {type(ex).__name__}")
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, old)
@@ -913,7 +920,12 @@ def check(row, const, constants):
     pending = []  # (name, is_main, cands, anchor, reason, kind, arg)
     # W14-R1INL: anchored steps the value does not bind, located by their walk Step's proof_term
     unbound = [n for n, _i, _e in steps if not binds.get(n) and n in _ANCHORED_ONCE[0]]
-    inlined = _inlined_step_values(_walk_steps(row, constants), value, unbound) if unbound else {}
+    walked, walk_attempted = None, False
+    if unbound:
+        walked, walk_attempted = _walk_steps(row, constants), True
+    walk_failure = walked if isinstance(walked, _WalkFailure) else None
+    inlined = (_inlined_step_values(walked, value, unbound)
+               if unbound and walk_failure is None else {})
     if inlined and {n for n, _i, _e in steps if not binds.get(n)} - set(inlined):
         # a step of the page the value does not bind stays unlocated (anchored more than once, or
         # no unique subterm); it may sit inside a located one, whose uses would then include its
@@ -1013,10 +1025,13 @@ def check(row, const, constants):
         # returning an unlocatable page-level flag.
         main_anchor = next((ln for ln in main_lines if ln.strip()), "")
         judge(decl.split(".")[-1], [(body, names)], main_lines, main_anchor, is_main=True)
-    walked = None
     if any(kind for *_x, kind, _a in pending) or LISTED:
-        walked = _walk_steps(row, constants)
+        if not walk_attempted:
+            walked, walk_attempted = _walk_steps(row, constants), True
+        walk_failure = walked if isinstance(walked, _WalkFailure) else None
     for name, is_main, cands, anchor, reason, kind, arg in pending:
+        if walk_failure is not None and kind in ("fact", "lemma"):
+            continue
         if kind == "fact":
             ns, loc = arg
             if _cited_through_reduced_fact(walked, _matching_steps(walked, name, is_main, shown), set(ns), lines):
@@ -1026,7 +1041,7 @@ def check(row, const, constants):
             reason += (", position: " + _position(cands, arg)
                        + ", walk: " + _walk_lemma(_matching_steps(walked, name, is_main, shown), arg))
         hits.append({"reason": reason, "anchor": anchor})
-    if LISTED:
+    if LISTED and walk_failure is None:
         flagged = set()  # (n, anchor line) the zone test already flags: the same defect, not counted twice
         for h in hits:
             m = re.match(r"step .*: uses \((\d+)\)=", h["reason"])
@@ -1049,6 +1064,9 @@ def check(row, const, constants):
         hits.append({"reason": f"step {step_name}: uses (untagged)={fact}, not cited, walk: untagged",
                      "anchor": ""})
     hits += [{"reason": r, "anchor": a} for r, a in _repeated_citations(lines)]
+    if walk_failure is not None:
+        hits.append({"reason": "unmeasured: " + walk_failure.reason, "anchor": ""})
+        return hits
     if unmeasured and not hits:
         return [{"reason": "unmeasured: " + "; ".join(unmeasured[:3]), "anchor": ""}]
     return hits
