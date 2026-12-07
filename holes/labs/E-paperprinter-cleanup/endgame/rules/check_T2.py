@@ -302,6 +302,9 @@ class Ctx:
                 self._facts["nn"].add(canon(hi, depth))
                 self._facts["pos"].add(canon(hi, depth))
                 self._facts["nz"].add(canon(hi, depth))
+                norm_head, norm_args = _head(hi)
+                if norm_head == "Norm.norm" and norm_args:
+                    self._facts["nz"].add(canon(norm_args[-1], depth))
             if _num(hi) == 0:
                 self._facts["np"].add(canon(lo, depth))
                 if strict:

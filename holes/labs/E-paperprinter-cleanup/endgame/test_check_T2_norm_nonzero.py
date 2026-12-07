@@ -15,6 +15,7 @@ spec.loader.exec_module(T2)
 
 MODULE = "problems.a94J06.lean.Main"
 DECL = "APM94A6.conj_eq_inv_on_circle"
+DECL_GT = "APM94A6.apm_a94J06_outside"
 
 
 def _const():
@@ -35,3 +36,13 @@ def test_bad_case_without_norm_certificate_stays_unmeasured():
     planted = dataclasses.replace(const, type_expression=conclusion, value_expression=None)
     reasons = T2.check({"declaration": DECL, "proof": ""}, planted, typed_flags.constants)
     assert reasons and reasons[0]["reason"].startswith("unmeasured: 0⁻¹ with an undecided denominator")
+
+
+def test_positive_lower_bound_on_norm_certifies_the_point():
+    const = typed_flags.constants(MODULE)[DECL_GT]
+    reasons = T2.check({"declaration": DECL_GT, "proof": ""}, const, typed_flags.constants)
+    assert reasons == [{
+        "reason": "unmeasured: 0⁻¹ with an undecided denominator ×2; "
+                  "x/0 with an undecided denominator ×1",
+        "anchor": "",
+    }]
