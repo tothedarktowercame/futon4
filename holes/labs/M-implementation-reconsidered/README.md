@@ -69,48 +69,93 @@ The statements are in the docstring of `cube_board.py`, in brief:
    moves the share agents own (6 of 30 seats, always recorded). Whether that
    is legitimate is Murch's open question from T2.
 
-## Clients accept, the board admits (same day, second round)
+## Clients accept and pay, the board admits (same day, rounds 2-3)
 
 Joe: clients come to the board as players with their own Max-Neef needs, and
 acceptance may sit outside Triangle Cubed: only a client can **accept**,
 while inside the board a contribution is **admitted**, a lower-stakes bar.
+"Admit" was coined in this session; it is not Triangle Cubed's word. Round 3
+(Joe: "clients don't pay is a strange condition"): clients pay.
 
 Model: three clients (family, school, workshop), each with four needs; their
 demand is what an even split of work would supply. Clients accept a cube's
-output need by need, up to their demand, so output beyond demand is not
-accepted. Credit per recorded hour in a cube is ADMIT_W + ACCEPT_W × the share
-of that cube's output accepted last period. Stewardship has no client and is
-credited by rule (R3).
+output need by need, up to their demand, and pay MARKUP × the cost price for
+what they accept. Cost prices are Leontief's, p = (W0/PROD)(I - A)^-1, and the
+cubes pay each other p for inputs. A cube's income per hour over W0 is its
+**viability**. Credit per recorded hour is ADMIT_W + PAID_W × viability.
+Stewardship has no client and is credited by rule (R3).
 
-| credit mode (admit, accept weights) | rules | family | school | workshop | hours kitchen/learning/makers | period-to-period swing in kitchen share |
-|---|---|---|---|---|---|---|
-| admit only (1, 0) | visible | 73% | 73% | 99% | .24/.46/.29 | .004 |
-| admit only | learned | 81% | 81% | 98% | .27/.42/.31 | .010 |
-| admit + accept (.3, .7) | visible | 89% | 89% | 90% | .28/.40/.32 | .047 |
-| admit + accept | learned | 93% | 93% | 100% | .30/.37/.33 | .012 |
-| accept only (0, 1) | visible | 84% | 85% | 84% | .29/.39/.32 | .087 |
-| accept only | learned | 95% | 95% | 100% | .31/.36/.33 | .013 |
+Clients paying cost prices (MARKUP 1.0):
 
-(Client figures: each client's worst-met need, mean over the run. Family and
-school match because both count Subsistence, the worst-met need.)
+| credit mode (admit, paid weights) | rules | family | school | workshop | hours kitchen/learning/makers |
+|---|---|---|---|---|---|
+| admit only (1, 0) | visible | 73% | 73% | 99% | .24/.46/.29 |
+| admit only | learned | 81% | 81% | 98% | .27/.42/.31 |
+| admit + paid (.3, .7) | visible | 89% | 89% | 89% | .28/.40/.31 |
+| admit + paid | learned | 93% | 93% | 100% | .30/.37/.33 |
+| paid only (0, 1) | visible | 82% | 82% | 82% | .29/.39/.32 |
+| paid only | learned | 95% | 95% | 99% | .31/.37/.33 |
 
-6. **Client acceptance corrects the skew of result 1.** With credit tied to
-   acceptance, work moves back toward the kitchen and the family's worst
-   need rises from 73-81% to 89-95%. Need-weighting does not have to be a
-   rule; it arrives through who accepts.
-7. **Acceptance alone, seen instantly, makes work swing.** With visible
-   accept-only credit, everyone moves to whichever cube was under-supplied
-   last period. The kitchen's share swings about 0.09 a period, and clients
-   do worse (84%) than when members learn more slowly (95%). The admitted
-   floor (.3) halves the swing.
-8. **The admitted floor keeps members.** Against an outsider (arena on),
-   accept-only credit is riskier for members: 20.1 of 24 stay, against 23.6
-   under admit-only, and the clients' worst need falls to 62%. With
-   admit + accept, 21.8 stay and the worst need is 74%.
+Against an outsider (arena on), members staying out of 24 and the clients'
+worst need, by markup:
 
-So the two-tier design does two different jobs in this model. Acceptance
-steers work toward what clients need. Admission gives members a steady floor
-that keeps them and damps the swings.
+| markup | admit only | admit + paid | paid only |
+|---|---|---|---|
+| 1.0 (cost) | 23.6, 71% | 8.8, 68% | 0.0, 44% |
+| 1.2 | 23.6, 71% | 23.4, 83% | 22.4, 78% |
+| 1.5 | 23.6, 71% | 24.0, 81% | 24.0, 77% |
+
+6. **Payment by clients corrects the skew of result 1.** Work moves back
+   toward the kitchen and the family's worst need rises from 73-81% to
+   89-95%. Weighting by need arrives through who accepts and pays.
+7. **Pay seen instantly makes work swing.** With visible paid-only credit,
+   everyone moves to whichever cube was short last period: the kitchen's
+   share moves about 0.095 a period, against 0.052 with the admitted floor
+   and 0.004 with admission alone.
+8. **At cost prices the cubes cannot keep members against an outsider.**
+   Cost prices mean a cube at best breaks even, so paid credit stays below
+   what members expect and they leave (all of them under paid-only). A 20%
+   markup holds them. Viability needs a surplus over cost, not only
+   acceptance. The admitted floor holds members at any price, but without
+   payment it does not steer work.
+
+## The triangle: feasibility, viability, desirability (round 3)
+
+Murch, via Joe: the "triangle" is Feasibility, Viability and Desirability;
+ascertaining each is a key functioning inside Triangle Cubed and should be a
+capability. The run now records all three for each cube in each period:
+
+- **Desirability**: the share of the cube's output clients accept.
+- **Viability**: income per hour over W0.
+- **Feasibility**: output per hour against plan. In this cut it reduces to
+  commons health (1.00 throughout the runs above). It needs other limits
+  (skills, tools, inputs another cube cannot supply) before it says anything.
+
+Example (admit + paid, learned): kitchen 1.00/1.00/1.00, learning
+1.00/0.81/0.80, makers 1.00/0.94/0.94. Learning is over-supplied, so it is
+neither desirable nor viable at its current size.
+
+Against Joe's capability theory (`~/notes/claude-27/cascade-live/benefit-shape-draft-2026-11-30.md`
+§7-8, `BenefitShape.lean`): a capability is an ability to bring about a
+lasting growth in what a holder can do; exercise that recurs and falls back
+is not gain; the holder may be an assembly, and its capability is not shared
+out among its members. So:
+
+- Reading F, V and D for one cube in one period is a **functioning** of the
+  board.
+- The **capability** belongs to the board as an assembly: being able to read
+  F, V and D for a venture that does not exist yet, before it starts, well
+  enough that its founders and clients end up able to do more than they
+  could (B11: "startups that would simulate a business before acting").
+- What would show it is a sequence of proposed cubes: forecast each one's
+  triangle before admitting it, run it, and compare. The capability is there
+  if forecast error falls across the sequence and stays down. That is the
+  next experiment; it is not built.
+- Clients' needs met each period are exercise, in the theory's terms. A
+  lasting gain would be a growth in a client's own capability (a school
+  whose students can do more afterwards). The model has no stocks of client
+  capability yet; the island model's stock/flow distinction is where to
+  start.
 
 ## Interview questions this raises
 
@@ -120,10 +165,13 @@ that keeps them and damps the swings.
 - Q2 (result 3): where are disputes over credit settled now, how fast, and
   at what cost?
 - Q3 (T2, result 5): do agents' credited hours dilute members' ownership?
-- Q5 (results 6-8): is "admitted" a word Triangle Cubed uses? What does an
-  admitted contribution earn before any client accepts, and who admits it?
-  Can a cube be credited for work no client will ever accept (stewardship,
-  tooling)?
+- Q5 (results 6-8): inside a cube, before any client has accepted or paid,
+  does a contribution earn anything, and who decides that it counts? (We
+  have been calling this "admitted"; the word is ours.) Can work no client
+  will ever pay for (stewardship, tooling) be credited?
+- Q6 (triangle): how is each of feasibility, viability and desirability
+  ascertained now, by whom, and how would anyone know that ascertaining has
+  got better across ventures?
 - Q4: what counts as the commons of a cube board (space, tools, members'
   attention, reputation)? Who stewards it, and is that work recorded?
 

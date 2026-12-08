@@ -66,14 +66,22 @@ REGROW, STEWARD_EFF = 0.02, 0.002
 # Clients (Joe, 2026-12-08): players with their own Max-Neef needs. Only a
 # client can ACCEPT a cube's output; inside the board a recorded contribution
 # is ADMITTED, a lower bar. Credit per recorded hour in a cube is
-# ADMIT_W + ACCEPT_W x (share of that cube's output clients accepted last
-# period). Stewardship has no client; R3 credits it as a whole.
+# ADMIT_W + PAID_W x (the cube's income per hour last period, over W0; see
+# PRICE). Stewardship has no client; R3 credits it as a whole. "Admit" is a
+# word coined in this session (Joe, 2026-12-08), not Triangle Cubed's.
 CLIENTS = {"family":   ["Subsistence", "Affection", "Idleness", "Protection"],
            "school":   ["Understanding", "Participation", "Identity", "Subsistence"],
            "workshop": ["Creation", "Protection", "Freedom", "Understanding"]}
 CREDIT_MODES = {"admit": (1.0, 0.0),         # every recorded hour counts in full
-                "admit+accept": (0.3, 0.7),
-                "accept": (0.0, 1.0)}
+                "admit+paid": (0.3, 0.7),
+                "paid": (0.0, 1.0)}
+# Clients pay (Joe: "clients don't pay is a strange condition"). Prices are
+# cost prices, Leontief: p = (W0 / PROD) (I - A)^-1, with W0 the credit an
+# hour is worth; clients pay MARKUP x p for the output they accept, cubes
+# pay p for each other's inputs. A cube's income per hour, over W0, is its
+# viability; credit per recorded hour is ADMIT_W + PAID_W x viability.
+W0, MARKUP = 1.0, 1.0
+PRICE = (W0 / PROD) @ np.linalg.inv(np.eye(K) - A)
 
 def acceptance(final, out_y):
     """Clients accept output up to their demand, need by need. Returns the
@@ -94,8 +102,8 @@ def run(steward_credit=True, arena=True, rules_visible=True, ledger_lag=0,
     active = np.ones(n, bool)            # False = left for the outsider
     c = 1.0
     credit_rate = np.array([1, 1, 1, 1.0 if steward_credit else 0.0])
-    admit_w, accept_w = CREDIT_MODES[credit_mode]
-    acc = np.ones(K)                      # last period's accepted share per cube
+    admit_w, paid_w = CREDIT_MODES[credit_mode]
+    viab = np.ones(K)                     # last period's income per hour / W0
     est = np.ones((n, len(ACTS)))        # each member's estimated credit per hour
     ledger = []                           # per period: (n, acts) credited hours
     true_hours = np.zeros(n)
@@ -104,7 +112,7 @@ def run(steward_credit=True, arena=True, rules_visible=True, ledger_lag=0,
     fair = np.ones(n)                     # running credited / worked
     hist = []
     for t in range(T):
-        credit_rate = np.concatenate([admit_w + accept_w * acc, credit_rate[3:]])
+        credit_rate = np.concatenate([admit_w + paid_w * viab, credit_rate[3:]])
         # --- members choose where to work (a strategy) ---
         if rules_visible:
             belief = np.tile(credit_rate * CAPTURE, (n, 1))
@@ -167,9 +175,17 @@ def run(steward_credit=True, arena=True, rules_visible=True, ledger_lag=0,
         c = float(np.clip(c, 0, 1))
         needs = np.concatenate([final, [out_y]]) @ S
         acc, met = acceptance(final, out_y)
+        # payment: clients pay for accepted output; cubes pay for inputs
+        inter = A @ y                                 # each cube's output used by others
+        net = (MARKUP * PRICE * acc * final + PRICE * inter
+               - (PRICE @ A) * y)                     # sales less inputs bought
+        viab = np.clip(net / np.maximum(cube_hours, 1e-9) / W0, 0, None)
         own = credited / max(credited.sum(), 1e-9)
         tru = true_hours / max(true_hours.sum(), 1e-9)
         hist.append(dict(c=c, needs=needs, met=met, acc=acc.copy(),
+                         # the triangle per cube: feasibility (output per hour
+                         # against plan), viability, desirability
+                         F=y / np.maximum(PROD * cube_hours, 1e-9), V=viab.copy(), D=acc.copy(),
                          cube_hours=cube_hours / max(cube_hours.sum(), 1e-9),
                          active=active[~agent].sum(),
                          own_gap=0.5 * np.abs(own - tru).sum(),
@@ -189,6 +205,8 @@ def summary(h):
     return dict(worst_need=worst, client_worst=min(clients.values()),
                 **{f"client_{c}": v for c, v in clients.items()},
                 cube_share=np.mean([x["cube_hours"] for x in h], 0),
+                F=np.mean([x["F"] for x in h], 0), V=np.mean([x["V"] for x in h], 0),
+                D=np.mean([x["D"] for x in h], 0),
                 commons=np.mean([x["c"] for x in h]),
                 commons_end=h[-1]["c"], members_end=h[-1]["active"],
                 own_gap=h[-1]["own_gap"], steward=np.mean([x["steward"] for x in h]))
@@ -215,13 +233,15 @@ if __name__ == "__main__":
     print("-- 3. outsider rule (arena off, so some members leave)")
     for o in (None, "open", "fee", "excluded"):
         show(f"outsider={o}", avg(arena=False, outsider=o))
-    print("-- 5. who accepts: credit modes (clients accept, the board admits)")
+    print("-- 5. who accepts and pays: credit modes (clients accept and pay, the board admits)")
     print(f"{'':44s} {'family':>7s} {'school':>7s} {'wkshop':>7s}  hours: kitchen/learning/makers")
     for cm in CREDIT_MODES:
         for vis in (True, False):
             r = avg(credit_mode=cm, rules_visible=vis)
             print(f"{cm + ' visible=' + str(vis):44s} {r['client_family']:7.0%} {r['client_school']:7.0%}"
                   f" {r['client_workshop']:7.0%}  " + "/".join(f"{x:.2f}" for x in r["cube_share"]))
+            print(f"{'':44s} triangle F/V/D: " + "  ".join(
+                f"{c}={r['F'][k]:.2f}/{r['V'][k]:.2f}/{r['D'][k]:.2f}" for k, c in enumerate(CUBES)))
     print("-- 4. agents as owners")
     for ao in (True, False):
         show(f"agent_owners={ao}", avg(agent_owners=ao))
