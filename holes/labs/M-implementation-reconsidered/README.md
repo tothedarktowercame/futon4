@@ -69,6 +69,49 @@ The statements are in the docstring of `cube_board.py`, in brief:
    moves the share agents own (6 of 30 seats, always recorded). Whether that
    is legitimate is Murch's open question from T2.
 
+## Clients accept, the board admits (same day, second round)
+
+Joe: clients come to the board as players with their own Max-Neef needs, and
+acceptance may sit outside Triangle Cubed: only a client can **accept**,
+while inside the board a contribution is **admitted**, a lower-stakes bar.
+
+Model: three clients (family, school, workshop), each with four needs; their
+demand is what an even split of work would supply. Clients accept a cube's
+output need by need, up to their demand, so output beyond demand is not
+accepted. Credit per recorded hour in a cube is ADMIT_W + ACCEPT_W × the share
+of that cube's output accepted last period. Stewardship has no client and is
+credited by rule (R3).
+
+| credit mode (admit, accept weights) | rules | family | school | workshop | hours kitchen/learning/makers | period-to-period swing in kitchen share |
+|---|---|---|---|---|---|---|
+| admit only (1, 0) | visible | 73% | 73% | 99% | .24/.46/.29 | .004 |
+| admit only | learned | 81% | 81% | 98% | .27/.42/.31 | .010 |
+| admit + accept (.3, .7) | visible | 89% | 89% | 90% | .28/.40/.32 | .047 |
+| admit + accept | learned | 93% | 93% | 100% | .30/.37/.33 | .012 |
+| accept only (0, 1) | visible | 84% | 85% | 84% | .29/.39/.32 | .087 |
+| accept only | learned | 95% | 95% | 100% | .31/.36/.33 | .013 |
+
+(Client figures: each client's worst-met need, mean over the run. Family and
+school match because both count Subsistence, the worst-met need.)
+
+6. **Client acceptance corrects the skew of result 1.** With credit tied to
+   acceptance, work moves back toward the kitchen and the family's worst
+   need rises from 73-81% to 89-95%. Need-weighting does not have to be a
+   rule; it arrives through who accepts.
+7. **Acceptance alone, seen instantly, makes work swing.** With visible
+   accept-only credit, everyone moves to whichever cube was under-supplied
+   last period. The kitchen's share swings about 0.09 a period, and clients
+   do worse (84%) than when members learn more slowly (95%). The admitted
+   floor (.3) halves the swing.
+8. **The admitted floor keeps members.** Against an outsider (arena on),
+   accept-only credit is riskier for members: 20.1 of 24 stay, against 23.6
+   under admit-only, and the clients' worst need falls to 62%. With
+   admit + accept, 21.8 stay and the worst need is 74%.
+
+So the two-tier design does two different jobs in this model. Acceptance
+steers work toward what clients need. Admission gives members a steady floor
+that keeps them and damps the swings.
+
 ## Interview questions this raises
 
 - Q1 (from result 1): is credit per hour the same for every kind of work, or
@@ -77,6 +120,10 @@ The statements are in the docstring of `cube_board.py`, in brief:
 - Q2 (result 3): where are disputes over credit settled now, how fast, and
   at what cost?
 - Q3 (T2, result 5): do agents' credited hours dilute members' ownership?
+- Q5 (results 6-8): is "admitted" a word Triangle Cubed uses? What does an
+  admitted contribution earn before any client accepts, and who admits it?
+  Can a cube be credited for work no client will ever accept (stewardship,
+  tooling)?
 - Q4: what counts as the commons of a cube board (space, tools, members'
   attention, reputation)? Who stewards it, and is that work recorded?
 

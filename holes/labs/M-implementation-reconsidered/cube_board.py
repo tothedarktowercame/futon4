@@ -63,14 +63,39 @@ srow(3, Subsistence=.6, Idleness=.4)  # outsider: delivery meals, say
 N_HUMAN, N_AGENT, HOURS, T = 24, 6, 40.0, 80
 REGROW, STEWARD_EFF = 0.02, 0.002
 
+# Clients (Joe, 2026-12-08): players with their own Max-Neef needs. Only a
+# client can ACCEPT a cube's output; inside the board a recorded contribution
+# is ADMITTED, a lower bar. Credit per recorded hour in a cube is
+# ADMIT_W + ACCEPT_W x (share of that cube's output clients accepted last
+# period). Stewardship has no client; R3 credits it as a whole.
+CLIENTS = {"family":   ["Subsistence", "Affection", "Idleness", "Protection"],
+           "school":   ["Understanding", "Participation", "Identity", "Subsistence"],
+           "workshop": ["Creation", "Protection", "Freedom", "Understanding"]}
+CREDIT_MODES = {"admit": (1.0, 0.0),         # every recorded hour counts in full
+                "admit+accept": (0.3, 0.7),
+                "accept": (0.0, 1.0)}
+
+def acceptance(final, out_y):
+    """Clients accept output up to their demand, need by need. Returns the
+    share of each cube's output accepted and, per need, demand met."""
+    supply = np.concatenate([final, [out_y]]) @ S
+    m = supply > 0
+    frac = np.ones(len(NEEDS))
+    frac[m] = np.minimum(1.0, DEMAND[m] / supply[m])
+    acc = (S[:K] @ frac) / S[:K].sum(1)
+    met = np.where(DEMAND > 0, np.minimum(supply, DEMAND) / np.maximum(DEMAND, 1e-9), 1.0)
+    return acc, met
+
 def run(steward_credit=True, arena=True, rules_visible=True, ledger_lag=0,
-        outsider=None, agent_owners=True, seed=0):
+        outsider=None, agent_owners=True, credit_mode="admit", seed=0):
     rng = np.random.default_rng(seed)
     n = N_HUMAN + N_AGENT
     agent = np.arange(n) >= N_HUMAN
     active = np.ones(n, bool)            # False = left for the outsider
     c = 1.0
     credit_rate = np.array([1, 1, 1, 1.0 if steward_credit else 0.0])
+    admit_w, accept_w = CREDIT_MODES[credit_mode]
+    acc = np.ones(K)                      # last period's accepted share per cube
     est = np.ones((n, len(ACTS)))        # each member's estimated credit per hour
     ledger = []                           # per period: (n, acts) credited hours
     true_hours = np.zeros(n)
@@ -79,6 +104,7 @@ def run(steward_credit=True, arena=True, rules_visible=True, ledger_lag=0,
     fair = np.ones(n)                     # running credited / worked
     hist = []
     for t in range(T):
+        credit_rate = np.concatenate([admit_w + accept_w * acc, credit_rate[3:]])
         # --- members choose where to work (a strategy) ---
         if rules_visible:
             belief = np.tile(credit_rate * CAPTURE, (n, 1))
@@ -140,9 +166,12 @@ def run(steward_credit=True, arena=True, rules_visible=True, ledger_lag=0,
         c += REGROW * c * (1 - c) - (DRAW @ y + draw_out) + STEWARD_EFF * steward / 10
         c = float(np.clip(c, 0, 1))
         needs = np.concatenate([final, [out_y]]) @ S
+        acc, met = acceptance(final, out_y)
         own = credited / max(credited.sum(), 1e-9)
         tru = true_hours / max(true_hours.sum(), 1e-9)
-        hist.append(dict(c=c, needs=needs, active=active[~agent].sum(),
+        hist.append(dict(c=c, needs=needs, met=met, acc=acc.copy(),
+                         cube_hours=cube_hours / max(cube_hours.sum(), 1e-9),
+                         active=active[~agent].sum(),
                          own_gap=0.5 * np.abs(own - tru).sum(),
                          steward=steward))
     return hist
@@ -150,17 +179,23 @@ def run(steward_credit=True, arena=True, rules_visible=True, ledger_lag=0,
 # reference: everyone splits time evenly, healthy commons, no outsider
 _base_y = PROD * (N_HUMAN + N_AGENT) * HOURS * 0.25
 BASE = np.concatenate([np.clip(_base_y - A @ _base_y, 0, None), [0]]) @ S
+DEMAND = BASE.copy()   # clients want what the even split would supply
 
 def summary(h):
     m = BASE > 0
     worst = np.mean([(x["needs"][m] / BASE[m]).min() for x in h])
-    return dict(worst_need=worst, commons=np.mean([x["c"] for x in h]),
+    met = np.mean([x["met"] for x in h], 0)
+    clients = {c: min(met[NEEDS.index(n)] for n in ns) for c, ns in CLIENTS.items()}
+    return dict(worst_need=worst, client_worst=min(clients.values()),
+                **{f"client_{c}": v for c, v in clients.items()},
+                cube_share=np.mean([x["cube_hours"] for x in h], 0),
+                commons=np.mean([x["c"] for x in h]),
                 commons_end=h[-1]["c"], members_end=h[-1]["active"],
                 own_gap=h[-1]["own_gap"], steward=np.mean([x["steward"] for x in h]))
 
 def avg(seeds=8, **kw):
     rs = [summary(run(seed=s, **kw)) for s in range(seeds)]
-    return {k: np.mean([r[k] for r in rs]) for k in rs[0]}
+    return {k: np.mean([r[k] for r in rs], 0) for k in rs[0]}
 
 def show(label, r):
     print(f"{label:44s} {r['worst_need']:5.0%} {r['commons']:5.2f} {r['commons_end']:5.2f}"
@@ -180,6 +215,13 @@ if __name__ == "__main__":
     print("-- 3. outsider rule (arena off, so some members leave)")
     for o in (None, "open", "fee", "excluded"):
         show(f"outsider={o}", avg(arena=False, outsider=o))
+    print("-- 5. who accepts: credit modes (clients accept, the board admits)")
+    print(f"{'':44s} {'family':>7s} {'school':>7s} {'wkshop':>7s}  hours: kitchen/learning/makers")
+    for cm in CREDIT_MODES:
+        for vis in (True, False):
+            r = avg(credit_mode=cm, rules_visible=vis)
+            print(f"{cm + ' visible=' + str(vis):44s} {r['client_family']:7.0%} {r['client_school']:7.0%}"
+                  f" {r['client_workshop']:7.0%}  " + "/".join(f"{x:.2f}" for x in r["cube_share"]))
     print("-- 4. agents as owners")
     for ao in (True, False):
         show(f"agent_owners={ao}", avg(agent_owners=ao))
