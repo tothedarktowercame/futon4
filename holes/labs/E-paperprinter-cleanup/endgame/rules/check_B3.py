@@ -27,23 +27,52 @@ a name, whether they nest, and what a let's value is; the page text only locates
   (e) one tag, two facts (P-duplicate-tag).  A tag ⟦k⟧ is attached to two different lines.
       Reason "tag (k) names two facts".
 
+  (f) an anchorless Take/Let binds a letter the page already uses (C1, b94J02 "Take n = m").
+      A "Take"/"Let"/"Set"/"Obtain" line with no intro anchor whose formula's leading display d
+      is also the display of an ANCHORED introduction in scope, while the term holds at least two
+      distinct data binders displayed as d (the anchored one and the anchorless one): the printer
+      compared only anchored introductions, so the anchorless Take was never renamed apart.
+      Reason "anchorless Take binds d, already the display of <name> in scope".  An anchorless
+      Take whose letter has no anchored introduction (a94A01 "Take E = a measurable hull of s":
+      E is only the goal's \\exists binder, never introduced) is silent — a different defect
+      class (the page never names the object), not a collision.
+  (g) a cited fact's printed statement rebinds a page letter (C1, a94A01 "(∀μ, ∀s, …)").  A
+      formula segment printed in parentheses directly after a constant's leanref (the statement
+      of the cited lemma) binds a letter d (\\forall/\\exists/set-builder) that is the display of
+      an anchored data binder in scope at the line: the lemma's bound variable is printed under
+      the page's name for a different object.  Reason "cited fact <const> rebinds the page's d".
+      Case (c) sees the second object only as a leanref to a constant; here it is the cited
+      statement's own local binder.  A formula NOT attached to a constant's leanref (a claim's
+      own "We show (∀ m, …)") is the page's and is silent.
+
 A hygienic hypothesis binder (`h._@.…`) is anchored by its base name; an anchor of such a name on a
 "suppose"/"assume" line is the hypothesis's and introduces no data binder (W5-B3INTRO).
 
 Unmeasured: no elaborated constant/value for a record with a proof, or a term larger than the
-binder walk's budget (400,000 visits).
+binder walk's budget (400,000 visits).  (f) needs the anchorless binder to appear in the
+elaborated term under a name that prints as the colliding display; a witness the term binds only
+hygienically is not seen.
 
 Misses:
   * (d) is a text match of the value as the Define line prints it; a copy in another normal form
     is not seen (aunk03 kernel_integral_eq_modified prints R = n + 1/2 and later n + 2^{-1} in a
     lemma's instantiated statement).  Seeing that needs the walker's Step propositions and a
     normaliser (cost: one walk per record).
-  * (a)/(b) see introductions only through intro anchors; a binder introduced without an anchor
-    (an anchorless Let/Take, a binder inside a formula) is not compared.  Hypotheses (Prop
-    binders) are not compared by display: their names never print; their visible key is the tag (e).
+  * (a)/(b) see introductions only through intro anchors; (f) covers an anchorless Take/Let only
+    when its letter also has an anchored introduction.  A binder inside a formula is not
+    compared.  Hypotheses (Prop binders) are not compared by display: their names never print;
+    their visible key is the tag (e).
   * (c) sees a second object only when it is a leanref to a constant; two locals x in one formula
     (an outer x used under a formula's own \\forall x) cannot be told apart in text and are not flagged.
+    (g) covers exactly one such case: the printed statement attached to a cited constant.
   * A rename by the printer that keeps one display apart (x', n for atTop) is correct and clean.
+    The a94A01 red note "the limit's dummy variable printed x' in one line and n in the next"
+    (paperprinter-aligned catalogue row 3) claims otherwise; decided against the note: the two
+    limit dummies are distinct binders of two distinct hypotheses (hx and hmul), so no single
+    object is named twice, and within one formula the rename apart is what keeps the displays
+    distinct.  The cross-line inconsistency the note really points at (same sequence, two dummy
+    names, from `convert`) is a readability issue, not one-name-two-objects; detecting it needs
+    knowing the two Tendstos are about one sequence, which the text does not show.
 """
 import os, re, importlib.util
 
@@ -193,6 +222,9 @@ _LEADTOK = re.compile(r"^\s*((?:\\math[a-z]+\{[^{}]*\}|\\[A-Za-z]+|[A-Za-z])(?:_
 _TEXT_BINDER_VAR = re.compile(
     r"(?:for all|for every|for each|for some|for almost every|frequently|eventually)"
     r"(?: sufficiently large| sufficiently small| near [^}]*)?\s*\}?\s*(?:\\\))?\s*\\?\(?\s*([A-Za-z])(?![A-Za-z])")
+#: an introduction verb line with no intro anchor: "Take \(n = m\).", "Let \(u = …\)"
+_TAKE_LINE = re.compile(r"^\s*\\item\s+(?:Take|Let|Set|Obtain)\b")
+_INTRO_ANCHOR = re.compile(r"\\leanref\{\}\{local:")
 
 
 def _typed_value_key(e, scope, depth=0):
@@ -922,6 +954,57 @@ def check(row, const, constants):
                     hm = re.match(r"\s*([A-Za-z])(?:_\{|_[A-Za-z0-9]|\()", _strip_links(a))
                     if hm and hm.group(1) in bound:
                         hit(f"formula binds {hm.group(1)} and also shows another object ({tgt}) as {hm.group(1)}", raw)
+
+    # (f): an anchorless Take/Let binds a letter an anchored introduction in scope already carries
+    def _data_displays(d):
+        """Data binder records of the term whose display is d: [(name, rec)]."""
+        out = []
+        for n, recs in binders.items():
+            if B1._is_internal(n) or B1._sub_norm(B1._n2l(n) or "") != d:
+                continue
+            out.extend((n, r) for r in recs if r["data"])
+        return out
+
+    for i, raw, path in lines:
+        if not _TAKE_LINE.match(raw) or _INTRO_ANCHOR.search(raw):
+            continue
+        sm = _SEG.search(raw)
+        if not sm:
+            continue
+        t = _LEADTOK.match(_strip_links(sm.group(1) if sm.group(1) is not None else sm.group(2)))
+        if not t:
+            continue
+        d = B1._sub_norm(t.group(1))
+        if not d or len(d) != 1:
+            continue  # only a bare single-letter display is compared here
+        recs_d = _data_displays(d)
+        if len({id(r["node"]) for _n, r in recs_d}) < 2:
+            continue  # one binder only: no second object the letter could name
+        for i1, p1, n1, d1, _raw1, _def1 in intros:
+            if i1 < i and d1 == d and _in_scope(p1, path):
+                hit(f"anchorless Take binds {d}, already the display of {n1} in scope", raw)
+                break
+
+    # (g): a cited constant's printed statement rebinds the display of an in-scope page binder
+    for i, raw, path in lines:
+        indisp = sorted({d1 for i1, p1, _n1, d1, _r1, _df1 in intros
+                         if i1 < i and _in_scope(p1, path) and d1}, key=len, reverse=True)
+        if not indisp:
+            continue
+        rx_in = B1._display_rx(indisp)
+        for lm in re.finditer(r"\\leanref\{", raw):
+            _a, j = B1._group(raw, lm.end() - 1)
+            if j >= len(raw) or raw[j] != "{":
+                continue
+            tgt, k = B1._group(raw, j)
+            if tgt.startswith("local:"):
+                continue  # a page fact, not a cited constant
+            m = re.match(r"\s*\(?\s*\\\((.*?)\\\)", raw[k:], re.S)
+            if not m:
+                continue  # no statement printed in parentheses after the citation
+            plain = re.sub(r"(?<![A-Za-z\\])[A-Za-z](?:'+|\^\{\\prime+\})", " § ", _strip_links(m.group(1)))
+            for d in sorted(set(B1._bound_tokens(B1._sub_norm(plain), rx_in))):
+                hit(f"cited fact {tgt} rebinds the page's {d} in its printed statement", raw)
 
     # (d): Define n = V, V printed again in n's scope
     stmt = _strip_links(row.get("body") or "")

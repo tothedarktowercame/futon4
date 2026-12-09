@@ -96,6 +96,10 @@ reason, and the reason given is what justifies it and points to a fact on the pa
 - **B3.4** A defined name, not its value, is printed where it stands (d). V 640 / 482.
   ready: split(where the value is printed: calc row, sentence formula, closer).
 - **B3.5** One tag names one fact (e). V 0. ready: closed.
+- **B3.6** An anchorless Take/Let does not bind a letter already carried by an anchored
+  introduction in scope (f). kimi-2 2026-12-09 (C1 pilot): b94J02 "Take n = m".
+- **B3.7** A cited fact's printed statement does not rebind a page letter (g). kimi-2
+  2026-12-09 (C1 pilot): a94A01 "(∀μ, ∀s, …)" rebinding the page's s.
 
 ### B4 A definition introduces a new object
 - **B4.1** Define names something new. unit: a Define. violation: the let value is a literal,
