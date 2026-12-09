@@ -29,6 +29,7 @@ import numpy as np
 F, T = 8, 300
 REVENUE, WAGE, DRIFT = 6.0, 1.0, 0.03
 LEAD_RATE, START_CASH = 0.3, 1000.0   # leads per sales hour at win chance 1; runway
+COMP_END, START_H = 0.7, 100.0        # competitor quality at the end; starting team hours
 POP = 1 / np.arange(1, F + 1); POP /= POP.sum()
 
 def sig(z):
@@ -37,11 +38,11 @@ def sig(z):
 def run(sigma=0.2, kappa=0.2, seed=0):
     rng = np.random.default_rng(seed)
     q = np.zeros(F); standing = 0.0
-    H, cash = 100.0, START_CASH
+    H, cash = START_H, START_CASH
     ventures, queue, hist = [], [], []
     for t in range(T):
         Q = POP @ q
-        Qc = 0.1 + 0.6 * t / T
+        Qc = 0.1 + (COMP_END - 0.1) * t / T
         win = sig(6 * (Q - Qc))
         sales = sigma * H
         for _ in range(rng.poisson(LEAD_RATE * sales * win)):
@@ -83,7 +84,7 @@ def run(sigma=0.2, kappa=0.2, seed=0):
         if cash < 0:
             H *= 0.95
         elif cash > 200:
-            H = min(200.0, H * 1.02)
+            H = min(2 * START_H, H * 1.02)
         hist.append(dict(viable=viable, H=H, cash=cash, Q=Q, Qc=Qc, win=win))
     return hist
 
