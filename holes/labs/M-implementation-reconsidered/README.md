@@ -434,9 +434,12 @@ kind of business can give, over the needs it serves at all).
     needs, because it is a livelihood in itself. Three activities built the
     same way but with clients (a food hub, an embedded season in a client,
     a market day run with clients) each meet all nine and raise 5-7 client
-    functions. With them the viable share of random mixes goes from 1.4%
-    to 14.4%; a mix of only these three, governance tooling and rest passes
-    T, U, P and A. Without governance tooling the share falls to 4%.
+    functions. With them the viable share of random mixes goes from 1.6%
+    to 14.4%, but mostly on TC's side (T 26% -> 64%, A 30% -> 55%; U 53% ->
+    75%, P 28% -> 43%). Per hour they do no more for clients than the
+    specialist rows, and their client effects are invented, not grounded
+    (Joe: "I'm not seeing or believing" them). The embedded season is
+    spread over all nine clients, when it would go deep in one.
 
 ## Interview questions this raises
 
