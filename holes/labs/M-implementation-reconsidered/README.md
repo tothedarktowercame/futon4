@@ -312,6 +312,63 @@ So the two roles complement each other, as Joe described. Sales is
 necessary for cash and decides the outcome near the threshold. Platform work
 is what makes any amount of sales last.
 
+## The needs ledger in a portfolio (round 7, `portfolio_ledger.py`)
+
+Joe: add the ledger, and recognise that "a week in which Murch and I only
+build software is already accruing some kind of debt." The playout is how to
+balance the portfolio while meeting the needs of customers "*and their
+customers*" better, which "kind of reverses PageRank."
+
+Model: two founders, ten 8-hour blocks a week, 104 weeks. The ledger is a
+debt per need per holder (the founders; four client organisations from
+Joe's grid: clinic, food co-op, school, makerspace; and the people each one
+serves), with interest at 1% a week and no netting across needs or holders.
+The founders' nine needs each have a weekly floor: building meets Creation
+and Understanding, client work meets Participation and Identity, rest meets
+Idleness and Affection, cash meets Subsistence, Protection and Freedom.
+Paying for use is not debt (the glass of water). Revenue beyond the week's
+use is a promise, and becomes debt on the client's and its people's needs
+until a lasting gain (growth in the client's capability) repays it.
+
+| policy | founders' debt, week 26 -> 103 | clients' / people's debt, week 103 | lasting reach to people, week 103 | cash, week 103 |
+|---|---|---|---|---|
+| build-first (26 weeks building only, then balanced) | 199 -> 334 | 0 / 0 | 5.25 | 72 |
+| green-black (revenue and platform, no rest, ledger unread) | 62 -> 363 | 168 / 156 | 1.30 | 265 |
+| balanced (fixed: build 3, client 5 spread, rest 2) | 9 -> 0 | 0 / 0 | 5.28 | 133 |
+| ledger (blocks to the largest debt-weighted effect) | 5 -> 5 | 0.7 / 0.7 | 1.30 | 49 |
+| ledger + reach (also weighs unmet needs of unserved people) | 5 -> 4 | 0 / 0 | 4.85 | 49 |
+
+20. **Half a year of building alone leaves a debt two years do not clear.**
+    Build-first reaches week 26 with founders' debt of 199 (Affection first,
+    then cash). Interest compounds, and the balanced schedule that follows
+    cannot pay it down by week 103 (334). The platform is excellent (Q 0.98)
+    and nothing else is.
+21. **Green and black, ledger red.** Green-black ends with the most cash
+    (265) and a top-quality platform. It also has the largest founders'
+    debt (Affection: no rest), and debt to one client and its people that
+    keeps growing. It keeps selling to the client whose capability is
+    already saturated, beyond what that client uses each week. That is the
+    extraction C11 names.
+22. **A ledger driven only by debt stays with those it already owes.** The
+    pure ledger policy keeps every debt small but serves only one setting
+    (reach 1.30). Priority flows back from existing debts, and people not
+    yet served carry none. This is the reversed PageRank with no restart
+    vector.
+23. **The restart is what reaches customers' customers.** Adding the unmet
+    needs of people in every setting to the priority gives reach 4.85 with
+    debts still small. In this symmetric toy, though, the fixed balanced
+    schedule does as well or better (5.28, no debt, more cash). The ledger
+    rule would only earn its place when settings differ or something goes
+    wrong, which this run does not test.
+
+"Reversing PageRank", concretely: PageRank sends importance along links
+toward pages that are linked to, with a restart vector for random jumps.
+Here priority is sent backward along the supply and satisfier chains, from
+the needs of the people at the end (customers' customers), through their
+organisations, to the founders' blocks of work. The debts are where it
+starts from; the restart vector is the unmet needs of people not yet
+served.
+
 ## Interview questions this raises
 
 - Q1 (from result 1): is credit per hour the same for every kind of work, or
