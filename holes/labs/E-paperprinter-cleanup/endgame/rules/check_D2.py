@@ -35,13 +35,6 @@ Typed violations (Step tree; anchor = the owner's line on the page when it can b
     univ" with no line between).  Not owed: a row that starts at the proposition its own closer
     proves, or after an earlier endpoint of its chain that does (W10-D25b's cut).  Decided by
     walk_once.rows_dropped; constructed cases in walk_once_selftest.py.
-  - "sufficiency row dropped" (D2.5f): a rewrite-chain row whose typed before and after are different
-    propositions went into the reduction reorder and came out on no chain and no merged conclusion,
-    so the page passes from one proposition to another without saying so (m00A06
-    continuous_dslope_zero: the statement is "continuous", the page ends "Hence … is continuous on
-    univ" with no line between).  Not owed: a row that starts at the proposition its own closer
-    proves, or after an earlier endpoint of its chain that does (W10-D25b's cut).  Decided by
-    walk_once.rows_dropped; constructed cases in walk_once_selftest.py.
   - "stops short" (D2.5g): the block's final closer proves a proposition typed-different from the
     goal the block was working toward.  The goal is the owner's typed proposition peeled under its
     block's leading intro/assume/typaram Steps (one forallE binder each; b94J02 part (c): after
