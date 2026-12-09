@@ -140,6 +140,52 @@ attention) is tied to the lasting capability it leaves there. An engagement
 that is paid and viable on the triangle but fails C11 is the settlers' early
 boom: viable for the venture, extractive for the island.
 
+## Needs debt: accounting across all nine needs (Joe, 2026-12-09)
+
+Joe: this is a notion "not of 'technical debt' but of something a bit like
+that." Most companies ask whether the test suite is green and the bank
+balance is black, and stop there. Triangle Cubed needs an accounting across
+all of Max-Neef's dimensions.
+
+**Needs debt** (a working name): an obligation to some holder, on one
+particular need, that the company has incurred and not yet met, and that
+grows if left unserviced, as technical debt does. A **needs ledger** records
+it: a nine-by-three balance sheet (needs × members, client organisations,
+the people they serve). Each cell holds:
+
+- **assets**: lasting gains, each evidenced by a client or member reading
+  taken after the work (C10), not by a claim;
+- **liabilities**: a need held back (an inhibiting satisfier, such as
+  lock-in against Freedom); a handover the client cannot run (C11.3); a
+  promised gain not yet seen; a cost shifted onto the holder.
+
+**What makes it debt rather than a score:**
+
+1. **It accrues interest.** The models show three kinds. Fork divergence
+   grows each round until rebased (round 5): technical debt proper. Land
+   damage spreads to neighbours (the island): ecological debt. Lock-in
+   raises switching cost the longer it lasts.
+2. **It is denominated per need, with no exchange rate.** Island part 3
+   showed that payment raised the keepers' Subsistence and Protection but
+   could not repay what tending took from their Creation and Understanding.
+   A debt in one need cannot be paid off in another need's currency, which
+   is why one bottom line, or even three, does not suffice. "Green and
+   black" covers roughly two cells: the product's test suite (Protection,
+   client level) and the bank balance (Subsistence, members).
+3. **C11 is its covenant.** No cell may carry a liability that is still
+   growing after N periods. A company that breaches it is extractive by
+   another name (Joe).
+
+**A precedent to check (from memory, not verified):** the Economy for the
+Common Good's "Common Good Balance Sheet" is a matrix of values (human
+dignity; solidarity and social justice; environmental sustainability;
+transparency and co-determination) against stakeholder groups (suppliers,
+owners and financiers, employees, customers and business partners, the
+social environment). It is close in form: a matrix accounting with
+stakeholders on one axis. The differences: Max-Neef's needs replace values,
+and here entries are evidenced readings that accrue interest, not
+self-assessed points.
+
 ## A gap in the triangle
 
 On the island the settlers' early ventures would have passed all three
