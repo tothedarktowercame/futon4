@@ -44,13 +44,22 @@ NEEDS = ["Subsistence", "Protection", "Affection", "Understanding",
 N = {n: i for i, n in enumerate(NEEDS)}
 CLIENTS = ["kitchen", "clinic", "care home", "school", "co-op",
            "park", "makerspace", "registry", "credit union"]
-PROFILE = np.zeros((9, 9))
-for _o, (_a, _b) in enumerate([("Subsistence", "Affection"), ("Protection", "Subsistence"),
-                               ("Affection", "Protection"), ("Understanding", "Participation"),
-                               ("Participation", "Identity"), ("Idleness", "Affection"),
-                               ("Creation", "Understanding"), ("Identity", "Understanding"),
-                               ("Freedom", "Subsistence")]):
-    PROFILE[_o, N[_a]], PROFILE[_o, N[_b]] = 1.0, 0.3
+# PROFILE[c, n]: how far client c's capability reaches need n among the
+# people it serves. Diagonal = the client's own row of the Max-Neef grid;
+# off-diagonal = synergic effects (a kitchen also serves Affection and
+# Identity). Invented, row by row, from Joe's grid.
+PROFILE = np.array([
+    # Sub  Pro  Aff  Und  Par  Idl  Cre  Ide  Fre
+    [1.0, 0.2, 0.4, 0.1, 0.2, 0.2, 0.2, 0.3, 0.0],   # kitchen
+    [0.3, 1.0, 0.3, 0.2, 0.0, 0.0, 0.0, 0.1, 0.2],   # clinic
+    [0.3, 0.4, 1.0, 0.0, 0.1, 0.2, 0.0, 0.2, 0.0],   # care home
+    [0.0, 0.1, 0.2, 1.0, 0.4, 0.1, 0.3, 0.3, 0.3],   # school
+    [0.2, 0.2, 0.2, 0.3, 1.0, 0.0, 0.1, 0.4, 0.3],   # co-op
+    [0.0, 0.1, 0.4, 0.1, 0.2, 1.0, 0.2, 0.2, 0.2],   # park
+    [0.0, 0.0, 0.1, 0.4, 0.2, 0.2, 1.0, 0.3, 0.2],   # makerspace
+    [0.0, 0.3, 0.0, 0.2, 0.2, 0.0, 0.0, 1.0, 0.3],   # registry
+    [0.4, 0.4, 0.0, 0.1, 0.2, 0.0, 0.0, 0.1, 1.0],   # credit union
+])
 ORG_OPEN = np.zeros(9)
 for _n, _v in (("Understanding", .5), ("Participation", .4), ("Freedom", .4), ("Creation", .3), ("Identity", .3)):
     ORG_OPEN[N[_n]] = _v
@@ -75,10 +84,13 @@ def run(breadth=4, openness=0.5, kappa=0.2, price=1.5, hours=40.0, start_cash=40
             k_at_26 = k.copy()
     org = k[:, None] * (openness * ORG_OPEN - (1 - openness) * LOCK)[None, :]
     people = k_eff @ PROFILE
-    return dict(k=k, k_eff=k_eff, Q=Q, cash=cash, min_cash=min_cash, org=org,
+    spill = k_eff - k
+    board_direct = k[:, None] * PROFILE      # via Triangle Cubed's own work for that client
+    board_spill = spill[:, None] * PROFILE   # via the other clients, through open delivery
+    return dict(k=k, k_eff=k_eff, board_direct=board_direct, board_spill=board_spill, Q=Q, cash=cash, min_cash=min_cash, org=org,
                 people=people, engaged=engaged, k_at_26=k_at_26)
 
-def check(r, floor=0.3):
+def check(r, floor=0.8):
     fails = []
     if r["min_cash"] < 0:
         fails.append("C")
@@ -93,7 +105,7 @@ def check(r, floor=0.3):
 BREADTHS = list(range(1, 10))
 OPENNESS = [round(x, 1) for x in np.linspace(0, 1, 11)]
 
-def region(floor=0.3, **kw):
+def region(floor=0.8, **kw):
     return [[check(run(b, o, **kw), floor) for b in BREADTHS] for o in OPENNESS]
 
 if __name__ == "__main__":
