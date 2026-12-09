@@ -369,6 +369,40 @@ organisations, to the founders' blocks of work. The debts are where it
 starts from; the restart vector is the unmet needs of people not yet
 served.
 
+## Which activities TC is made of (round 8, 2026-12-09, `tc_profile.py`, `activity_network.py`)
+
+Joe: the question is "what system do we need to build to translate [our
+needs] into something that helps others satisfy their needs, and again in
+terms of helping them satisfy their clients' needs"; TC's needs should be
+met "through something that *also* differentially helps others". Farming
+and weekend music would meet TC's needs and feed and entertain others, but
+would change no one's ability.
+
+`tc_profile.py` (a TC can profile, nine sliders) answers only whether TC's
+needs are met. `activity_network.py` replaces it with a portfolio of
+activities. Each activity is a row of a tensor: TC's needs met, needs
+consumed by others, clients' ability raised, and the clients' people's
+needs met through that ability. Constraints: T (TC's needs reach the
+floor), U and P (each client's worst need, and its people's worst need,
+rise through ability only, never consumption), and A (for each of TC's
+needs, at least α of what meets it comes from activities that also raise
+clients' ability). A is Ostrom's appropriation-provision link (2B) taken
+need by need.
+
+Results, with invented activities and rates:
+
+24. Farm and fun meets T and fails U, P and A. Software alone (open build,
+    teaching, interop) fails U and P by exactly zero, because the worst
+    need of the registry and the credit union is Affection, and of the
+    co-op Idleness, and no software activity raises those.
+25. Two covering conditions do not depend on the rates. (1) Every need
+    that is some client's worst must be raised by some activity in the
+    mix. (2) Every one of TC's nine needs must be met by some activity that
+    also raises clients' ability. In this activity list only convivial
+    co-working covers Affection and Idleness on both sides; removing it
+    leaves no viable mix (of 20,000), and removing open build leaves 0.02%.
+    Whether such an activity exists for TC is a question for Murch.
+
 ## Interview questions this raises
 
 - Q1 (from result 1): is credit per hour the same for every kind of work, or
