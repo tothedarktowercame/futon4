@@ -8,215 +8,209 @@ operating the software & becoming a conglomerate or federation of
 co-operatives." "The GTM is building a credible operating team that can
 unlock locked in businesses, and win the existing locked-in customers over;
 in the near term, grab the early economics & expand to adjacent businesses
-as the services that these new businesses need."
+as the services that these new businesses need." "expanding to the
+'adjacent businesses' means that we could provide more and more of the
+platform for new businesses. For instance, if we serve fruit sellers, we
+could expand to kitchens next, by serving just a few more needs."
+
+The table of kinds and functions is business_functions.NEED_F (claude-9
+with Joe, same day): nine kinds of business by eleven business functions
+(stock, premises, payments, ...), each entry how much that kind needs that
+function. It is invented, and it lists only functions every business has,
+so it leaves out what is special to a kind (a clinic's patient records, a
+kitchen's food-safety log). The overlaps it shows are therefore too high.
 
 Who is in it
-  businesses   M of them. Each uses the same J services (payments,
-               inventory, ...) and today buys each from an incumbent at
-               INC_PRICE[j] a month. Leaving costs it SWITCH[i, j]: months
-               of the incumbent's fee (migration, retraining, risk). That
-               cost is the lock-in.
-  service      one co-operative per service. It operates the open-source
-  co-ops       equivalent for its customers: a team costing FIXED[j] a month
-               whatever the number of customers, plus MARGINAL[j] a customer.
-               It charges (1 - discount) x the incumbent's current price,
-               but once it covers its costs it does not follow the incumbent
-               below its own average cost (customers who have moved stay).
-  federation   holds what the co-ops share: the track record (credibility),
-               the fund that surpluses go into and launches come out of, and
-               the customer base.
+  businesses   PER_KIND of each kind. Each buys a suite covering its needs
+               from an incumbent at UNIT_FEE x (sum of its needs) a month.
+               Leaving costs it SWITCH[i] months of that fee: the lock-in.
+  platform     what the federation operates: a level per function. A kind
+               can be served once the platform's level reaches that kind's
+               need on every function. To enter a kind the federation builds
+               only the shortfall:  extra[k] = sum_f max(0, NEED[k, f] - level[f]).
+  co-ops       one operating co-op per kind entered. It charges
+               (1 - discount) x the incumbent's current price, and once it
+               covers its costs it does not follow the incumbent below its
+               own average cost.
+  federation   holds what the co-ops share: the platform, the track record
+               (credibility), and the fund surpluses go into and entries
+               come out of.
 
 What happens each month
   credibility  c = c0 + (1 - c0)(1 - exp(-E / e_half)), E = customer-months
-               operated so far by all the co-ops together. An unproven
-               operator's promised saving is discounted by c.
-  switching    a business moves service j to the federation when
-                   c x saving x horizon >= SWITCH[i, j] x p_inc0[j] x (1 - beta x a)
-               saving = incumbent's price now - federation's price; a = the
-               share of that business's other services already with the
-               federation (data already moved, the team already known). At
-               most `onboard` businesses a month per co-op, easiest first.
-  incumbent    once it has lost `react_at` of a service's customers it cuts
-               its price by `react_rate` a month, down to twice the co-op's
-               marginal cost. The co-op's price follows it down as far as
-               average cost, so the margin is widest early and later
-               customers are offered a smaller saving.
-  launch       service j + 1 (the adjacent one) is launched as a new co-op
-               when the co-ops already running cover their costs between
-               them and the fund holds LAUNCH[j + 1] plus `reserve_months` of
-               its fixed cost.
-  inputs       the co-ops are businesses too. For each customer it serves,
-               a co-op needs `gamma` units of each other service. It buys
-               them from the incumbent at the incumbent's price until the
-               federation runs that service, and from then on from the sister
-               co-op at marginal cost. (Joe: "expand to adjacent businesses
-               as the services that these new businesses need".)
-  fund         += sum over co-ops of customers x (price - MARGINAL) - FIXED
-               - inputs. If it falls below zero the federation has failed.
+               operated so far, across all kinds.
+  switching    a business of an entered kind moves when
+                   c x saving x horizon >= SWITCH[i] x incumbent's starting price
+               At most `onboard` businesses a month per co-op, easiest first.
+  incumbent    each kind has its own. Once it has lost `react_at` of its
+               customers it cuts its price by `react_rate` a month, down to
+               twice the co-op's running cost per customer.
+  costs        running a customer: RUN x (sum of its needs). Operating the
+               platform: TEAM x (sum of levels) a month, whatever the number
+               of customers.
+  entry        the next kind is the one with the least extra to build. It is
+               entered when the co-ops already running cover the platform's
+               cost between them and the fund holds the entry cost
+               (BUILD x extra + ENTRY) plus `reserve_months` of the larger
+               platform's cost.
+  fund         += revenue - running costs - platform cost. Below zero, the
+               federation has failed.
 
-Four places where size matters (each can be switched off)
-  track        credibility is earned by every co-op and used by all
-               (shared_track=False: each co-op has only its own record).
-  adjacency    beta > 0: a business already served switches more easily.
-  inputs       each service the federation runs is one the other co-ops
-               stop buying from an incumbent, and the sister co-op's use
-               counts toward the track record (internal=False: co-ops keep
-               buying from incumbents).
-  expansion    surplus from one service pays for launching the next
-               (expand=False: one service only, an ordinary single-product
-               company).
+Three places where size matters (each can be switched off)
+  platform     reuse=False: each kind gets its own platform, built from
+               nothing and operated separately (nine separate vertical
+               software companies under one fund).
+  track        shared_track=False: each co-op has only its own record.
+  expansion    expand=False: the first kind only.
 
 Run: python3 -I federation_gtm.py
 """
+import sys
+from pathlib import Path
+
 import numpy as np
 
-SERVICES = ["payments", "inventory", "pricing & analytics", "banking", "cover"]
-J = len(SERVICES)
-#                     pay   inv   p&a   bank  cover     (money per business per month)
-INC_PRICE = np.array([10.0, 8.0, 8.0, 12.0, 14.0])     # the incumbent's price at the start
-MARGINAL = np.array([2.0, 1.5, 1.5, 3.0, 5.0])         # co-op's cost per customer
-FIXED = np.array([150.0, 120.0, 120.0, 250.0, 300.0])  # co-op's operating team, per month
-LAUNCH = np.array([0.0, 300.0, 300.0, 800.0, 1000.0])  # one-off cost of starting the co-op
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # so that python3 -I finds the sibling module
+from business_functions import CLIENTS as KINDS, FUNCTIONS, NEED_F as NEED
+
+K, F = NEED.shape
+SIZE = NEED.sum(1)                 # a kind's whole need, in units
 
 DEFAULTS = dict(
-    M=300, T=72, seed=0,
-    c0=0.25, e_half=600.0,          # starting credibility; customer-months to get halfway to 1
-    switch_mean=12.0,               # mean lock-in, in months of the incumbent's fee
-    lock_floor=0.0,                 # the least locked-in business's lock-in, same unit
-    gamma=0.05,                     # units of each other service a co-op needs per customer
-    horizon=24.0,                   # months of saving a business counts
-    discount=0.2,                   # federation price = (1 - discount) x incumbent's price
-    beta=0.5,                       # adjacency: cut in switching cost when all else is already moved
-    onboard=8,                      # businesses a co-op can take on per month
-    react_at=0.15, react_rate=0.02, # incumbent's response
-    start_cash=1500.0, reserve_months=3.0,
-    shared_track=True, expand=True, internal=True,
+    start="fruit stall", per_kind=300, T=120, seed=0,
+    c0=0.4, e_half=600.0,          # starting credibility; customer-months to get halfway to 1
+    switch_mean=12.0,              # mean lock-in, in months of the incumbent's fee
+    lock_floor=1.5,                # the least locked-in business's lock-in, same unit
+    horizon=24.0,                  # months of saving a business counts
+    discount=0.2,                  # co-op price = (1 - discount) x incumbent's price
+    onboard=8,                     # businesses a co-op can take on per month
+    react_at=0.15, react_rate=0.02,
+    unit_fee=3.0,                  # incumbent's fee per unit of need per month
+    run=1.0,                       # co-op's cost per unit of need per customer per month
+    team=40.0,                     # platform cost per unit of level per month
+    build=400.0,                   # one-off cost per unit of level built
+    entry=200.0,                   # one-off cost of entering a kind, besides building
+    start_cash=4000.0, reserve_months=3.0,
+    reuse=True, shared_track=True, expand=True,
 )
 
 
-def input_cost(inc, live, internal, gamma):
-    """What each co-op pays per customer for the other services it needs: marginal cost from a
-    sister co-op where the federation runs the service, the incumbent's price where it does not."""
-    unit = np.where(live & bool(internal), MARGINAL, inc)
-    return gamma * (unit.sum() - unit)
-
-
-def fed_price(inc, n, discount, in_cost=0.0):
-    """Co-op prices: the discounted incumbent price, not below average cost (inputs included),
-    never above the discounted starting price."""
-    avg_cost = MARGINAL + in_cost + FIXED / np.maximum(n, 1)
-    return np.maximum((1 - discount) * inc, np.minimum(avg_cost, (1 - discount) * INC_PRICE))
+def expansion_path(start="fruit stall", need=NEED):
+    """Kinds in the order entered (least extra first), with the extra each needs on arrival."""
+    level = np.zeros(F); left = list(range(K)); k = KINDS.index(start)
+    order, extra = [], []
+    while True:
+        e = np.clip(need[k] - level, 0, None)
+        order.append(k); extra.append(e)
+        level = np.maximum(level, need[k]); left.remove(k)
+        if not left:
+            return np.array(order), np.array(extra)
+        k = min(left, key=lambda c: np.clip(need[c] - level, 0, None).sum())
 
 
 def run(**kw):
     p = {**DEFAULTS, **kw}
-    M, T = int(p["M"]), int(p["T"])
+    M, T = int(p["per_kind"]), int(p["T"])
     rng = np.random.default_rng(p["seed"])
-    # lock-in differs between businesses and services (exponential: many lightly locked, a few deeply)
-    switch = p["lock_floor"] + rng.exponential(max(p["switch_mean"] - p["lock_floor"], 1e-9), size=(M, J))
-    on = np.zeros((M, J), bool)
-    live = np.zeros(J, bool); live[0] = True
-    launched_at = np.full(J, -1); launched_at[0] = 0
-    inc = INC_PRICE.copy()
-    fund = p["start_cash"]; exp_j = np.zeros(J); failed_at = -1
-    out = {k: [] for k in ("customers", "fund", "cred", "margin", "saving", "inc", "surplus", "inputs")}
+    switch = p["lock_floor"] + rng.exponential(max(p["switch_mean"] - p["lock_floor"], 1e-9), size=(K, M))
+    order, extra = expansion_path(p["start"])
+    extra_units = extra.sum(1) if p["reuse"] else SIZE[order]      # what entering each kind costs to build
+    inc0 = p["unit_fee"] * SIZE; inc = inc0.copy()
+    run_cost = p["run"] * SIZE
+    on = np.zeros((K, M), bool)
+    live = np.zeros(K, bool); entered_at = np.full(K, -1)
+    level = np.zeros(F); own_units = np.zeros(K)                   # own_units: used when reuse is off
+    exp_k = np.zeros(K); failed_at = -1
+    fund = p["start_cash"]
+
+    def platform_cost():
+        return p["team"] * (level.sum() if p["reuse"] else own_units.sum())
+
+    def enter(i, t):
+        nonlocal fund, level
+        k = order[i]
+        fund -= p["build"] * extra_units[i] + p["entry"]
+        level = np.maximum(level, NEED[k]); own_units[k] = SIZE[k]
+        live[k] = True; entered_at[k] = t
+
+    enter(0, 0)
+    out = {k: [] for k in ("customers", "fund", "cred", "price", "inc", "platform", "surplus", "saving")}
     for t in range(T):
-        e_all = exp_j.sum()
-        for j in np.flatnonzero(live):
-            e = e_all if p["shared_track"] else exp_j[j]
+        n = on.sum(1)
+        # each co-op's share of the platform cost, by customers, for its average-cost floor
+        pc = platform_cost()
+        share = pc / max(n[live].sum(), 1)
+        price = np.maximum((1 - p["discount"]) * inc, np.minimum(run_cost + share, (1 - p["discount"]) * inc0))
+        for k in np.flatnonzero(live):
+            e = exp_k.sum() if p["shared_track"] else exp_k[k]
             c = p["c0"] + (1 - p["c0"]) * (1 - np.exp(-e / p["e_half"]))
-            in_cost = input_cost(inc, live, p["internal"], p["gamma"])
-            price = fed_price(inc, on.sum(0), p["discount"], in_cost)[j]
-            others = (on.sum(1) - on[:, j]) / (J - 1)
-            barrier = switch[:, j] * INC_PRICE[j] * (1 - p["beta"] * others)
-            ready = (~on[:, j]) & (c * (inc[j] - price) * p["horizon"] >= barrier)
+            barrier = switch[k] * inc0[k]
+            ready = (~on[k]) & (c * (inc[k] - price[k]) * p["horizon"] >= barrier)
             idx = np.flatnonzero(ready)
-            idx = idx[np.argsort(barrier[idx])][: int(p["onboard"])]
-            on[idx, j] = True
-        n = on.sum(0)
-        in_cost = input_cost(inc, live, p["internal"], p["gamma"])
-        price = fed_price(inc, n, p["discount"], in_cost)
-        vol = np.where(live, n, 0)
-        need = p["gamma"] * (vol.sum() - vol)                       # (J,) units of k the co-ops need
-        inside = live & bool(p["internal"])
-        inputs = vol * in_cost                                      # paid by each co-op, per month
-        surplus = np.where(live, n * (price - MARGINAL) - FIXED, 0.0)
-        fund += surplus.sum() - inputs.sum()
-        exp_j += n + np.where(inside, need, 0.0)
-        lost = n / M
-        floor = 2 * MARGINAL
-        inc = np.where(lost >= p["react_at"], np.maximum(floor, inc * (1 - p["react_rate"])), inc)
+            on[k, idx[np.argsort(barrier[idx])][: int(p["onboard"])]] = True
+        n = on.sum(1)
+        surplus = (n * (price - run_cost)).sum() - pc
+        fund += surplus
+        exp_k += n
+        inc = np.where(n / M >= p["react_at"], np.maximum(2 * run_cost, inc * (1 - p["react_rate"])), inc)
         if fund < 0 and failed_at < 0:
             failed_at = t
-        nxt = int(live.sum())
-        if p["expand"] and failed_at < 0 and nxt < J and surplus.sum() - inputs.sum() >= 0 and \
-                fund >= LAUNCH[nxt] + p["reserve_months"] * FIXED[nxt]:
-            fund -= LAUNCH[nxt]; live[nxt] = True; launched_at[nxt] = t + 1
-        e = exp_j.sum()
+        i = int(live.sum())
+        if p["expand"] and failed_at < 0 and i < K and surplus >= 0:
+            grown = p["team"] * (extra_units[i] if p["reuse"] else SIZE[order[i]])
+            if fund >= p["build"] * extra_units[i] + p["entry"] + p["reserve_months"] * (pc + grown):
+                enter(i, t + 1)
+        e = exp_k.sum()
         out["customers"].append(n.copy()); out["fund"].append(fund)
         out["cred"].append(p["c0"] + (1 - p["c0"]) * (1 - np.exp(-e / p["e_half"])))
-        out["margin"].append(np.where(live, price - MARGINAL, np.nan))
-        # what a business saves a month, against the incumbents' starting prices
-        out["saving"].append((on * (INC_PRICE - price)[None]).sum(1).mean())
-        out["inc"].append(inc.copy()); out["surplus"].append(surplus.copy()); out["inputs"].append(inputs.copy())
+        out["price"].append(np.where(live, price, np.nan)); out["inc"].append(inc.copy())
+        out["platform"].append(platform_cost()); out["surplus"].append(surplus)
+        out["saving"].append((n * (inc0 - price)).sum())           # all customers together, per month
         if failed_at >= 0:
             break
     res = {k: np.array(v) for k, v in out.items()}
-    res.update(launched_at=launched_at, failed_at=failed_at, on=on, M=M, params=p)
+    res.update(entered_at=entered_at, failed_at=failed_at, order=order, extra_units=extra_units,
+               per_kind=M, params=p)
     return res
 
 
-def months_to_share(res, share=0.25):
-    """For each service: months from its launch until `share` of the M businesses use it
-    (nan if never launched or never reached). Falling numbers = later services spread faster."""
-    out = np.full(J, np.nan)
-    for j in range(J):
-        if res["launched_at"][j] < 0:
-            continue
-        hit = np.flatnonzero(res["customers"][:, j] >= share * res["M"])
-        if hit.size:
-            out[j] = hit[0] + 1 - res["launched_at"][j]
-    return out
-
-
-def first_month_uptake(res, months=6):
-    """Customers a service has `months` after its launch (nan if not launched or run too short)."""
-    out = np.full(J, np.nan)
-    for j in range(J):
-        t = res["launched_at"][j] + months - 1
-        if res["launched_at"][j] >= 0 and t < len(res["customers"]):
-            out[j] = res["customers"][t, j]
-    return out
+def stages(res):
+    """One label per month for the federation as a whole:
+    'cost' (no revenue yet), 'part' (revenue covers part of the costs), 'covers' (covers its
+    costs), 'funds' (a month in which a new kind was entered out of the fund)."""
+    n = res["customers"].sum(1)
+    lab = np.where(n == 0, "cost", np.where(res["surplus"] < 0, "part", "covers")).astype(object)
+    for t in res["entered_at"]:
+        if 0 < t <= len(lab):
+            lab[t - 1] = "funds"
+    return lab
 
 
 def outcome(res):
-    """'failed', 'stalled' (alive but under 10% of the market on every service) or 'spread'."""
+    """'failed', 'stalled' (alive, one kind, under 10% of it) or 'spread'."""
     if res["failed_at"] >= 0:
         return "failed"
-    return "spread" if (res["customers"][-1] >= 0.1 * res["M"]).any() else "stalled"
+    kinds = int((res["entered_at"] >= 0).sum())
+    return "spread" if kinds > 1 or res["customers"][-1].max() >= 0.1 * res["per_kind"] else "stalled"
 
 
 VARIANTS = {
-    "federation (all four)": {},
+    "federation": {},
+    "a platform per kind": {"reuse": False},
     "no shared track record": {"shared_track": False},
-    "no adjacency": {"beta": 0.0},
-    "co-ops buy from incumbents": {"internal": False},
-    "one service only": {"expand": False},
+    "one kind only": {"expand": False},
 }
 
 if __name__ == "__main__":
+    order, extra = expansion_path()
+    print("expansion path from the fruit stall: extra to build on arrival, of the kind's whole need")
+    for k, e in zip(order, extra):
+        top = ", ".join(f"{FUNCTIONS[f]} +{e[f]:.1f}" for f in np.argsort(-e)[:4] if e[f] > 1e-9)
+        print(f"  {KINDS[k]:13s} {e.sum():4.1f} of {SIZE[k]:4.1f} ({e.sum() / SIZE[k]:4.0%})   {top}")
+    print(f"  built once {extra.sum():.1f}; a platform per kind {SIZE.sum():.1f}\n")
     for name, kw in VARIANTS.items():
         r = run(**kw)
-        n = r["customers"][-1]
-        print(f"{name:27s} {outcome(r):8s} services {int((r['launched_at'] >= 0).sum())}"
-              f"  customers {' '.join(f'{int(x):3d}' for x in n)}"
-              f"  fund {r['fund'][-1]:8.0f}  saving/business {r['saving'][-1]:5.1f}"
-              f"  after 6 months: {' '.join('  -' if np.isnan(x) else f'{int(x):3d}' for x in first_month_uptake(r))}")
-    for floor in (0.0, 1.5):
-        print(f"\noutcome by starting credibility (rows) and mean lock-in in months of fee (columns);"
-              f" least locked-in business: {floor} months")
-        locks = [4, 8, 12, 16, 20, 24]
-        print("        " + " ".join(f"{s:>8d}" for s in locks))
-        for c0 in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6):
-            print(f"  {c0:4.1f}  " + " ".join(f"{outcome(run(c0=c0, switch_mean=s, lock_floor=floor)):>8s}"
-                                             for s in locks))
+        kinds = int((r["entered_at"] >= 0).sum())
+        print(f"{name:24s} {outcome(r):8s} kinds {kinds}  customers {int(r['customers'][-1].sum()):3d}"
+              f"  fund {r['fund'][-1]:7.0f}  platform cost/month {r['platform'][-1]:5.0f}"
+              f"  entered in months {' '.join(str(int(t)) for t in r['entered_at'][r['order']] if t >= 0)}")
