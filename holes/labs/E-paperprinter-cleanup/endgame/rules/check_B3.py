@@ -65,6 +65,10 @@ Misses:
   * (c) sees a second object only when it is a leanref to a constant; two locals x in one formula
     (an outer x used under a formula's own \\forall x) cannot be told apart in text and are not flagged.
     (g) covers exactly one such case: the printed statement attached to a cited constant.
+    (g) compares against ANCHORED page binders only: the statement's own variables (b94J02's A, C,
+    D, printed with "no sentence of their own") have no anchor, so a cited statement rebinding A
+    is not flagged (claude-12 review 2026-12-09: constructed case rebinding the anchored m flags,
+    the same with A does not).
   * A rename by the printer that keeps one display apart (x', n for atTop) is correct and clean.
     The a94A01 red note "the limit's dummy variable printed x' in one line and n in the next"
     (paperprinter-aligned catalogue row 3) claims otherwise; decided against the note: the two
