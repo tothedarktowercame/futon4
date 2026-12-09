@@ -215,6 +215,64 @@ The board forms the teams; in practice duos and trios may form themselves.
 Only the member who carried a corner is updated. There are no agents yet
 (T2). The response curve and the skill distributions are invented.
 
+## Long-term viability in a contribution commons (round 5, `contribution_commons.py`)
+
+Joe: Triangle Cubed is a "contribution commons". The simulation should ask
+how to run more projects that are viable for more of the time, as time goes
+by. And Triangle Cubed might not only have a Cybersyn but be one for a
+larger pool of clients.
+
+Model (clone-and-customise; details in the docstring): a shared base with a
+quality per kind of need that **grows** when work is upstreamed, which the
+island's land could not do. Client ventures drift from upstream, and drift
+costs maintenance hours. A venture whose maintenance costs more than its
+client pays, three rounds running, loses the client. A keeper share KAPPA of
+hours goes to rebasing and upstreaming, accepted upstream at a rate that
+depends on Triangle Cubed's standing there. Contributions raise the
+standing; the support load of drifting private forks lowers it. **View**:
+local (first come, first served; upstream whatever is most divergent) or
+pooled (Triangle Cubed as a Cybersyn for the pool: build and upstream by how
+many clients share the need).
+
+Viable ventures, first 100 rounds -> last 100 (mean of 6 seeds):
+
+| keeper share | local | pooled |
+|---|---|---|
+| 0 | 13.8 -> 13.3 | 13.8 -> 13.3 |
+| 0.1 | 16.6 -> 16.4 | 17.8 -> 19.9 |
+| 0.2 | 22.6 -> 24.1 | 28.0 -> 67.5 |
+| 0.3 | 37.2 -> 57.5 | 49.8 -> 65.0 (hours run out) |
+
+Sensitivity (keeper share 0.2, local -> pooled, last 100 rounds): as built
+24 / 68; upstream acceptance halved 22 / 27; drift doubled 12 / 23;
+standing upstream with no effect 60 / 74.
+
+13. **With no keeper work, viability is a treadmill.** Ventures are viable
+    when built, drift, lose their clients, and are replaced. The count is
+    flat (about 13.5) for 300 rounds. Every venture passes its triangle at
+    the start, and none lasts.
+14. **There is a threshold.** Below a certain keeper share the commons does
+    not grow faster than forks drift, and the count stays flat. Above it,
+    growth compounds: upstreamed kinds cost less to build and drift less.
+    Where the threshold sits depends on the upstream acceptance rate and the
+    drift rate, both invented. It moves a lot (sensitivity line).
+15. **Being a Cybersyn for the pool lowers the threshold.** At keeper share
+    0.2, the pooled view grows from 28 to 67.5 viable ventures; the local
+    view stays at about 24. The difference is entirely which upstream work
+    gets done: the kinds many clients share, rather than whichever fork is
+    in most trouble.
+16. **Early extraction raises the threshold.** With standing upstream having
+    no effect, even keeper share 0.1 grows (pooled 19 -> 50). With it,
+    drifting forks erode standing early, upstreaming is accepted less, and
+    the same share stalls. This is the island lesson in commons form:
+    extraction damages the relationship that contribution needs.
+
+So long-term viability is a property of the board's rules (keeper share,
+pooled view) and of its standing with upstream, not of any one venture's
+triangle. In Joe's terms, "more viable for more of the time" needs the
+keeper share above the threshold, and the threshold is lowest when the board
+sees the whole pool.
+
 ## Interview questions this raises
 
 - Q1 (from result 1): is credit per hour the same for every kind of work, or
@@ -234,6 +292,9 @@ Only the member who carried a corner is updated. There are no agents yet
   trios find each other? How does Triangle Cubed learn who is good at
   desirability, feasibility and viability work, and does it admit ventures
   partly to find out?
+- Q10 (results 13-16): what share of a cube's hours goes to upstream work
+  now? Does Triangle Cubed see demand across all its clients, or cube by
+  cube?
 - Q4: what counts as the commons of a cube board (space, tools, members'
   attention, reputation)? Who stewards it, and is that work recorded?
 
