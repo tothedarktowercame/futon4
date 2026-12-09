@@ -197,7 +197,7 @@ def outcome(res):
 
 
 VARIANTS = {
-    "federation (all three)": {},
+    "federation (all four)": {},
     "no shared track record": {"shared_track": False},
     "no adjacency": {"beta": 0.0},
     "co-ops buy from incumbents": {"internal": False},
