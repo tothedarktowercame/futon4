@@ -14,6 +14,8 @@ B3.2	B3	active		One binder keeps one display (check_B3 b).	flag:B3	^one binder .
 B3.3	B3	active		A formula does not show two objects with one letter (check_B3 c).	flag:B3	^formula binds	
 B3.4	B3	active		A defined name, not its value, is printed where the name stands (check_B3 d).	flag:B3	^value of .* printed where	
 B3.5	B3	active		One tag names one fact (check_B3 e).	flag:B3	^tag .* names two facts	
+B3.6	B3	active		An anchorless Take/Let does not bind a letter an anchored introduction in scope already carries (check_B3 f).	flag:B3	^anchorless Take binds	kimi-2 2026-12-09, C1 red-note pilot: b94J02 "Take n = m"
+B3.7	B3	active		A cited fact's printed statement does not rebind a page letter (check_B3 g).	flag:B3	^cited fact .* rebinds	kimi-2 2026-12-09, C1 red-note pilot: a94A01 (∀μ, ∀s, …)
 B4.1	B4	active		Define names something new: not a literal, a cast or anonymous constructor of one, or a variable in scope.	gap	definition introduces no new object	G: the gap marker; V: check_B4 flags, counted here through B4.2
 B4.2	B4	retired	B4.1	(the V measure of B4.1, never a sub-rule of its own: a Define printed for a literal or a variable in scope)	flag:B4	^B4-(literal|variable)	counted as B4.1; a row of its own because one row holds one measure (as R1.5 for R2.1.1)
 R1.1	R1	active		A tagged local fact the step's term uses is cited in the step's zone.	flag:R1	^step .*: uses .*=.*, not cited	
@@ -67,6 +69,7 @@ D2.5d6	D2	active		An eliminator terminal (a case split under a transport) is a m
 D2.5d7	D2	active		An inferred-instance terminal is a marked gap.	flag:D2	^sufficiency end \(instance\)	
 D2.5e	D2	active		The reduced goal's proof is printed above its reduction and not adjacent to it.	flag:D2	^sufficiency end \(earlier-fact\)	
 D2.5f	D2	active		A reduction row that changes the proposition is printed or marked, never dropped by the reorder; a row that starts at (or after) the proposition the closer proves is not owed.	flag:D2	^sufficiency row dropped	
+D2.5g	D2	active		A block's final closer proves the goal the block worked toward: the owner's proposition peeled under its leading intro/assume Steps, or the pointwise goal an ext announcement states; not owed when an earlier Step of the block already states that goal.	flag:D2	^stops short	
 D2.6	D2	active		A goal is closed once.	flag:D2	^closed twice	
 D2.7	D2	active		A closer comes after its proof.	flag:D2	^closer before its proof	
 D2.8	D2	active		A block opens on its own goal, not a stale one.	flag:D2	^stale goal	

@@ -35,6 +35,23 @@ Typed violations (Step tree; anchor = the owner's line on the page when it can b
     univ" with no line between).  Not owed: a row that starts at the proposition its own closer
     proves, or after an earlier endpoint of its chain that does (W10-D25b's cut).  Decided by
     walk_once.rows_dropped; constructed cases in walk_once_selftest.py.
+  - "sufficiency row dropped" (D2.5f): a rewrite-chain row whose typed before and after are different
+    propositions went into the reduction reorder and came out on no chain and no merged conclusion,
+    so the page passes from one proposition to another without saying so (m00A06
+    continuous_dslope_zero: the statement is "continuous", the page ends "Hence … is continuous on
+    univ" with no line between).  Not owed: a row that starts at the proposition its own closer
+    proves, or after an earlier endpoint of its chain that does (W10-D25b's cut).  Decided by
+    walk_once.rows_dropped; constructed cases in walk_once_selftest.py.
+  - "stops short" (D2.5g): the block's final closer proves a proposition typed-different from the
+    goal the block was working toward.  The goal is the owner's typed proposition peeled under its
+    block's leading intro/assume/typaram Steps (one forallE binder each; b94J02 part (c): after
+    "suppose D² = D" the goal is tr D = rank D, the closer proves tr D = dim_K im f — the final
+    `rw [rank_eq_finrank_range_toLin …, toLin_eq_toLin']` that closes it is never printed), or, when
+    a direct child is an ext announcement carrying a typed pointwise goal, that pointwise goal
+    (b94J02 part (b): after `ext i j` the goal is the entry C(i, j) = 0, the closer proves C = 0).
+    Not owed: some Step of the block before the closer already states that goal (the closer then
+    closes the outer goal from a stated pointwise fact).  Unmeasured when the owner has no typed
+    proposition or the peel hits a non-forallE body early (goal unknown), or no closer.
 Page violations, located by the typed owner (a line carrying the owner's local anchor
 `local:<decl>:<name>` or its tag ⟦n⟧ and ending in ":"):
   - "empty claim": the announced line has no block under it on the page (P-empty-claim,
@@ -104,6 +121,30 @@ def _key(e):
         return paper_walk._scoped_case_key(e, e.loose_bound_variable_range)
     except Exception:
         return None
+
+
+def _strip(expr):
+    from mfuton.lean.blueprint_render.paper_proof_walk import helpers
+    return helpers._strip_mdata(expr)
+
+
+def _typed_eq(a, b):
+    from mfuton.lean.blueprint_render.paper_proof_walk.render import _typed_equal
+    return a is not None and b is not None and _typed_equal(a, b)
+
+
+def _goal_after_intros(expr, opens):
+    """The typed goal left by `opens` leading intro/assume/typaram Steps, peeling one forallE
+    binder of the owner's proposition each.  None when the peel hits a non-forallE body early
+    (the walk's goal is then unknown, so D2.5g is unmeasured for the block)."""
+    from mfuton.lean.latex_pp import _expr
+    e = expr
+    for _ in range(opens):
+        e = _strip(e)
+        if e is None or _expr.ctor_of(e) != "forallE":
+            return None
+        e = _expr.binder_body(e)
+    return _strip(e)
 
 
 def _reduction(s):
@@ -380,6 +421,27 @@ def check(row, const, constants):
             hits.append({"reason": f"stale goal: the block of {what} opens with {steps[kids[0]].kind} Steps "
                                    "and its closer restates the claim, not the goal left by them",
                          "anchor": line})
+        # D2.5g (stops short): the final closer proves the goal its block worked toward.
+        if s.kind in ("have", "let", "part") and finals and not directions:
+            ext = next((k for k in kids if steps[k].kind == "ext_announcement"), None)
+            if ext is not None and getattr(steps[ext], "ext_pointwise_expr", None) is not None:
+                goal, gtex = steps[ext].ext_pointwise_expr, steps[ext].ext_pointwise_goal or ""
+                where = f"the pointwise goal {gtex} its ext announcement states"
+            else:
+                opens = 0
+                for k in kids:
+                    if steps[k].kind in _OPEN_KINDS:
+                        opens += 1
+                    else:
+                        break
+                goal = _goal_after_intros(s.expr, opens) if opens else None
+                where = f"the goal left after its {opens} intro/assume Steps"
+            if goal is not None and not _typed_eq(goal, steps[finals[-1]].expr):
+                owed = [k for k in kids if k != finals[-1] and _typed_eq(goal, steps[k].expr)]
+                if not owed:
+                    hits.append({"reason": f"stops short: the closer of {what} proves "
+                                           f"\\({steps[finals[-1]].tex or ''}\\), not {where}",
+                                 "anchor": line})
         # page side, located by the typed owner
         if line:
             k = lines.index(line)

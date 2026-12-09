@@ -225,6 +225,14 @@ R2.2 wrong reasons (check_R2):
     classification before ranking.
   The check emits one reason for all five ("sufficiency end"), so they are counted from the
   classification, not from flags, until check_D2 emits the class (then a subrules.tsv row each).
+- **D2.5g** A block's final closer proves the goal the block worked toward (kimi-1,
+  E-paperprinter-cleanup pilot step 2, 2026-12-09): the owner's typed proposition peeled under its
+  block's leading intro/assume Steps (b94J02 part (c): after "suppose D² = D" the goal is
+  tr D = rank D, the closer proves tr D = dim_K im f, the closing `rw` never printed), or the
+  typed pointwise goal an ext announcement states (b94J02 part (b): after `ext i j` the goal is
+  the entry C(i, j) = 0, the closer proves C = 0). Not owed: a Step of the block before the
+  closer already states that goal. Typed comparison via render's `_typed_equal`; no census run
+  yet (pilot: three aligned pages; test_check_D2_stops_short.py).
 - **D2.6** A goal is closed once. V 371 / 228. ready: one.
 - **D2.7** A closer comes after its proof. V 156 / 101. ready: one.
 - **D2.8** A block opens on its own goal, not a stale one. V 437 / 335 (intro 277, assume 158).
