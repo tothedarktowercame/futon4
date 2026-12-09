@@ -64,6 +64,45 @@ with the rule that uses it.
 | C7 | credit disputes and how they ended | the local arena (R4) | cube board result 3 |
 | C8 | each change to the working rules, by origin: members, board, operator, or the system | collective choice: the people the rules apply to can change them, and the ratio is reported | pattern `creativity-commons/recognised-right-to-self-organise` |
 
+## Benefits along every need, or "you can't eat software" (Joe, 2026-12-09)
+
+Joe: a Cybersyn-complete Triangle Cubed has to convey benefits, and
+viability, along all of Max-Neef's needs: "you can't eat software. Well YOU
+can eat software, but I can't."
+
+Software is an economic good in Max-Neef's sense. It reaches a need only
+through a satisfier, and the satisfier belongs to the client organisation.
+Joe's grid (`~/max-neef-grid.md`) already names the route. Software sits in
+the **Having** column (tools, knowledge). It reaches a need through the
+**Doing** of someone working in one of the **Interacting** settings: farms
+and kitchens for Subsistence, clinics and courts for Protection, schools and
+labs for Understanding, co-ops and councils for Participation, and so on.
+So Triangle Cubed covers the nine needs through its portfolio of client
+settings, not through its products.
+
+Needs are read at three levels:
+
+1. **Members of Triangle Cubed**: pay (Subsistence), fair records and
+   ownership (Protection, Identity), collective choice (Participation), and
+   the work itself (Creation, Understanding).
+2. **Client organisations**: lasting capabilities from opened software, in
+   the sense of Joe's capability theory (the organisation can do things
+   afterwards that it could not before).
+3. **The people those organisations serve**: the needs the client's own
+   output meets: meals, care, teaching.
+
+Cybersyn's indicators counted production in each plant's own terms
+(output, stocks), not the telex network's activity. The equivalent here:
+
+| # | information | rule that uses it |
+|---|---|---|
+| C9 | a nine-by-three coverage table: for each need and each level, which ventures and clients reach it, with the client setting named from the grid | portfolio selection weights ventures and clients that reach uncovered needs (as the pooled view of round 5 weighted shared demand) |
+| C10 | client indicators in the client's own terms (meals served, waiting times, members active), never software usage | a venture counts as a benefit only if a client indicator moves and stays moved (gain, not exercise) |
+
+The models so far score needs from goods directly (S). C9 and C10 need the
+two-stage map instead: software -> the client's functionings in a setting
+-> its people's needs. That is the next model change, if any.
+
 ## A gap in the triangle
 
 On the island the settlers' early ventures would have passed all three
