@@ -45,6 +45,8 @@ Typed violations (Step tree; anchor = the owner's line on the page when it can b
     Not owed: some Step of the block before the closer already states that goal (the closer then
     closes the outer goal from a stated pointwise fact).  Unmeasured when the owner has no typed
     proposition or the peel hits a non-forallE body early (goal unknown), or no closer.
+    Known gap (claude-12 review, 2026-12-09): an unmeasured block is silent, not reported as
+    "unmeasured", and a block with no leading intro/assume and no ext announcement is never judged.
 Page violations, located by the typed owner (a line carrying the owner's local anchor
 `local:<decl>:<name>` or its tag ⟦n⟧ and ending in ":"):
   - "empty claim": the announced line has no block under it on the page (P-empty-claim,
