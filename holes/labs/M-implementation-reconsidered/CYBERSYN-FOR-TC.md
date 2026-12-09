@@ -103,6 +103,43 @@ The models so far score needs from goods directly (S). C9 and C10 need the
 two-stage map instead: software -> the client's functionings in a setting
 -> its people's needs. That is the next model change, if any.
 
+## Coverage as a hard constraint (Joe, 2026-12-09)
+
+Joe: coverage is a hard constraint. "If the company is NOT covering the
+client settings properly, then it is, in fact, an extractive company by some
+other name."
+
+Proposed reading (mine; "properly" is not yet defined by Joe or Murch). The
+constraint is placed on each client setting Triangle Cubed enters, not on
+covering all nine needs at once. A small Triangle Cubed cannot serve every
+setting, and not being somewhere is not extraction. Extraction is about
+what it does where it is. The spread across the nine needs stays a weight
+(C9).
+
+**C11 (rule).** Triangle Cubed MUST NOT continue an engagement in a client
+setting unless, within N periods:
+
+1. at least one client indicator, in the client's own terms (C10), has
+   moved and stayed moved: a gain, not exercise;
+2. no need of the people the client serves has been made worse: the
+   software is not an inhibiting satisfier there (for example, lock-in
+   inhibiting Freedom while serving Protection);
+3. for each tool delivered, it is stated who runs it once delivered, what
+   that costs them (time, money, attention, being woken at night), what
+   happens to the benefit if the tool stops, and whether it works for people
+   outside Triangle Cubed's own tool culture; and the client can run it,
+   change it, or leave it.
+
+OR ELSE the engagement is recorded as extractive, its revenue beyond cost is
+held for the client, and the cube earns no credit from it until the
+conditions are met.
+
+In the models' terms, C11 is the appropriation-and-provision rule applied to
+clients: what Triangle Cubed takes from a setting (payment, data,
+attention) is tied to the lasting capability it leaves there. An engagement
+that is paid and viable on the triangle but fails C11 is the settlers' early
+boom: viable for the venture, extractive for the island.
+
 ## A gap in the triangle
 
 On the island the settlers' early ventures would have passed all three
