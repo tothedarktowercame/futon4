@@ -430,6 +430,14 @@ kind of business can give, over the needs it serves at all).
     purchasing). Without it no random mix is viable (of 20,000); without
     open build 0.15%, without co-working 0.18%, with everything 1.4%.
 
+30. Whole activities. Farming was the only row meeting all nine of TC's
+    needs, because it is a livelihood in itself. Three activities built the
+    same way but with clients (a food hub, an embedded season in a client,
+    a market day run with clients) each meet all nine and raise 5-7 client
+    functions. With them the viable share of random mixes goes from 1.4%
+    to 14.4%; a mix of only these three, governance tooling and rest passes
+    T, U, P and A. Without governance tooling the share falls to 4%.
+
 ## Interview questions this raises
 
 - Q1 (from result 1): is credit per hour the same for every kind of work, or

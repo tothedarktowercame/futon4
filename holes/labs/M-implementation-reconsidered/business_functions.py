@@ -127,9 +127,10 @@ SERVED = POTENTIAL >= 0.1
 
 ACTIVITIES = ["farming", "weekend music", "rest", "closed SaaS resale", "open build with clients",
               "teaching client staff", "design work", "governance tooling", "shared interop links",
-              "convivial co-working"]
+              "convivial co-working", "food hub with clients", "embedded season in a client",
+              "market day with clients"]
 A_SHORT = ["farm", "music", "rest", "closed SaaS", "open build", "teaching", "design",
-           "governance", "interop", "co-working"]
+           "governance", "interop", "co-working", "food hub", "embedded", "market day"]
 
 
 def _n(**kw):
@@ -167,6 +168,22 @@ SPEC = {
                              _f(supplier_intel=.3, banking=.2, payments=.15, stock=.05)),
     "convivial co-working": (_n(Affection=.4, Idleness=.3, Identity=.2, Participation=.1),
                              _n(Affection=.1, Idleness=.1), _f(premises=.2, design=.1, marketing=.05)),
+    # Whole activities: like farming, each is a livelihood in itself (its own product, place,
+    # people and customers), so it meets all nine of TC's needs; unlike farming, it raises
+    # several client functions at once.
+    "food hub with clients": (_n(Subsistence=.3, Protection=.15, Affection=.2, Understanding=.2,
+                                 Participation=.3, Idleness=.1, Creation=.15, Identity=.2, Freedom=.15),
+                              _n(Subsistence=.3),
+                              _f(stock=.25, supplier_intel=.25, inventory=.15, pricing=.1, premises=.1, cover=.05)),
+    "embedded season in a client": (_n(Subsistence=.25, Protection=.15, Affection=.25, Understanding=.3,
+                                       Participation=.25, Idleness=.1, Creation=.2, Identity=.15, Freedom=.1),
+                                    _n(),
+                                    _f(inventory=.15, pricing=.15, analytics=.15, marketing=.1, design=.1,
+                                       payments=.1, premises=.05)),
+    "market day with clients": (_n(Subsistence=.2, Protection=.1, Affection=.3, Understanding=.15,
+                                   Participation=.3, Idleness=.3, Creation=.25, Identity=.25, Freedom=.15),
+                                _n(Affection=.1, Idleness=.2),
+                                _f(premises=.2, marketing=.2, payments=.1, design=.1, supplier_intel=.05)),
 }
 SELF = np.array([SPEC[a][0] for a in ACTIVITIES])
 SERVE = np.array([SPEC[a][1] for a in ACTIVITIES])
@@ -175,6 +192,8 @@ ALIGNED = np.clip(LIFT, 0, None).sum(1) > 0
 # farming raises stock only where the stock is food
 RELEVANCE = np.ones((len(ACTIVITIES), len(CLIENTS), len(FUNCTIONS)))
 RELEVANCE[ACTIVITIES.index("farming"), :, F["stock"]] = FOOD
+RELEVANCE[ACTIVITIES.index("food hub with clients"), :, F["stock"]] = FOOD
+WHOLE = (SELF > 0).all(1)          # meets all nine of TC's needs by itself
 
 TAU, PRICE, H = 0.6, 0.05, 8.0
 FLOOR, DELTA, ALPHA = 0.8, 0.05, 0.5
@@ -187,6 +206,8 @@ PRESETS = {
     "software + institutions": {"open build with clients": .25, "teaching client staff": .1,
                                 "governance tooling": .2, "shared interop links": .15,
                                 "design work": .1, "convivial co-working": .1, "rest": .1},
+    "whole activities": {"food hub with clients": .25, "embedded season in a client": .25,
+                         "market day with clients": .2, "governance tooling": .15, "rest": .15},
     "add the farm": {"open build with clients": .2, "teaching client staff": .1,
                      "governance tooling": .15, "shared interop links": .1, "design work": .1,
                      "convivial co-working": .1, "farming": .15, "rest": .1},
