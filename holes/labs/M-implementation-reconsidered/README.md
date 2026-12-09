@@ -403,6 +403,33 @@ Results, with invented activities and rates:
     leaves no viable mix (of 20,000), and removing open build leaves 0.02%.
     Whether such an activity exists for TC is a question for Murch.
 
+## Business functions, not human needs, for client businesses (round 9, `business_functions.py`)
+
+Joe: a fruit seller has the same human needs as anyone, but the business
+needs stock, premises (furniture, shade), supplier intelligence, inventory,
+pricing, analytics, marketing, cover (licence, insurance, hedging),
+payments, banking, design and layout. Businesses do not all need the same
+things but overlap a lot, so even selling fruit, thought through, stands
+for business; the bare minimum is simpler than the nine Max-Neef needs.
+Also: in round 8 no single row but farming met all of TC's needs, but the
+rows add up (the notebook now shows the mix's summed row).
+
+The levels now have different bases: TC's members (Max-Neef), client
+businesses (11 functions, need and current level), and the clients' people
+(Max-Neef, met through the client's functions, measured against what that
+kind of business can give, over the needs it serves at all).
+
+26. The fruit stall's function needs are mostly shared: kitchen and co-op
+    shop 98%, clinic, care home and makerspace 86%, credit union 78%,
+    school 72%, registry 64% (invented profiles).
+27. Farming raises a function (stock, for the food businesses), so it
+    counts towards A; the "add the farm" mix passes T, U, P and A.
+28. Software alone fails U: after it, the worst-met function becomes cover
+    or design and layout, which no software row raises.
+29. Cover is raised only by governance tooling (a mutual, pooled
+    purchasing). Without it no random mix is viable (of 20,000); without
+    open build 0.15%, without co-working 0.18%, with everything 1.4%.
+
 ## Interview questions this raises
 
 - Q1 (from result 1): is credit per hour the same for every kind of work, or
