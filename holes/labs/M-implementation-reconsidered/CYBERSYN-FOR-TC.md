@@ -186,6 +186,44 @@ stakeholders on one axis. The differences: Max-Neef's needs replace values,
 and here entries are evidenced readings that accrue interest, not
 self-assessed points.
 
+## The ledger in compositional terms (Joe: "via a different route")
+
+Joe: the Economy for the Common Good is a reference, but we can likely get
+there by treating Max-Neef compositionally. Worked example:
+`needs_ledger.py` (illustrative numbers). Two compositions, both matrix
+products, each keeping every need in its own row:
+
+1. **Along the supply chain.** Embodied debt = D (I - A)^-1, with D[need,
+   sector] the debt a sector adds directly per unit of output. Environmentally
+   extended input-output analysis computes embodied carbon the same way; here
+   there are nine rows, and no row is converted into another. In the
+   example, a model provider's Identity debt (contributors' work used
+   without attribution) reaches a clinic's output through the Triangle Cubed
+   platform: 0.01 per unit, by way of 0.2 × 0.1. So Triangle Cubed's ledger
+   inherits its suppliers' debts in proportion to what it buys from them,
+   including the AI providers it runs on. That bears directly on the
+   demo-reel pitch.
+2. **Along the satisfier chain** (Max-Neef: economic goods -> satisfiers ->
+   needs). Needs reached = S G: goods to the client's functionings, then
+   functionings to its people's needs. In the example an open and a
+   locked-in scheduling tool give the same Subsistence (0.30), because both
+   keep appointments. The locked-in one is negative on Understanding,
+   Participation, Creation, Identity and Freedom (-0.12 to -0.30). Those are
+   the inhibiting entries, and they propagate through the product like any
+   other.
+
+What composition gives that a balance sheet by stakeholder does not:
+
+- **Debts travel.** A clean balance sheet at Triangle Cubed can carry an
+  embodied debt from upstream.
+- **The same function can be different satisfiers.** Two products with
+  equal "does the job" rows differ elsewhere, and the difference only
+  appears when the map is followed to the needs.
+- **No netting across needs, and none across holders.** In the example
+  the Freedom debt falls on Triangle Cubed (lock-in to its provider) while
+  the Freedom gain goes to the clinic's staff. The ledger keeps the holder
+  (the three levels) as well as the need.
+
 ## A gap in the triangle
 
 On the island the settlers' early ventures would have passed all three
