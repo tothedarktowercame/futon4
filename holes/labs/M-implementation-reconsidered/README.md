@@ -157,6 +157,64 @@ out among its members. So:
   capability yet; the island model's stock/flow distinction is where to
   start.
 
+## Ventures need teams; reality arbitrates (round 4, 2026-12-09, `ventures.py`)
+
+Joe: desirability (design), feasibility (engineering) and viability
+(business model) are properties of the product in the world; "the board
+might be able to 'rule' but the reality would be the final arbitrator."
+Headway needs the right personnel. One person could wear all three hats,
+but more realistically the skills sit in duos or trios who must combine them
+to meet a specific business need.
+
+Model: 24 members with true skills in D, F and V (80% specialists, 20%
+generalists); 1% turnover a round, newcomers unknown to the board. Two
+business needs arrive each round, each requiring a level in D, F and V. The
+board picks the team it forecasts best and admits the venture if the
+forecast success is above its bar (the board's rule). Reality decides each
+corner: chance sigmoid(8 × (the team's best skill on that corner −
+required)), and the venture succeeds only if all three corners do. A team is
+busy for 4 rounds. After each venture the board sees which corners failed
+and updates its estimate of whoever carried each one.
+
+Successes over 200 rounds (mean of 4 seeds):
+
+| team size | board knows nothing, no learning | learns, bar 0.3 | learns, bar 0.1 | knows true skills |
+|---|---|---|---|---|
+| 1 | 3.0 | 7.5 | 28.2 | 40.8 |
+| 2 | 7.5 | 24.2 | 65.5 | 123.0 |
+| 3 | 9.8 | 55.0 | 141.0 | 210.0 |
+
+Trio, learning, bar 0.1, by 50-round window: successes 26 -> 31.5 -> 43.5
+-> 40; the rank correlation between the board's forecast and the true chance
+0.46 -> 0.59 -> 0.68 -> 0.80.
+
+9. **Personnel decides.** Even a board that knows everyone's true skills
+   gets about 5 times as many successes from trios as from solos (210 vs
+   41). Most members are specialists, and a solo succeeds only when the
+   member is a generalist or the need is easy.
+10. **A board that does not know its people can do almost nothing.** With
+    no knowledge and no learning, the board's forecasts stay low, it admits
+    about one venture in 20, and it gets 3-10 successes. Its forecasts still
+    rank needs fairly well (about 0.7), but only by how hard the need is,
+    not by who could meet it.
+11. **The board learns only from what reality returns, so its bar decides
+    how fast.** With the cautious bar (0.3) it admits few ventures and learns
+    little: trios reach 55 successes and the skill-estimate error barely
+    moves (0.25 -> 0.24). With the lower bar (0.1) it admits more, fails
+    more early, learns who can do what, and reaches 141, two-thirds of what
+    full knowledge gives.
+12. **This is the capability in Joe's sense.** It is held by the board, not
+    by any member. It grows across the sequence of ventures (forecast-truth
+    rank 0.46 -> 0.80), and it lasts despite 1% turnover a round. It is an
+    ability to read the triangle before acting, and reality is what
+    corrects it.
+
+Known simplifications: the board knows each need's requirements exactly,
+whereas finding out what is desirable is itself the design corner's work.
+The board forms the teams; in practice duos and trios may form themselves.
+Only the member who carried a corner is updated. There are no agents yet
+(T2). The response curve and the skill distributions are invented.
+
 ## Interview questions this raises
 
 - Q1 (from result 1): is credit per hour the same for every kind of work, or
@@ -172,6 +230,10 @@ out among its members. So:
 - Q6 (triangle): how is each of feasibility, viability and desirability
   ascertained now, by whom, and how would anyone know that ascertaining has
   got better across ventures?
+- Q7 (results 9-12): how are teams formed now: by the board, or do duos and
+  trios find each other? How does Triangle Cubed learn who is good at
+  desirability, feasibility and viability work, and does it admit ventures
+  partly to find out?
 - Q4: what counts as the commons of a cube board (space, tools, members'
   attention, reputation)? Who stewards it, and is that work recorded?
 
