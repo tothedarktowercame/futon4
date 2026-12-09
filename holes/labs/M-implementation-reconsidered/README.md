@@ -273,6 +273,45 @@ triangle. In Joe's terms, "more viable for more of the time" needs the
 keeper share above the threshold, and the threshold is lowest when the board
 sees the whole pool.
 
+## Sales and platform, with cash and a competitor (round 6, `sales_and_platform.py`)
+
+Joe: there are two primary roles. Sales is like the settlers, and is not
+bad: it brings in cash by selling to outsiders. In-house platform
+development is like the keepers: it maintains the quality of the build and
+the advantage over any other organisation trying a similar model.
+
+Model: as round 5 (pooled view), plus a sales share of hours that brings in
+new clients; a competitor whose quality rises from 0.1 to 0.7 over 300
+rounds; clients choosing between the two by platform quality; and cash.
+Every hour is paid, viable ventures pay revenue, and the team shrinks when
+cash runs out and grows when there is a buffer.
+
+Viable ventures in the last 100 rounds (mean of 6 seeds):
+
+| sales share \ platform share | 0 | 0.1 | 0.2 | 0.3 |
+|---|---|---|---|---|
+| 0.1 | 0 | 13 | 135 | 115 |
+| 0.2 | 0 | 101 | 115 | 95 |
+| 0.3 | 0 | 95 | 95 | 75 |
+
+17. **With no platform work, every sales level ends at zero.** Forks drift,
+    the competitor overtakes, clients leave, and cash runs out. This held in
+    every sensitivity run (leads halved, a stronger competitor, half the
+    runway).
+18. **At a thin platform share (0.1), sales decides the outcome.** More
+    sales carries the organisation over the threshold: 13 viable ventures at
+    sales 0.1, 101 at 0.2. This is the knife-edge region, and the outcome
+    there flips with the invented rates.
+19. **Once the platform is ahead, more of either role costs.** At platform
+    0.2 the platform reaches full quality; further hours in sales or
+    platform come out of building and maintenance, and the plateau falls
+    (135 -> 115 -> 95). The best split is the smallest one that clears the
+    threshold, and it depends on the parameters.
+
+So the two roles complement each other, as Joe described. Sales is
+necessary for cash and decides the outcome near the threshold. Platform work
+is what makes any amount of sales last.
+
 ## Interview questions this raises
 
 - Q1 (from result 1): is credit per hour the same for every kind of work, or
