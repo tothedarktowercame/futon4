@@ -33,6 +33,25 @@
   (should (arxana-dramaturge-scene--counts-as-pass '(:pass? t) nil))
   (should-not (arxana-dramaturge-scene--counts-as-pass '(:pass? nil) nil)))
 
+(ert-deftest scene-unknown-name-fails-explicitly ()
+  "A typo in a requested scene must never produce an empty green run."
+  (let* ((result (arxana-dramaturge-scene--run-one
+                  'scene-name-that-is-not-registered))
+         (step (car (plist-get result :steps))))
+    (should-not (plist-get result :pass?))
+    (should (eq 'fail (plist-get step :status)))
+    (should (equal "unknown scene name" (plist-get step :detail)))))
+
+(ert-deftest scene-cli-string-name-resolves-registered-symbol ()
+  "The shell runner supplies its optional scene name as a string."
+  (let ((arxana-dramaturge-scene--registry nil))
+    (arxana-dramaturge-scene--register
+     'known-scene "known" nil nil
+     (lambda () (arxana-dramaturge-scene--report 'pass '(assert t))))
+    (let ((result (arxana-dramaturge-scene--run-one "known-scene")))
+      (should (plist-get result :pass?))
+      (should (eq 'known-scene (plist-get result :name))))))
+
 (ert-deftest scene-key-step-fails-on-unbound-key ()
   "The key step must fail, not silently no-op, on an undefined key —
 the shape of the r/R reload bug."

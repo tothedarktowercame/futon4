@@ -274,12 +274,16 @@ assert, snapshot — macrolet-bound inside the body."
 (defun arxana-dramaturge-scene--run-one (name)
   "Run scene NAME; return a result plist.  Never throws; never hangs
 past the sum of its step timeouts."
-  (let* ((entry (cdr (assq name arxana-dramaturge-scene--registry)))
+  (let* ((name (if (stringp name) (intern name) name))
+         (entry (cdr (assq name arxana-dramaturge-scene--registry)))
          (body-fn (plist-get entry :body-fn))
          (expected-fail (plist-get entry :expected-fail))
          (start (float-time))
          (arxana-dramaturge-scene--steps nil)
          (arxana-dramaturge-scene--buffer nil))
+    (unless entry
+      (arxana-dramaturge-scene--report
+       'fail `(scene ,name) "unknown scene name"))
     (when body-fn
       (condition-case err
           (funcall body-fn)
