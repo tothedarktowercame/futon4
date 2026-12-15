@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-15  
 **Status:** BLOCKED — scoped on 2026-12-15; resume after the aligned War
-Machine port has a Hazel-verifiable build specification and certificate shape  
+Machine port produces an accepted runtime certificate, not merely its now
+specified Hazel-verifiable certificate shape
 **Owner:** Joe (operator); technical driver to be assigned  
 **Repos:** `futon3c` (Cascade Live generator and Agency records), `futon2`
 (War Machine contracts and implementation), `futon4` (this mission), and the
@@ -13,8 +14,9 @@ aligned Clojure build manifest, and `cascades/select-tasks-from-cascade-live`
 **Lifecycle event, 2026-12-15:** `greenfield -> scoped -> blocked`. The
 success conditions, boundary, fixtures, and completion order are stated
 below. Joe directed that this mission resume when the WM Hazel specification
-is in hand. The blocker is the absent WM certificate schema that Cascade Live
-will consume; this does not block creating that WM specification.
+is in hand. The certificate schema and the first Hazel-to-Lean crosswalk now
+exist; the remaining blocker is the absence of an accepted implementation
+witness and runtime certificate that Cascade Live can consume.
 
 ## HEAD
 
@@ -79,6 +81,26 @@ The correspondence preserves:
 It does not preserve a live operational claim indefinitely. Operational
 standing additionally requires fresh runtime evidence under the declared
 freshness rule.
+
+#### Deferred stronger certification
+
+The current Hazel-to-Lean crosswalk checks a directional correspondence: it
+pins the Hazel room bytes and Lean revision, confirms that every named Lean
+declaration exists, and prints every declared reduction. That prevents silent
+drift and unnamed weakening, but it does not prove that a Hazel predicate is
+logically equivalent to its Lean proposition.
+
+A later strengthening may make a Hazel certificate generate Lean values or
+proof terms, then ask Lean to check those terms. The idea-carrying step would
+be explicit: the concrete finite Hazel witness inhabits the corresponding
+Lean proposition under the printed reductions. Parsing, normalisation, and
+serialization steps should remain collapsed into pinned transport facts.
+
+This stronger bridge is useful for Cascade Live because a runtime certificate
+could then carry both an executable Hazel result and a Lean-checked witness.
+It is deferred: it is not a prerequisite for finishing the aligned Clojure
+build, and this mission must not treat the present textual crosswalk as that
+stronger proof.
 
 ### Interface signature
 
@@ -357,7 +379,10 @@ blocked.
   from observed history.
 - Retrieval and improvement of patterns are shared implementation concerns,
   not completion conditions for this formal semantics.
-- Cascade Live does not yet consume the WM Hazel certificate because that
-  certificate does not yet exist.
+- Cascade Live does not yet consume a WM runtime certificate. The schema,
+  executable Hazel rooms, and versioned Hazel-to-Lean crosswalk exist, but
+  their witness ledger still has zero accepted implementation witnesses.
+- Generating Lean values or proof terms from Hazel witnesses is a deferred
+  strengthening, not a prerequisite for the aligned Clojure build.
 - This mission specifies the contract; it does not claim the current Cascade
   Live generator or dispatcher satisfies it.
