@@ -12,6 +12,9 @@
 ;;; Code:
 
 (require 'cl-lib)
+(require 'seq)
+
+(declare-function android-export-frames nil (&optional frames type))
 
 (defgroup dramaturge-capture nil
   "Record live Emacs surfaces for dramaturge inspection."
@@ -50,6 +53,14 @@ slower than `dramaturge-capture-interval'."
 (defvar dramaturge-capture--last-error nil)
 (defvar dramaturge-capture--command-start nil)
 
+(defun dramaturge-capture--android-frame ()
+  "Return the live Android frame whose backing bitmap can be captured."
+  (seq-find (lambda (frame)
+              (and (frame-live-p frame)
+                   (eq (window-system frame) 'android)
+                   (frame-visible-p frame)))
+            (frame-list)))
+
 (defun dramaturge-capture-active-p ()
   "Return non-nil while a capture is active."
   (or (timerp dramaturge-capture--timer)
@@ -82,7 +93,8 @@ slower than `dramaturge-capture-interval'."
                                 'tt-mirror--predictions))
           :queued (length (dramaturge-capture--value
                            'tt-mirror--queued-events))
-          :visible (frame-visible-p (selected-frame)))))
+          :visible (when-let* ((frame (dramaturge-capture--android-frame)))
+                     (frame-visible-p frame)))))
 
 (defun dramaturge-capture--sample-state ()
   "Write one cheap state record."
@@ -104,15 +116,18 @@ slower than `dramaturge-capture-interval'."
   (condition-case err
       (if (>= dramaturge-capture--sequence dramaturge-capture-frame-limit)
           (dramaturge-capture-stop 'limit)
-        (when (and (eq window-system 'android)
-                   (fboundp 'android-export-frames)
-                   (eq (frame-visible-p (selected-frame)) t))
+        (when-let* ((frame (and (fboundp 'android-export-frames)
+                                (dramaturge-capture--android-frame))))
+          (unless (eq (frame-visible-p frame) t)
+            (error "Android capture frame is not visible: %S"
+                   (frame-visible-p frame)))
           (let* ((name (format "frame-%06d.png"
                                dramaturge-capture--sequence))
                  (path (expand-file-name name dramaturge-capture--bundle))
                  (coding-system-for-write 'no-conversion))
             (redisplay t)
-            (write-region (android-export-frames nil 'png) nil path nil 'silent)
+            (write-region (android-export-frames (list frame) 'png)
+                          nil path nil 'silent)
             (dramaturge-capture--append (dramaturge-capture--state 'frame))
             (setq dramaturge-capture--sequence
                   (1+ dramaturge-capture--sequence)
@@ -172,9 +187,12 @@ that buffer, so include it when its buffer-local mode is active."
   (interactive)
   (when (dramaturge-capture-active-p)
     (dramaturge-capture-stop 'restart))
-  (unless (and (eq window-system 'android)
-               (fboundp 'android-export-frames))
+  (unless (and (fboundp 'android-export-frames)
+               (dramaturge-capture--android-frame))
     (user-error "Dramaturge capture needs Android PNG export"))
+  (let ((frame (dramaturge-capture--android-frame)))
+    (make-frame-visible frame)
+    (raise-frame frame))
   (let ((stamp (format-time-string "%Y%m%dT%H%M%S")))
     (setq dramaturge-capture--bundle
           (expand-file-name stamp dramaturge-capture-directory)
