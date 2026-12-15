@@ -80,6 +80,34 @@ It does not preserve a live operational claim indefinitely. Operational
 standing additionally requires fresh runtime evidence under the declared
 freshness rule.
 
+### Interface signature
+
+#### Input ports
+
+| Name | Type | Source | Description |
+|---|---|---|---|
+| `task-events` | append-only `CascadeTaskEvent/v1` stream | Agency, git, checkers, reviewers, and runtime observers | leases, artifacts, checks, reviews, dependency changes, and observations |
+| `wm-build-certificate` | `AlignedBuildCertificate/v1` plus `AlignedBuildResidualSnapshot/v1` | aligned WM build verifier | pinned alignment result and declared residual for the WM task |
+| `selection-roster` | finite versioned set of evidenced pattern cascades | Cascade Live history and reviewed pattern library | task-selection policies eligible for outer-loop scoring |
+
+#### Output ports
+
+| Name | Type | Consumer | Description |
+|---|---|---|---|
+| `task-state-certificate` | `CascadeTaskStateCertificate/v1` | Cascade Live renderer and dispatch guard | derived task state, evidence boundary, violations, freshness, and residuals |
+| `dispatch-decision` | `CascadeDispatchDecision/v1` | Agency dispatcher | allow/refuse with the selected task, policy, active leases, and reasons |
+| `selection-observation` | `CascadeSelectionObservation/v1` | later outer-loop learning | selected policy, selected task, circumstances, enactment, and observed result |
+
+#### Composition constraint
+
+The WM input is accepted only when its authority pins, denominator digest,
+artifact revision, and residual digest are present and internally agree. The
+task-state output is specified by this mission, must be produced by the
+deterministic snapshot builder, tested by the positive trace and every named
+falsifier, and consumed without strengthening `specified`, `certified`, or
+`operational` into one another. Those implementation and test references are
+currently absent, which is part of this mission's declared blocked state.
+
 ### Existing breadcrumbs
 
 The first implementation should reuse, then tighten:
