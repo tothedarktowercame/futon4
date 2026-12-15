@@ -29,7 +29,13 @@
   :type 'directory)
 
 (defcustom dramaturge-capture-interval 0.25
-  "Seconds between PNG and state samples."
+  "Seconds between cheap state samples."
+  :type 'number)
+
+(defcustom dramaturge-capture-frame-interval 1.0
+  "Seconds between PNG exports.
+PNG compression runs synchronously on Android, so this is deliberately
+slower than `dramaturge-capture-interval'."
   :type 'number)
 
 (defcustom dramaturge-capture-frame-limit 240
@@ -37,14 +43,17 @@
   :type 'integer)
 
 (defvar dramaturge-capture--timer nil)
+(defvar dramaturge-capture--frame-timer nil)
 (defvar dramaturge-capture--bundle nil)
 (defvar dramaturge-capture--sequence 0)
 (defvar dramaturge-capture--started-at nil)
 (defvar dramaturge-capture--last-error nil)
+(defvar dramaturge-capture--command-start nil)
 
 (defun dramaturge-capture-active-p ()
   "Return non-nil while a capture is active."
-  (timerp dramaturge-capture--timer))
+  (or (timerp dramaturge-capture--timer)
+      (timerp dramaturge-capture--frame-timer)))
 
 (defun dramaturge-capture--value (symbol &optional default)
   "Return SYMBOL's value when bound, otherwise DEFAULT."
@@ -59,11 +68,11 @@
                     (expand-file-name "events.el" dramaturge-capture--bundle)
                     'append 'silent))))
 
-(defun dramaturge-capture--state ()
+(defun dramaturge-capture--state (&optional kind)
   "Return the current terminal state as a plist."
   (let ((snapshot (dramaturge-capture--value 'tt-mirror-last-snapshot)))
     (list :time (float-time)
-          :kind 'frame
+          :kind (or kind 'state)
           :frame dramaturge-capture--sequence
           :snapshot-seq (plist-get snapshot :seq)
           :sent (dramaturge-capture--value 'tt-mirror--sent 0)
@@ -75,8 +84,23 @@
                            'tt-mirror--queued-events))
           :visible (frame-visible-p (selected-frame)))))
 
-(defun dramaturge-capture--sample ()
-  "Write one PNG and state record, containing errors within the timer."
+(defun dramaturge-capture--sample-state ()
+  "Write one cheap state record."
+  (condition-case err
+      (dramaturge-capture--append (dramaturge-capture--state))
+    (error
+     (dramaturge-capture--record-error err))))
+
+(defun dramaturge-capture--record-error (err)
+  "Record ERR once until a successful frame export."
+  (let ((text (error-message-string err)))
+    (unless (equal text dramaturge-capture--last-error)
+      (setq dramaturge-capture--last-error text)
+      (dramaturge-capture--append
+       (list :time (float-time) :kind 'error :message text)))))
+
+(defun dramaturge-capture--sample-frame ()
+  "Write one PNG and frame record, containing errors within the timer."
   (condition-case err
       (if (>= dramaturge-capture--sequence dramaturge-capture-frame-limit)
           (dramaturge-capture-stop 'limit)
@@ -89,16 +113,45 @@
                  (coding-system-for-write 'no-conversion))
             (redisplay t)
             (write-region (android-export-frames nil 'png) nil path nil 'silent)
-            (dramaturge-capture--append (dramaturge-capture--state))
+            (dramaturge-capture--append (dramaturge-capture--state 'frame))
             (setq dramaturge-capture--sequence
                   (1+ dramaturge-capture--sequence)
                   dramaturge-capture--last-error nil))))
-    (error
-     (let ((text (error-message-string err)))
-       (unless (equal text dramaturge-capture--last-error)
-         (setq dramaturge-capture--last-error text)
-         (dramaturge-capture--append
-          (list :time (float-time) :kind 'error :message text)))))))
+    (error (dramaturge-capture--record-error err))))
+
+(defun dramaturge-capture--native-buffer-p ()
+  "Return non-nil when the current buffer is not the mirror embodiment."
+  (not (equal (buffer-name) "*tt-mirror*")))
+
+(defun dramaturge-capture--native-pre-command ()
+  "Record a native Android command before it changes the buffer."
+  (when (and (dramaturge-capture-active-p)
+             (dramaturge-capture--native-buffer-p))
+    (setq dramaturge-capture--command-start (float-time))
+    (dramaturge-capture--append
+     (list :time dramaturge-capture--command-start
+           :kind 'native-command-start
+           :buffer (buffer-name)
+           :command this-command
+           :keys (this-command-keys-vector)
+           :point (point)
+           :tick (buffer-chars-modified-tick)))))
+
+(defun dramaturge-capture--native-post-command ()
+  "Record completion and duration of a native Android command."
+  (when (and (dramaturge-capture-active-p)
+             dramaturge-capture--command-start
+             (dramaturge-capture--native-buffer-p))
+    (let ((stopped (float-time)))
+      (dramaturge-capture--append
+       (list :time stopped
+             :kind 'native-command-end
+             :buffer (buffer-name)
+             :command this-command
+             :duration (- stopped dramaturge-capture--command-start)
+             :point (point)
+             :tick (buffer-chars-modified-tick))))
+    (setq dramaturge-capture--command-start nil)))
 
 (defun dramaturge-capture--observe-key (event &rest _)
   "Record terminal EVENT when capture is active."
@@ -126,10 +179,16 @@
     (dramaturge-capture--append
      (list :time dramaturge-capture--started-at :kind 'start
            :interval dramaturge-capture-interval
+           :frame-interval dramaturge-capture-frame-interval
            :frame-limit dramaturge-capture-frame-limit))
+    (add-hook 'pre-command-hook #'dramaturge-capture--native-pre-command)
+    (add-hook 'post-command-hook #'dramaturge-capture--native-post-command)
     (setq dramaturge-capture--timer
           (run-at-time 0 dramaturge-capture-interval
-                       #'dramaturge-capture--sample))
+                       #'dramaturge-capture--sample-state)
+          dramaturge-capture--frame-timer
+          (run-at-time 0 dramaturge-capture-frame-interval
+                       #'dramaturge-capture--sample-frame))
     (message "Dramaturge recording: %s (<end> stops)"
              dramaturge-capture--bundle)))
 
@@ -139,7 +198,13 @@
   (interactive)
   (when (timerp dramaturge-capture--timer)
     (cancel-timer dramaturge-capture--timer))
-  (setq dramaturge-capture--timer nil)
+  (when (timerp dramaturge-capture--frame-timer)
+    (cancel-timer dramaturge-capture--frame-timer))
+  (setq dramaturge-capture--timer nil
+        dramaturge-capture--frame-timer nil
+        dramaturge-capture--command-start nil)
+  (remove-hook 'pre-command-hook #'dramaturge-capture--native-pre-command)
+  (remove-hook 'post-command-hook #'dramaturge-capture--native-post-command)
   (if (not dramaturge-capture--bundle)
       (message "Dramaturge capture is not active")
     (let* ((stopped (float-time))
