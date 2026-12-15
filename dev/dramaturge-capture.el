@@ -120,8 +120,12 @@ slower than `dramaturge-capture-interval'."
     (error (dramaturge-capture--record-error err))))
 
 (defun dramaturge-capture--native-buffer-p ()
-  "Return non-nil when the current buffer is not the mirror embodiment."
-  (not (equal (buffer-name) "*tt-mirror*")))
+  "Return non-nil for a locally executed editing embodiment.
+Ordinary `*tt-mirror*' commands are remote transport input and have their own
+event observer.  The indirect native relay deliberately executes commands in
+that buffer, so include it when its buffer-local mode is active."
+  (or (not (equal (buffer-name) "*tt-mirror*"))
+      (bound-and-true-p tt-native-relay-mode)))
 
 (defun dramaturge-capture--native-pre-command ()
   "Record a native Android command before it changes the buffer."
@@ -134,6 +138,8 @@ slower than `dramaturge-capture-interval'."
            :buffer (buffer-name)
            :command this-command
            :keys (this-command-keys-vector)
+           :event last-command-event
+           :prefix current-prefix-arg
            :point (point)
            :tick (buffer-chars-modified-tick)))))
 
