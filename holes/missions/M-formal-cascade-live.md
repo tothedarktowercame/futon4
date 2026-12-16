@@ -1,16 +1,17 @@
 # M-formal-cascade-live — evidence-derived development state
 
 **Date:** 2026-12-15  
-**Status:** ACTIVE — resumed 2026-12-16 around the FUTON-halls registry and
-the War Machine desynchronisation case; the missing accepted WM runtime
-certificate blocks only a `complete`/`operational` result for that hall, not
-the registry, room semantics, or benefit-admission work
+**Status:** COMPLETE (working model) — the authoritative bootstrap fixture,
+14 criterion checks, adversarial plants, and inspectable projection pass. The
+missing accepted WM runtime certificate keeps that hall nonconformant; it does
+not make the registry or the working model incomplete.
 **Maturity:** `:active` — next steps and concrete evidence both exist; the
 system dynamics and synchronisation costs remain under test
-**Phase:** INSTANTIATE — the bounded model-level VERIFY gate passed: the
+**Phase:** DOCUMENT — INSTANTIATE completed the bounded working model. The
 construction and argument/design closure have formal witnesses and named
-falsifiers; representational adequacy is now tested on the War Machine case,
-while effectiveness, probability, and benefit remain evidence obligations
+falsifiers; the War Machine case remains honestly nonconformant, while
+effectiveness, probability, and benefit remain evidence obligations rather
+than being promoted by completion.
 **Owner:** Joe (operator); technical driver to be assigned  
 **Repos:** `futon3c` (Cascade Live generator and Agency records), `futon2`
 (War Machine contracts and implementation), `futon4` (this mission), and the
@@ -34,6 +35,16 @@ while the separate aligned WM Hazel layer was still being built and checked
 against implementation. The certificate remains a hall-local completion
 dependency. It is no longer a reason to postpone the registry that makes the
 disagreement visible.
+
+**Lifecycle event, 2026-12-16:** `active -> complete (working model)`. The
+fixture `instantiate-working-model-v1.json` satisfies all fourteen declared
+completion criteria under `verify_instantiate_working_model.py`; fourteen
+adversarial plants are rejected. `build_demo.py` derives
+`formal-cascade-live-demo.html` from the append-only registry, verified
+room/mission/benefit alignment, hygiene projection, and the same instantiate
+fixture. Completion is the bootstrap working model only: it neither converts
+the WM holder's failed denominator into conformance nor establishes empirical
+benefits or probabilities.
 
 ## HEAD
 
