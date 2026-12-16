@@ -157,7 +157,8 @@ def validate_next(state: dict, event: dict) -> None:
         if event["forward"] not in {"current", "frontier", "archaeological", "dropped"}:
             raise Refusal("invalid-forward-standing")
     if kind == "relation-recorded":
-        allowed = {"contains", "offers-mission", "supersedes", "refactors-to", "merges-into",
+        allowed = {"contains", "offers-mission", "offers-excursion",
+                   "supersedes", "refactors-to", "merges-into",
                    "enables", "archives", "abandons"}
         if event["relation_type"] not in allowed:
             raise Refusal("unknown-relation-type")

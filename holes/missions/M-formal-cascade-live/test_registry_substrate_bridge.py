@@ -22,6 +22,7 @@ class BridgeTest(unittest.TestCase):
         projected = project(rows)
         self.assertEqual(2, len(projected))
         mission = next(row for row in projected if row["hx/type"].endswith("work-item→room"))
+        self.assertEqual("M-autoclock-in", mission["hx/props"]["work-item/id"])
         self.assertEqual("F 2.5", mission["hx/props"]["hazel-room/futon-address"])
         self.assertEqual("cascade-live-registry", mission["hx/props"]["hazel-room/address-source"])
 

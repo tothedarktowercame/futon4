@@ -33,21 +33,24 @@ def project(events: list[dict]) -> list[dict]:
             },
         })
     for relation in sorted(state["relations"].values(), key=lambda row: row["relation_id"]):
-        if relation["relation_type"] != "offers-mission":
+        if relation["relation_type"] not in {"offers-mission", "offers-excursion"}:
             continue
         room_id = relation["sources"][0]
         assignment = state["addresses"].get(room_id)
         if not assignment:
             continue
-        for mission_id in relation["targets"]:
+        prefix = "mission/" if relation["relation_type"] == "offers-mission" else "excursion/"
+        sigil = "M-" if relation["relation_type"] == "offers-mission" else "E-"
+        for work_id in relation["targets"]:
+            bare_id = work_id.removeprefix(prefix)
             out.append({
-                "hx/id": f"hx:cascade-live/v1/work-item-room:{mission_id}:{room_id}",
+                "hx/id": f"hx:cascade-live/v1/work-item-room:{work_id}:{room_id}",
                 "hx/type": "cascade-live/v1/work-item→room",
-                "hx/endpoints": [mission_id, room_id],
-                "hx/labels": ["cascade-live", "mission-room", "registry-authority"],
+                "hx/endpoints": [work_id, room_id],
+                "hx/labels": ["cascade-live", "work-item-room", "registry-authority"],
                 "hx/props": {
-                    "work-item/id": mission_id.removeprefix("mission/"),
-                    "work-item/source-endpoint": mission_id,
+                    "work-item/id": bare_id if bare_id.startswith(sigil) else sigil + bare_id,
+                    "work-item/source-endpoint": work_id,
                     "hazel-room/target-endpoint": room_id,
                     "hazel-room/futon-address": assignment["address"],
                     "hazel-room/address-source": "cascade-live-registry",
