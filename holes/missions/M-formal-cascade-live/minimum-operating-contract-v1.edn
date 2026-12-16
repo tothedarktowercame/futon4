@@ -1,0 +1,49 @@
+{:schema/id :cascade-live/minimum-operating-contract-v1
+ :source
+ {:kind :operator-turn
+  :holder :joe
+  :captured-at "2026-12-16"
+  :claim "Specifications are checked in, kept up to date, required before work, and found with their status through Cascade Live."}
+ :requirements
+ [{:id :specification/registered
+   :statement "Every governed work subject has a versioned specification holder."
+   :evidence [:holder/id :revision :content-digest :provenance]
+   :refusal :no-versioned-specification}
+  {:id :specification/current
+   :statement "The bound specification has a currentness result at the decision evidence cut."
+   :evidence [:checker/id :checked-at :input-digests :result :residuals]
+   :refusal :specification-stale-or-unchecked}
+  {:id :work/specification-admission
+   :statement "Governed work cannot open a mutating lease without a current specification binding."
+   :evidence [:work/id :specification-binding :admission-decision :decision-use-receipt]
+   :refusal :work-has-no-current-specification
+   :exceptions "Discovery, incident response, and specification repair require explicit typed modes; they do not inherit ordinary admission."}
+  {:id :cascade-live/canonical-surface
+   :statement "Cascade Live resolves each governed work subject to its specification, current standing, evidence cut, residuals, and history."
+   :evidence [:subject/id :holder/id :standing :evidence-cut :supersedes]
+   :refusal :status-not-resolvable}
+  {:id :cascade-live/liveness
+   :statement "A supported source change produces and serves a fresh derived observation without a person running a rebuild command."
+   :evidence [:source-change :watcher-observation :projection-revision :served-at :freshness-check]
+   :refusal :liveness-not-demonstrated}]
+ :independence
+ [[:specification/registered :specification/current]
+  [:specification/current :work/specification-admission]
+  [:cascade-live/liveness :specification/current]
+  [:cascade-live/canonical-surface :work/specification-admission]
+  [:specification/registered :cascade-live/canonical-surface]]
+ :liveness-standing
+ {:standing :attempted-partial-current-unknown
+  :operator-observation "Cascade Live is reconstructed from the JVM with caching and checked criteria; it is pretty good but may not be fully live."
+  :historical-evidence
+  {:path "/home/joe/code/futon3c/holes/missions/M-cascade-live-causal.md"
+   :checkpoint "E1, 2026-11-25"
+   :result :not-met
+   :detail "A JVM watcher existed, but no real source-change record for the required union had yet been demonstrated or served."}
+  :next-proof "Change one supported source, observe an attributable derived record without a manual rebuild, retrieve it through the canonical endpoint, and show cache/freshness identities."}
+ :non-claims
+ [:jvm-health-proves-source-freshness
+  :cache-hit-proves-current-specification
+  :checked-in-proves-consumed
+  :dashboard-presence-enforces-admission
+  :historical-liveness-result-is-current]}
