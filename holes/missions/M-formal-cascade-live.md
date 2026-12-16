@@ -1754,10 +1754,11 @@ assignments into substrate-2, and the Agency clock resolver consumes only
 bindings whose address source is `cascade-live-registry`.  Cascade Live renders
 the same address from the same ledger event.
 
-- WANT: admit `E-pattern-monkey` to a numbered room. HAVE: an open Hazel room,
-  an excursion-to-room substrate relation, and no benefit/admission decision.
-  DISCHARGE: record the benefit and admissibility analysis, append the hall
-  containment and spatial assignment, then project it through the bridge.
+- DISCHARGED (2026-12-16): `E-pattern-monkey` is admitted to
+  `F 2.4 · Pattern feedback and maintenance`. Its implemented feedback slice,
+  operator benefit, explicit safety gate, and enumerable open Hazel obligations
+  are the admission basis. The room remains `open · unknown · current`;
+  admission does not claim that its eight Hazel obligations are closed.
 - WANT: show the registry room for `M-autoclock-in`. HAVE: a completed mission,
   a second-reading `HOLDS` association to capability K5, and an argued B01
   benefit relation. K5 is not presently a room in the authoritative registry.
