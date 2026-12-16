@@ -60,7 +60,7 @@ def append_event(path: Path, event: dict) -> None:
 def replay(events: list[dict]) -> dict:
     state = {"holders": {}, "bindings": {}, "observations": {},
              "uses": [], "incidents": {}, "nodes": {}, "standings": {},
-             "relations": {}}
+             "relations": {}, "addresses": {}}
     seen = set()
     for event in events:
         event_id = event.get("event_id")
@@ -87,6 +87,8 @@ def replay(events: list[dict]) -> dict:
             state["standings"].setdefault(event["node_id"], []).append(event)
         elif kind == "relation-recorded":
             state["relations"][event["relation_id"]] = event
+        elif kind == "spatial-address-assigned":
+            state["addresses"][event["node_id"]] = event
         elif kind == "holder-transition":
             state["holders"].setdefault(event["holder_id"], {})[event["revision"]] = event
             state["bindings"][event["subject_id"]] = {
@@ -115,6 +117,8 @@ def validate_next(state: dict, event: dict) -> None:
         "node-registered": ["node_id", "node_kind", "title"],
         "standing-recorded": ["node_id", "observed_at", "work", "hygiene", "forward"],
         "relation-recorded": ["relation_id", "relation_type", "sources", "targets", "rationale"],
+        "spatial-address-assigned": ["node_id", "hall_id", "hall_number", "room_number",
+                                     "address", "admission_basis"],
         "holder-transition": ["transaction_id", "subject_id", "holder_id",
                               "predecessor_revision", "revision", "content_digest", "path",
                               "observation_id", "observed_at", "standing", "checker_results",
@@ -153,7 +157,7 @@ def validate_next(state: dict, event: dict) -> None:
         if event["forward"] not in {"current", "frontier", "archaeological", "dropped"}:
             raise Refusal("invalid-forward-standing")
     if kind == "relation-recorded":
-        allowed = {"contains", "supersedes", "refactors-to", "merges-into",
+        allowed = {"contains", "offers-mission", "supersedes", "refactors-to", "merges-into",
                    "enables", "archives", "abandons"}
         if event["relation_type"] not in allowed:
             raise Refusal("unknown-relation-type")
@@ -166,6 +170,25 @@ def validate_next(state: dict, event: dict) -> None:
         if event["relation_type"] == "merges-into" and not (
                 len(event["sources"]) >= 2 and len(event["targets"]) == 1):
             raise Refusal("merge-shape-invalid")
+    if kind == "spatial-address-assigned":
+        node_id, hall_id = event["node_id"], event["hall_id"]
+        if node_id not in state["nodes"] or hall_id not in state["nodes"]:
+            raise Refusal("spatial-address-node-unknown")
+        if state["nodes"][node_id]["node_kind"] != "room" or state["nodes"][hall_id]["node_kind"] != "hall":
+            raise Refusal("spatial-address-kind-invalid")
+        contained = any(r["relation_type"] == "contains" and hall_id in r["sources"]
+                        and node_id in r["targets"] for r in state["relations"].values())
+        if not contained:
+            raise Refusal("spatial-address-room-not-contained")
+        if node_id in state["addresses"]:
+            raise Refusal("spatial-address-already-assigned")
+        if not isinstance(event["hall_number"], int) or not isinstance(event["room_number"], int):
+            raise Refusal("spatial-address-ordinal-invalid")
+        expected = f"F {event['hall_number']}.{event['room_number']}"
+        if event["hall_number"] < 1 or event["room_number"] < 1 or event["address"] != expected:
+            raise Refusal("spatial-address-format-invalid")
+        if any(a["address"] == event["address"] for a in state["addresses"].values()):
+            raise Refusal("spatial-address-duplicate")
     if kind == "holder-transition":
         binding = state["bindings"].get(event["subject_id"])
         if not binding:
@@ -234,6 +257,7 @@ def report(state: dict) -> dict:
                          if latest else {"work": "unknown", "hygiene": "unknown",
                                          "forward": "current"}),
             "retention_basis": node.get("retention_basis"),
+            "spatial_address": state["addresses"].get(node_id),
         })
     edges = [{key: relation[key] for key in
               ("relation_id", "relation_type", "sources", "targets", "rationale")}
@@ -269,11 +293,29 @@ def self_test() -> None:
          "relation_id": "rel/1", "relation_type": "refactors-to",
          "sources": ["room/old"], "targets": ["room/new"],
          "rationale": "Defect motivates replacement"},
+        {"schema": SCHEMA, "event_id": "e8a", "kind": "node-registered",
+         "node_id": "hall/futon", "node_kind": "hall", "title": "FUTON"},
+        {"schema": SCHEMA, "event_id": "e8b", "kind": "relation-recorded",
+         "relation_id": "rel/contains", "relation_type": "contains",
+         "sources": ["hall/futon"], "targets": ["room/new"], "rationale": "admitted"},
+        {"schema": SCHEMA, "event_id": "e8c", "kind": "spatial-address-assigned",
+         "node_id": "room/new", "hall_id": "hall/futon", "hall_number": 2,
+         "room_number": 1, "address": "F 2.1", "admission_basis": "rel/contains"},
     ]
     state = replay(events)
     row = report(state)["subjects"][0]
     assert row["current"] and row["used"] and row["standing"] == "nonconformant"
-    assert len(report(state)["graph"]["edges"]) == 1
+    assert len(report(state)["graph"]["edges"]) == 2
+    new_room = next(row for row in report(state)["graph"]["nodes"]
+                    if row["node_id"] == "room/new")
+    assert new_room["spatial_address"]["address"] == "F 2.1"
+    no_containment = events[:9] + [events[-1]]
+    try:
+        replay(no_containment)
+    except Refusal as exc:
+        assert str(exc) == "spatial-address-room-not-contained"
+    else:
+        raise AssertionError("address without hall containment accepted")
     transition = {"schema": SCHEMA, "event_id": "e9", "kind": "holder-transition",
                   "transaction_id": "tx-good", "subject_id": "s", "holder_id": "h",
                   "predecessor_revision": "r1", "revision": "r2",
