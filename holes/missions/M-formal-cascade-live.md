@@ -1766,6 +1766,37 @@ the same address from the same ledger event.
   registered room that offers this mission; append that reviewed relation and
   let the bridge publish its address.
 
+### Interface Signature: mission-room admission compiler
+
+```mermaid
+graph LR
+  I[reviewed HOLDS classification] --> C[mission_room_admission.py]
+  L[append-only Cascade registry] --> C
+  C --> E[typed room, address, and offers-mission events]
+  E --> B[registry_substrate_bridge.py]
+  B --> S[substrate-2 work-item→room binding]
+  S --> R[Agency clock resolver]
+  E --> P[Cascade Live room and mission cards]
+```
+
+| Input port | Type | Source | Description |
+|---|---|---|---|
+| `classification` | reviewed mission/card/verdict record | mission-list second reading | A grounded `HOLDS` association to one canonical capability card. |
+| `registry-state` | `cascade-live-registry-event/v1` stream | registry ledger | Existing nodes, containment, immutable addresses, and offers. |
+
+| Output port | Type | Consumer | Description |
+|---|---|---|---|
+| `admission-events` | validated registry events | Cascade registry replay | Capability rooms, mission nodes, containment, addresses, and offers. |
+| `admission-refusals` | `mission-room-admission-report-v1` refusal rows | operator/reviewer | Missing, non-`HOLDS`, non-capability, and ambiguous classifications. |
+| `work-item-room` | `cascade-live/v1/work-item→room` | substrate-2 and Agency clocks | The unique registry-authorized F-number for an admitted work item. |
+
+Composition constraint: the compiler is specified here, implemented by
+`mission_room_admission.py`, tested by `test_mission_room_admission.py`, and
+consumed by the already-tested substrate bridge and clock resolver. The
+fidelity baseline is the reviewed classification corpus: `HOLDS` capability
+associations are preserved; other verdicts and non-capability cards are
+explicitly refused; no classification may silently become a room assignment.
+
 ## Questions carried forward
 
 1. Who may propose, revise, admit, archive, or reopen a room, and is that best
