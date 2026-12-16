@@ -23,6 +23,7 @@ ALIGNMENT = HERE / "wm-room-mission-benefit-v1.json"
 HYGIENE = HERE / "hygiene-pilot-registry-v1.json"
 OUTPUT = HERE / "formal-cascade-live-demo.html"
 INSTANTIATE = HERE / "instantiate-working-model-v1.json"
+REPO = HERE.parents[2]
 
 
 def esc(value: object) -> str:
@@ -31,6 +32,11 @@ def esc(value: object) -> str:
 
 def anchor(value: str) -> str:
     return "node-" + "".join(c if c.isalnum() else "-" for c in value)
+
+
+def authority_path(path: Path) -> str:
+    """Stable repository-relative identity, independent of checkout location."""
+    return str(path.relative_to(REPO))
 
 
 def build() -> str:
@@ -159,11 +165,11 @@ The room is a <b>{esc(spatial['shape'])}</b> because it offers a mission, and is
 <tbody>{hygiene_rows}</tbody></table>
 
 <h2>Provenance</h2><ul>
-<li>Registry ledger: <code>{esc(LEDGER)}</code></li>
-<li>Room/mission/benefit alignment: <code>{esc(ALIGNMENT)}</code></li>
+<li>Registry ledger: <code>{esc(authority_path(LEDGER))}</code></li>
+<li>Room/mission/benefit alignment: <code>{esc(authority_path(ALIGNMENT))}</code></li>
 <li>Holder receipt: <code>{esc(room['receipt']['path'])}</code>, SHA-256 <code>{esc(room['receipt']['sha256'])}</code></li>
 <li>Latest observation: <code>{esc(subject['latest_observation'])}</code></li>
-<li>Authoritative instantiate fixture: <code>{esc(INSTANTIATE)}</code></li>
+<li>Authoritative instantiate fixture: <code>{esc(authority_path(INSTANTIATE))}</code></li>
 </ul>
 <h2>Working-model completion criteria</h2><ol>{criteria_rows}</ol>
 <p><small>Generated projection. To change the state, append a validated registry event; do not edit this page.</small></p>

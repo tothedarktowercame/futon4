@@ -9,8 +9,8 @@
     "verifier": {"path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/verify_instantiate_working_model.py", "sha256": "1fc01f19c690cfa31f67f7f270ef9a4a580d68449ee98d4432ce8487087b4ffc"},
     "admission_guard": {"path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/admission_guard.py", "sha256": "e7489ff8889bebf5a240ec2dded69024d4ae85305be12f0c02e0b810afc08e80"},
     "registry_ledger": {"path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/registry-ledger-v1.jsonl", "sha256": "5840ab29c01902f4f634ec93fc03ece5a8de015d50483043dccc1e06c884f8e6"},
-    "demo_builder": {"path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/build_demo.py", "sha256": "d6dbc208f77670f52c2a866b22c6c2d0a677318eea0763a528f3016af24c19d2"},
-    "demo": {"path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/formal-cascade-live-demo.html", "sha256": "62cbdd4d883570b46f8c23f65a7d4410fda49debaed3b416f2f31e53f6c360cd"},
+    "demo_builder": {"path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/build_demo.py", "sha256": "bdeaa52cf2396debfcc37279e356be804c21fb36435cc05a1738dd2945cbc256"},
+    "demo": {"path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/formal-cascade-live-demo.html", "sha256": "9cde6585dd081209c2ee5a613f3a441f3ca036fd12bb5761cc686322eb88e75e"},
     "cooperative_cascade_lean": {"path": "/home/joe/code/mathlib4/DarkTower/BusinessModels/CooperativeCascade.lean", "sha256": "4cf9449bf95c35b4b35c2cc327c8d25e168e4d6f74ab65450817c503b6059bd0"}
   },
   "criteria": [
