@@ -1,0 +1,84 @@
+{:schema/id :cascade-live/external-holder-snapshot-v1
+ :snapshot/id "wm-hot-wire/2026-12-16T00:00:00Z"
+ :subject :war-machine
+ :captured-at "2026-12-16"
+ :ownership
+ {:specification-holder :external/hazel-wm
+  :cascade-live-role :consumer
+  :copy-policy :reference-only
+  :refresh :on-holder-byte-change-or-new-conformance-receipt}
+ :holders
+ [{:role :hazel-current-standing
+   :path "/home/joe/hazel/demo/wm-aligned-build-current-v1.hz"
+   :sha256 "3fb821feec911f383f5e5a49eb07da548764672a308521d37fe19af10c5cad2e"
+   :observed {:obligations 63
+              :discharged 54
+              :residual 9
+              :runtime-witnessed 2
+              :runtime-missing 1
+              :greenlight false}}
+  {:role :hazel-lean-crosswalk
+   :path "/home/joe/hazel/demo/wm-hazel-lean-crosswalk-v1.hz"
+   :sha256 "e80033603883e3f871ad6ee5f8e0c23ed6d9effd56b0012265574ce07d6e3988"
+   :declared-scope [:hazel-pins-valid
+                    :lean-declarations-present
+                    :reductions-declared]
+   :does-not-claim :logical-equivalence}
+  {:role :aligned-build-manifest
+   :path "/home/joe/code/futon2/holes/labs/wm-contract/aligned-build-manifest-v1.edn"
+   :sha256 "7cb920bd9c671d78acf940b263700d5fb8da4ea175d0910ef1aa3f1d934a1405"}
+  {:role :aligned-build-witness-map
+   :path "/home/joe/code/futon2/holes/labs/wm-contract/aligned-build-witness-map-v1.edn"
+   :sha256 "06c1270ef2309f34407286eb85af1b495714426a91bdafcb8ba27c72e2a93368"}
+  {:role :hazel-lean-crosswalk-input
+   :path "/home/joe/code/futon2/holes/labs/wm-contract/hazel-lean-crosswalk-v1.edn"
+   :sha256 "209cbc6050178a62f0a35319fe490e10a733c2bae605ac0464e61ddb250103bb"}
+  {:role :runtime-alignment-decision
+   :path "/home/joe/code/futon2/holes/labs/wm-contract/runtime-alignment-decision-2026-12-15.edn"
+   :sha256 "0a57a414715aa27eedde4a3b3be405a3a9138200e988f64d18b3e262ab6c317c"
+   :observed {:live-greenlight false}}]
+ :observations
+ [{:kind :operator-observation
+   :holder :joe
+   :at "2026-12-16"
+   :claim "The War Machine Hazel specification is not conformant to the Lean."
+   :standing :reported
+   :requires :named-conformance-check}
+  {:kind :machine-observation
+   :claim :hazel-current-greenlight
+   :value false
+   :standing :observed-at-pinned-bytes}
+  {:kind :checker-observation
+   :checker "/home/joe/code/futon2/holes/labs/wm-contract/check_hazel_lean_alignment.clj"
+   :checker-sha256 "427639d755d96f5fc6de73b2365e7c2ddc8abe46fe0cf44a2674e22b99025082"
+   :input-role :hazel-lean-crosswalk-input
+   :exit 1
+   :result {:valid false
+            :revision-pins true
+            :failed-entry :build-witnesses
+            :reason :hazel-room-digest-mismatch}
+   :standing :observed-2026-12-16}]
+ :producer-seam
+ {:coordination-job "invoke-1797388312943-58366-a53978ab"
+  :reported-by :codex-23
+  :current-state :absent
+  :natural-producer
+  {:path "/home/joe/code/futon2/holes/labs/wm-contract/check_aligned_build_state.sh"
+   :sha256 "8bd0f74b21c45447d3af3e198cd4203f0cdf78c2bb5a8237075a940b0be26edf"}
+  :proposed-schema :wm/hazel-holder-observation-v1
+  :proposed-holder :wm/hazel-alignment
+  :proposed-path-template
+  "holes/labs/wm-contract/receipts/hazel-holder-<observation-id>.edn"
+  :required-standing :nonconformant
+  :reported-open-obligation :three-layer-wm-authority-denominator}
+ :derived
+ {:projection-standing :desynchronised
+  :specification-standing :live-hot-wire
+  :conformance-standing :nonconformant-reported-check-pending
+  :completion-standing :not-complete}
+ :non-claims
+ [:cascade-live-owns-hazel-specification
+  :crosswalk-proves-logical-equivalence
+  :operator-report-is-a-conformance-proof
+  :proposed-producer-seam-is-implemented
+  :snapshot-remains-current-after-holder-change]}
