@@ -1,0 +1,30 @@
+{
+  "schema": "futon.cascade-live/benefit-link-intake-receipt/v1",
+  "mission": "M-formal-cascade-live",
+  "capability": "K7",
+  "registry_admission_basis": "relation/capability-k7-offers-m-formal-cascade-live",
+  "registry_address": "F 2.13",
+  "population_source": {
+    "path": "/home/joe/storage/cascade-live/work-grammar/relation.json",
+    "sha256_after": "595ea49a6ca813e0f071b9f64e0fe292b8f149d211f134f36726cf49a357b510"
+  },
+  "loader_input": {
+    "path": "benefit-link-intake-v1.edn",
+    "sha256": "99a423eab5aed7eb70eb72f28fb413db1640d07b54d2182b1df478999fe620a4"
+  },
+  "store_records": {
+    "builds": "arxana:clusion:sha256:3c57f9d7c83f5983b27f36b436a898f6e26f2a9267a44a070109887fab5fbf71",
+    "provenance_attestation": "arxana:attestation:sha256:0f035b16aa188caed42bea3d20758882ce7826c354f8b1d6a2fcf16c6f81e1f1"
+  },
+  "certificate_observation": {
+    "certificate_id": "9fc1311f4331f9c95f8796833964936b51eeff952578fdb254cd9a2bf867cec3",
+    "evaluated_at": "2026-12-16T22:02:28.035804004Z",
+    "result": "through-one-hop",
+    "benefits": ["B12", "R-K7"],
+    "path_edges": [
+      {"via": "enlarges", "target": "capability:K7", "to": "capability:B12"},
+      {"via": "enlarges", "target": "capability:K7", "to": "capability:R-K7"}
+    ]
+  },
+  "scope": "This receipt certifies graph reachability from the mission through K7 to population capabilities. It does not claim that the mission has realised B12 or R-K7 for a population."
+}

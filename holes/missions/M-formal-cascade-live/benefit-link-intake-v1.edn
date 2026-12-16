@@ -1,0 +1,13 @@
+{:as-of "2026-12-16T22:01:50.000Z"
+ :producer "M-formal-cascade-live registry admission intake v1"
+ :existing-capabilities ["K7"]
+ :builds
+ [{:item "M-formal-cascade-live"
+   :capability "K7"
+   :source "The first executable registry is append-only and exposes stable identifiers for FUTON halls, rooms, missions, holders, and benefit claims."
+   :registry-relation "relation/capability-k7-offers-m-formal-cascade-live"
+   :registry-address "F 2.13"
+   :reader "reviewed mission-room admission compiler"
+   :date "2026-12-16"
+   :provenance-file "mission-room-supplemental-readings-v1.json"
+   :acceptance "operator requested benefit intake 2026-12-16"}]}

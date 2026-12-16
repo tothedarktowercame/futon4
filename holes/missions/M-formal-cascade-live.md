@@ -1809,6 +1809,23 @@ the live clock-binding shape. Its composition constraint is deliberate: the UI
 may prepare the exact two-source review packet, but only a reviewed Cascade
 loader input may mutate the certificate population and Arxana graph.
 
+#### First correction intake and honest certificate scope
+
+[`benefit-link-intake-v1.edn`](M-formal-cascade-live/benefit-link-intake-v1.edn)
+projects the reviewed registry relation for this mission into the existing
+Cascade capability loader. The matching population-source edge is recorded in
+`relation.json`; the immutable `cascade/builds` record and its provenance
+attestation were accepted by Arxana. The resulting runtime certificate is
+pinned in
+[`benefit-link-intake-receipt-v1.json`](M-formal-cascade-live/benefit-link-intake-receipt-v1.json).
+
+The certificate's scope is deliberately narrower than realised benefit. It
+proves that this run's finite graph contains a path from
+`M-formal-cascade-live` through K7 to B12 and R-K7. It does **not** claim that
+the mission has produced either benefit for a population, nor that every
+future registry admission will be exported faithfully. Each later intake must
+carry its own reviewed loader input and generated certificate observation.
+
 ## Questions carried forward
 
 1. Who may propose, revise, admit, archive, or reopen a room, and is that best
