@@ -1783,12 +1783,15 @@ graph LR
 |---|---|---|---|
 | `classification` | reviewed mission/card/verdict record | mission-list second reading | A grounded `HOLDS` association to one canonical capability card. |
 | `registry-state` | `cascade-live-registry-event/v1` stream | registry ledger | Existing nodes, containment, immutable addresses, and offers. |
+| `session-clock` | Agency agent-clock response keyed by agent and session | substrate-2 clock resolver | The invoking session's actual clocked mission and registry-derived F-number. |
+| `benefit-certificate` | `missions-reach-benefits` invariant certificate | Cascade Live invariant endpoint | Benefit paths independently established for missions and excursions. |
 
 | Output port | Type | Consumer | Description |
 |---|---|---|---|
 | `admission-events` | validated registry events | Cascade registry replay | Capability rooms, mission nodes, containment, addresses, and offers. |
 | `admission-refusals` | `mission-room-admission-report-v1` refusal rows | operator/reviewer | Missing, non-`HOLDS`, non-capability, and ambiguous classifications. |
 | `work-item-room` | `cascade-live/v1/work-item→room` | substrate-2 and Agency clocks | The unique registry-authorized F-number for an admitted work item. |
+| `session-benefit-view` | Emacs side-window projection (`※ s b`) | operator | Joins session, clocked mission, room, and certified benefit paths without treating room admission as benefit evidence. |
 
 Composition constraint: the compiler is specified here, implemented by
 `mission_room_admission.py`, tested by `test_mission_room_admission.py`, and
@@ -1796,6 +1799,9 @@ consumed by the already-tested substrate bridge and clock resolver. The
 fidelity baseline is the reviewed classification corpus: `HOLDS` capability
 associations are preserved; other verdicts and non-capability cards are
 explicitly refused; no classification may silently become a room assignment.
+The session view is implemented by `dev/mojira-session-benefits.el`, tested by
+`test/mojira-session-benefits-test.el`, and consumes the live clock and benefit
+certificate as separate typed inputs.
 
 ## Questions carried forward
 

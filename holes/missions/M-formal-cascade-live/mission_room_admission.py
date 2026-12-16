@@ -67,14 +67,20 @@ def compile_events(existing: list[dict], readings: list[dict]) -> tuple[list[dic
                       room_number=offset, address=f"F 2.{offset}", admission_basis=contains_id))
 
     accepted = {}
+    accepted_evidence = {}
     for row in readings:
         mission = row.get("mission")
+        verdict = row.get("verdict")
         card = row.get("card")
         if not mission:
             continue
-        if row.get("verdict") != "HOLDS":
+        if verdict == "QUOTE" and row.get("better-quote"):
+            pass
+        elif verdict == "CARD" and row.get("better-card") and row.get("better-quote"):
+            card = row["better-card"]
+        elif verdict != "HOLDS":
             refusals.append({"mission": mission, "reason": "classification-not-holds",
-                             "verdict": row.get("verdict")})
+                             "verdict": verdict})
             continue
         if card not in {item[0] for item in CAPABILITIES}:
             refusals.append({"mission": mission, "reason": "classification-not-capability-room",
@@ -86,6 +92,7 @@ def compile_events(existing: list[dict], readings: list[dict]) -> tuple[list[dic
             accepted.pop(mission, None)
             continue
         accepted[mission] = card
+        accepted_evidence[mission] = row
 
     for mission, card in sorted(accepted.items()):
         mission_node = f"mission/{mission}"
@@ -95,16 +102,14 @@ def compile_events(existing: list[dict], readings: list[dict]) -> tuple[list[dic
                       retention_basis="reviewed HOLDS classification in the mission-list second reading"))
         relation_id = f"relation/capability-{card.lower()}-offers-{slug(mission)}"
         if relation_id not in relations:
-            evidence = next(row for row in readings
-                            if row.get("mission") == mission and row.get("card") == card
-                            and row.get("verdict") == "HOLDS")
+            evidence = accepted_evidence[mission]
             add(event(f"offers-{card.lower()}-{slug(mission)}", "relation-recorded",
                       relation_id=relation_id, relation_type="offers-mission",
                       sources=[f"room/capability-{card.lower()}"], targets=[mission_node],
                       rationale=evidence.get("note") or "reviewed capability classification holds",
-                      evidence={"source": "mission-list/links-prepared-2026-12-04/second-reading.json",
+                      evidence={"source": evidence.get("evidence-source", "mission-list/links-prepared-2026-12-04/second-reading.json"),
                                 "seat": evidence.get("seat"), "job_id": evidence.get("job-id"),
-                                "quote": evidence.get("proposed-quote")}))
+                                "quote": evidence.get("better-quote") or evidence.get("proposed-quote")}))
     return pending, refusals
 
 
@@ -112,12 +117,12 @@ def main() -> None:
     here = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser()
     parser.add_argument("--ledger", type=Path, default=here / "registry-ledger-v1.jsonl")
-    parser.add_argument("--readings", type=Path, required=True)
+    parser.add_argument("--readings", type=Path, action="append", required=True)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     existing = read_events(args.ledger)
-    readings = json.loads(args.readings.read_text())
+    readings = [row for path in args.readings for row in json.loads(path.read_text())]
     pending, refusals = compile_events(existing, readings)
     if args.apply:
         for row in pending:

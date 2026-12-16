@@ -1,0 +1,13 @@
+[
+  {
+    "mission": "M-formal-cascade-live",
+    "card": "K7",
+    "verdict": "HOLDS",
+    "proposed-quote": "The first executable registry is append-only and exposes stable identifiers for FUTON halls, rooms, missions, holders, and benefit claims.",
+    "note": "The mission implements the connected registry and stable join keys that K7 names; its interface signature specifies the registry event stream, substrate projection, and clock/page consumers.",
+    "seat": "codex-35",
+    "job-id": "operator-turn-2026-12-16-room-admission",
+    "status": "open",
+    "evidence-source": "futon4/holes/missions/M-formal-cascade-live.md#interface-signature-mission-room-admission-compiler"
+  }
+]

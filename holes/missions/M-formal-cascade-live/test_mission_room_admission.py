@@ -25,6 +25,20 @@ class AdmissionTest(unittest.TestCase):
                                                           "verdict": "PARTIAL"}])
         self.assertEqual("classification-not-holds", refusals[0]["reason"])
 
+    def test_reviewer_corrections_are_admission_inputs(self):
+        readings = [
+            {"mission": "M-quote", "card": "K4", "verdict": "QUOTE",
+             "better-quote": "checked result"},
+            {"mission": "M-card", "card": "K10", "verdict": "CARD",
+             "better-card": "K1a", "better-quote": "typed failure"},
+        ]
+        events, refusals = compile_events(self.base(), readings)
+        self.assertFalse(refusals)
+        offers = {row["targets"][0]: row["sources"][0] for row in events
+                  if row.get("relation_type") == "offers-mission"}
+        self.assertEqual("room/capability-k4", offers["mission/M-quote"])
+        self.assertEqual("room/capability-k1a", offers["mission/M-card"])
+
 
 if __name__ == "__main__":
     unittest.main()
