@@ -1,0 +1,629 @@
+{
+  "admitted": [
+    "mission/M-IRC-stability",
+    "mission/M-P7-rational-reconstruction",
+    "mission/M-actuator-spec-A3-executor",
+    "mission/M-actuator-spec-A3-partial-review",
+    "mission/M-actuator-spec-A3-provable-witness",
+    "mission/M-actuator-spec-fold-emits-clean",
+    "mission/M-actuator-spec-witness-live",
+    "mission/M-agency-forum",
+    "mission/M-aif-a-matrix-faithfulness",
+    "mission/M-aif-faithfulness",
+    "mission/M-aif-stack",
+    "mission/M-aif-tokamak",
+    "mission/M-aif2",
+    "mission/M-alfworld-pattern-discovery",
+    "mission/M-apm-on-lean36",
+    "mission/M-autoclock-in",
+    "mission/M-autonomous-pattern-lifecycle",
+    "mission/M-becoming-nomad",
+    "mission/M-capability-star-map",
+    "mission/M-capability-zones-S1-coverage",
+    "mission/M-codex-parity",
+    "mission/M-coupling-as-constraint",
+    "mission/M-daily-scan",
+    "mission/M-daydreamer-redux",
+    "mission/M-diagramprover",
+    "mission/M-differentiable-code",
+    "mission/M-digital-nomad-patterns",
+    "mission/M-dispatch-peripheral-bridge",
+    "mission/M-distributed-frontiermath",
+    "mission/M-drawbridge-multi-agent",
+    "mission/M-evidence-viewer-refinements",
+    "mission/M-exotype-xenotype-eoc",
+    "mission/M-experiment-build-match",
+    "mission/M-f6-eval",
+    "mission/M-feature-acceptance-qa",
+    "mission/M-feature-acceptance-qa-phase2",
+    "mission/M-first-flights",
+    "mission/M-forum-organization",
+    "mission/M-futon-problems",
+    "mission/M-futon-seams",
+    "mission/M-futon1a-evidence",
+    "mission/M-futon1a-rebuild",
+    "mission/M-futon1b-port",
+    "mission/M-futonzero-capability",
+    "mission/M-interest-network-coupling",
+    "mission/M-interim-director",
+    "mission/M-invariant-queue-extend",
+    "mission/M-invariant-violations",
+    "mission/M-jvm-arxana-codeserver-demo-report",
+    "mission/M-kangaroo",
+    "mission/M-live-efe-map",
+    "mission/M-live-geometric-stack",
+    "mission/M-mark8",
+    "mission/M-metaca-search",
+    "mission/M-mission-control",
+    "mission/M-mission-peripheral",
+    "mission/M-operational-readiness",
+    "mission/M-pattern-authority-gate",
+    "mission/M-pattern-exotype-bridge",
+    "mission/M-pattern-inference-engine",
+    "mission/M-pattern-inference-engine-scoping-review",
+    "mission/M-pattern-mining",
+    "mission/M-peradam-grounding",
+    "mission/M-peripheral-behavior",
+    "mission/M-peripheral-model",
+    "mission/M-plan-mermaid-viewer",
+    "mission/M-points-de-fuite",
+    "mission/M-repl-circus",
+    "mission/M-stack-essay-code-alignment",
+    "mission/M-stack-morphogenetic-rewrite",
+    "mission/M-superpod-mark3",
+    "mission/M-symbol-grounding-scaling-plan",
+    "mission/M-transport-adapters",
+    "mission/M-typed-holes-DERIVE",
+    "mission/M-typed-holes-VERIFY",
+    "mission/M-typed-holes-example-first-flights",
+    "mission/M-typed-holes-example-mission-head",
+    "mission/M-typed-holes-lean-handoffs",
+    "mission/M-typed-holes-mathlib-handoff",
+    "mission/M-u88-contextual-preferences",
+    "mission/M-war-machine",
+    "mission/M-weird-modernism",
+    "mission/M-wm-policies",
+    "mission/M-writing-ethics",
+    "mission/M-xtdb-fast"
+  ],
+  "applied": false,
+  "event_count": 0,
+  "refusals": [
+    {
+      "mission": "M-P3-rational-reconstruction",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-a-sorry-enterprise",
+      "reason": "classification-not-holds",
+      "verdict": "CARD"
+    },
+    {
+      "mission": "M-action-vocabulary",
+      "reason": "classification-not-holds",
+      "verdict": "CARD"
+    },
+    {
+      "mission": "M-actuator-bindings-authoring",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-actuator-spec-A5-expected-leg",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-actuator-spec-A6-rerank",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-actuator-spec-build-match",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-actuator-spec-c-selection-authoring-coupling",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-actuator-spec-substrate2-access",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-agency-hardening",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-agency-hardening-datapoints",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-agency-unified-routing",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-aif-ants-port",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-aif-head",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-aif-over-the-operator",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-aif4iad",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-another-university",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-archaeology-control",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-arguing-worlds",
+      "reason": "classification-not-holds",
+      "verdict": "CARD"
+    },
+    {
+      "mission": "M-artificial-stack-exchange",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-arxana-graph-persistence",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "card": "B12",
+      "mission": "M-arxana-together-apart",
+      "reason": "classification-not-capability-room"
+    },
+    {
+      "mission": "M-bounded-in-flight-state",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-capability-levels",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-capability-zones",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-capability-zones-S2a-handoff",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-capability-zones-S2b-handoff",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-capability-zones-S3-handoff",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-categorical-code",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-codex-agent-behaviour",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "card": "B08",
+      "mission": "M-cold-chain",
+      "reason": "classification-not-capability-room"
+    },
+    {
+      "mission": "M-custom-harness",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-descriptive-essay-of-the-stack",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-differentiable-math",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-distributed-proofreaders",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-efe-bge-followon-actions",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-essays-retraction-visibility",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-evidence-landscape-index",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-explore-aiqa",
+      "reason": "classification-not-holds",
+      "verdict": "CARD"
+    },
+    {
+      "mission": "M-f11-find-production-successor",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-f6-arxiv",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-f6-ingest",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-f6-recursive",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-f7-lead-report",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-formal-arxana",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-formal-patterns",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-formal-patterns-redux",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-forum-refactor",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-fucodex-parity",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-fulab-wiring-survey",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-futon1a-rebuild-scoping-review",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-futon1a-workplan",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-futon3c-codex",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-futon3x-e2e",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-futonzero-prelim-practice",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-hypergraph-operator",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-hyperreal-dictionary-planning",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-inbox-zero-live-readiness",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-interim-director-long-tail",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-interim-director-proxy-metric-inventory",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-jvm-arxana",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-learning-loop",
+      "reason": "classification-not-holds",
+      "verdict": "CARD"
+    },
+    {
+      "mission": "M-librarian",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-memes-arrows-patterns-diagrams",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-mission-conditional-reward",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-mission-control-scoping",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-mission-wiring",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-native-plan-coherence",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-operational-readiness-traceability",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-operational-vocabulary",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-par-session-punctuation",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-pattern-authority-gate-report",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-peripheral-gauntlet",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-peripheral-phenomenology",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-pilot-appearance",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-post-mining-ingest",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-propagators",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-psr-pur-mesh-peripheral",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-reachable-from-boot",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-recommendation-bindings",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-repl-wins-over-cli",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-sci-detection-pipeline",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-sci-reproduction",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-self-representing-stack",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-simulating-or-training-as-learning-system",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-social-exotype",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-stack-inhabitation",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-stepper-calibration",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-strategic-mission-value",
+      "reason": "classification-not-holds",
+      "verdict": "CARD"
+    },
+    {
+      "card": "B17",
+      "mission": "M-text-sidecar",
+      "reason": "classification-not-capability-room"
+    },
+    {
+      "mission": "M-three-column-stack",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-tickle-overnight",
+      "reason": "classification-not-holds",
+      "verdict": "CARD"
+    },
+    {
+      "mission": "M-tpg-coupling-evolution",
+      "reason": "classification-not-holds",
+      "verdict": "CARD"
+    },
+    {
+      "mission": "M-typed-bells",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-typed-holes",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-typed-holes-MAP",
+      "reason": "classification-not-holds",
+      "verdict": "CARD"
+    },
+    {
+      "mission": "M-understand-fucodex",
+      "reason": "classification-not-holds",
+      "verdict": "UNCLEAR"
+    },
+    {
+      "mission": "M-walkie-talkie",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-war-machine-first-outing-expectations",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-war-machine-pilot",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-war-machine-tuning",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-what-is-it-who-is-it-for",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-wm-capability-claim",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-wm-substrate-1a-to-1b-port",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-wm-three-factor-mission-value",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-xenotype-its",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    },
+    {
+      "mission": "M-xor-coupling-probe",
+      "reason": "classification-not-holds",
+      "verdict": "QUOTE"
+    }
+  ],
+  "schema": "futon.cascade-live/mission-room-admission-report-v1"
+}

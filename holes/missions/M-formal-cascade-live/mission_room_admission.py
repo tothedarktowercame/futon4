@@ -114,6 +114,7 @@ def main() -> None:
     parser.add_argument("--ledger", type=Path, default=here / "registry-ledger-v1.jsonl")
     parser.add_argument("--readings", type=Path, required=True)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     existing = read_events(args.ledger)
     readings = json.loads(args.readings.read_text())
@@ -121,9 +122,17 @@ def main() -> None:
     if args.apply:
         for row in pending:
             append_event(args.ledger, row)
-    print(json.dumps({"schema": "futon.cascade-live/mission-room-admission-report-v1",
-                      "applied": bool(args.apply), "event_count": len(pending),
-                      "events": pending, "refusals": refusals}, indent=2, sort_keys=True))
+    final_state = replay(read_events(args.ledger)) if args.apply else replay(existing + pending)
+    admitted = sorted({target for relation in final_state["relations"].values()
+                       if relation["relation_type"] == "offers-mission"
+                       for target in relation["targets"]})
+    report = {"schema": "futon.cascade-live/mission-room-admission-report-v1",
+              "applied": bool(args.apply), "event_count": len(pending),
+              "admitted": admitted, "refusals": refusals}
+    rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if args.report:
+        args.report.write_text(rendered)
+    print(rendered, end="")
 
 
 if __name__ == "__main__":
