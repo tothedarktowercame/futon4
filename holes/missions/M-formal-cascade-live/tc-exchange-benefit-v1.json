@@ -1,0 +1,66 @@
+{
+  "schema": "futon.cascade-live/exchange-benefit-certificate-v1",
+  "certificate_id": "exchange-benefit/tc-design-partners-v1",
+  "claim": {
+    "title": "Two cubes become design partners through a recorded handoff",
+    "tc_capability": "T02",
+    "related_benefits": ["B11", "B12"],
+    "standing": "remote",
+    "reason": "the reciprocal capability is tentatively described, but no two real cubes, exchange event, or before/after capability evidence are recorded"
+  },
+  "parties": [
+    {"role": "cube/source", "holder": null},
+    {"role": "cube/recipient-and-responder", "holder": null}
+  ],
+  "exchange_contract": {
+    "contributions": [
+      "source cube hands off a named work object with provenance",
+      "recipient cube returns a named review, adaptation, or use observation"
+    ],
+    "expected_capability_changes": [
+      "source cube can learn whether and how its work transfers",
+      "recipient cube can adapt a reusable work object rather than recreate it"
+    ],
+    "required_evidence": [
+      "participant identities and consent scope",
+      "typed outbound and return events joined by one exchange id",
+      "each party's relevant standing capability before and after",
+      "attribution and custody of exchanged objects",
+      "each party's assessment of benefit and harm"
+    ],
+    "interaction_is_not_sufficient": true,
+    "mutuality_rule": "mutual benefit requires a separately evidenced capability gain for every named benefiting party"
+  },
+  "formal_holder": {
+    "benefit_shape_path": "/home/joe/code/mathlib4/DarkTower/BusinessModels/BenefitShape.lean",
+    "benefit_shape_sha256": "bfe11bc70ed5f9f3b68090e7011eb51fde95719492f8fc3556bfc5667f16e814",
+    "benefits_definition": "BenefitShape.Benefits",
+    "harms_definition": "BenefitShape.Harms",
+    "interpretation": "the exchange is an act; benefit and harm are assessed per holder from capability change"
+  },
+  "source_holders": [
+    {
+      "path": "/home/joe/storage/cascade-live/capability-load/tc1.edn",
+      "sha256": "568bb1cf3c8e1387ab56f10d433053a4ab14e1bf5b26760fbc4d13854f10ce54",
+      "scope": "tentative Triangle Cubed capability T02"
+    },
+    {
+      "path": "/home/joe/storage/cascade-live/benefits-v1/seed.edn",
+      "sha256": "b80c30f98694860ded94be6b137ee1388189e77dc49bb341c61f21c901292967",
+      "scope": "benefits B11 and B12"
+    }
+  ],
+  "observations": {
+    "exchange_id": null,
+    "events": [],
+    "capability_before_after": [],
+    "harm_assessments": [],
+    "participant_confirmations": []
+  },
+  "projection": {
+    "team_up_visible": true,
+    "benefit_badge": "remote",
+    "rendering": "dashed reciprocal edge between the two unfilled party roles",
+    "admission": "not-admitted"
+  }
+}

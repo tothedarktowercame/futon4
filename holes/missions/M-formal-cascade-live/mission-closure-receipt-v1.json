@@ -1,0 +1,34 @@
+{
+  "schema": "futon.formal-cascade-live-mission-closure/v1",
+  "mission": "M-formal-cascade-live",
+  "observed_at": "2026-12-16T17:05:00Z",
+  "standing": "complete",
+  "implementation": {
+    "repository": "futon3c",
+    "revision": "f2beb933801afb5fec50d1c241aaab689442e378",
+    "bindings": {
+      "producer": {"path": "scripts/cascade_live_page.py", "sha256": "3d54ffd85bad4d39409cf7321671b55280ec0c13edc4bdb1feaa716fc3683a31"},
+      "publication_smoke": {"path": "scripts/cascade_live_mission_smoke.py", "sha256": "06872317d712ffc2cfe2ba83fe98d7955b44371ee03f8b38e575691417751f6d"},
+      "dispatch_guard": {"path": "scripts/cascade_dispatch_guard.py", "sha256": "05107a7d5465ac5a22c9f55e4fa801328546d86a720f5e0d0fb39c91c2e05385"},
+      "playwright": {"path": "scripts/cascade_live_playwright.js", "sha256": "88ce9c437502f0dac6f308f758718698bbf2466ac9131d7f56125831a8cb5064"},
+      "liveness_test": {"path": "scripts/cascade_live_serve_test.py", "sha256": "bd2c203ecd907a2522cbfd7ffed708770e0203b0ab0eb64c8c2f767db53d13f1"}
+    }
+  },
+  "verification": {
+    "working_model": "INSTANTIATE WORKING MODEL OK criteria=14/14 plants=14",
+    "registry": "CASCADE REGISTRY OK events=8 transitions=1 atomic-appends=1 stale-refusals=1",
+    "producer": "checks pass; 4 + 5 bad cases refused",
+    "publication_smoke": "CASCADE LIVE MISSION SMOKE OK cards=14; selftest plants=23",
+    "outside_verifier": "sources kept, checkable kept; outside partly; navigable pending independent review",
+    "liveness": "ok: 8 cases; supported-source-change invalidates cache and runs producer",
+    "dispatch": "4 tests pass including incompatible-mutating-lease-active",
+    "playwright": "CASCADE LIVE PLAYWRIGHT OK moves=5 page-errors=0"
+  },
+  "preserved_unknowns": [
+    "empirical-benefit",
+    "probability",
+    "affected-party-standing",
+    "wizard-governance",
+    "war-machine-conformance"
+  ]
+}

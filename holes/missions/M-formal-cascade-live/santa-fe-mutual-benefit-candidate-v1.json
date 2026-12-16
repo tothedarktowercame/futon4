@@ -1,0 +1,57 @@
+{
+  "schema": "futon.cascade-live/mutual-benefit-candidate-v1",
+  "claim_id": "benefit/joe-murch-santa-fe-week",
+  "natural_language": "Joe and Murch both benefited from a week together in Santa Fe",
+  "standing": "evidence-needed",
+  "evidence_audit": {
+    "path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/santa-fe-evidence-audit-v1.json",
+    "result": "context-supported-certificate-uninhabited"
+  },
+  "episode": {
+    "kind": "co-present-working-week",
+    "location": "Santa Fe",
+    "date_interval": null,
+    "episode_id": null
+  },
+  "holders": [
+    {
+      "id": "person/joe",
+      "before_capabilities": null,
+      "after_capabilities": null,
+      "new_capability_witness": null,
+      "participant_confirmation": null,
+      "attribution_observation_id": null
+    },
+    {
+      "id": "person/murch",
+      "before_capabilities": null,
+      "after_capabilities": null,
+      "new_capability_witness": null,
+      "participant_confirmation": null,
+      "attribution_observation_id": null
+    }
+  ],
+  "proof_target": {
+    "lean_file": "/home/joe/code/mathlib4/DarkTower/BusinessModels/CooperativeCascade.lean",
+    "theorem": "DarkTower.BusinessModels.CooperativeCascade.mutualBenefit_of_certificate",
+    "required_object": "MutualBenefitCertificate"
+  },
+  "separation": {
+    "co_presence_is_not_benefit": true,
+    "cooperative_influence_is_not_benefit": true,
+    "strict_gain_required_for_each_holder": true,
+    "attribution_required_for_each_holder": true
+  },
+  "paper_relation": {
+    "citation": "Fowler and Christakis (2010), Cooperative behavior cascades in human social networks",
+    "preserved": [
+      "cooperative influence is carried by later behavior in a different interaction",
+      "influence may be composed into a path bounded at three degrees"
+    ],
+    "not_translated_as_fact": [
+      "that the Santa Fe episode produced a capability gain",
+      "that an observed cooperative cascade is itself a benefit",
+      "the paper's estimated tripling as a universal law"
+    ]
+  }
+}

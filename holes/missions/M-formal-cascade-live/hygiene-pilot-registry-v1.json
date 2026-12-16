@@ -1,0 +1,47 @@
+{
+  "schema": "futon.cascade-live-hygiene-pilot/v1",
+  "captured_at": "2026-12-16",
+  "source_turn": "The warrant registry and inbox zero are cases of the same hygiene pattern which are not kept up to date; that debt is probably not visible on current Cascade Live.",
+  "components": [
+    {
+      "id": "test-warrant-registry",
+      "spec_holder": {"path": "/home/joe/code/futon3c/src/futon3c/test_registry/validation.clj", "sha256": "4cf52ef5a95d65e7363e3bbccde73d14a5c9a39aec876548b321034e46b50d5e"},
+      "consumer": "Agency handoff validation and test-registry HTTP readers",
+      "reachability": "code-path-present",
+      "use_receipt": null,
+      "conformance_receipt": null,
+      "issues": ["Fresh live consultation is not evidenced by this pilot", "Maintenance standing was absent from Cascade Live"],
+      "intended_local_effect": "Only current bound warrants govern technical claims"
+    },
+    {
+      "id": "inbox-zero",
+      "spec_holder": {"path": "/home/joe/code/futon3c/src/futon3c/inbox_zero/sweeper.clj", "sha256": "39e65635a087ba29d01a1089c88325aa603565cd213b350d2b2cf05433220c1b"},
+      "consumer": "Configured turn-end and sweep paths",
+      "reachability": "configuration-gated-default-off",
+      "use_receipt": null,
+      "conformance_receipt": null,
+      "issues": ["FUTON3C_INBOX_ZERO_ENABLED defaults false", "Codex and Claude coverage is not established", "Maintenance standing was absent from Cascade Live"],
+      "intended_local_effect": "Unresolved follow-ups remain visible and are promoted"
+    },
+    {
+      "id": "cascade-live-liveness",
+      "spec_holder": {"path": "/home/joe/code/futon3c/holes/missions/M-cascade-live-causal.md", "sha256": "4fefb924f7fb9c8ee8de644f2a8ed67a1e5664c00a0aa2539dff0bcb0e0ec2d0"},
+      "consumer": "Cascade Live viewers and downstream War Machine reasoning",
+      "reachability": "historically-partial-current-unknown",
+      "use_receipt": null,
+      "conformance_receipt": null,
+      "issues": ["Historical E1 liveness criterion was not met", "Current automatic source-to-served-record liveness has not been reproved", "Cache freshness basis is not in this pilot"],
+      "intended_local_effect": "A supported source change becomes a fresh served observation without manual rebuilding"
+    },
+    {
+      "id": "wm-hazel-alignment",
+      "spec_holder": {"path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/wm-hot-wire-input-v1.edn", "sha256": "afe550a037bb8946d9ba1a6c5a7c53178e538f3fbeb130ee1169df59ee0c7222"},
+      "consumer": "Cascade Live War Machine hall",
+      "reachability": "external-holder-snapshot",
+      "use_receipt": {"status": "observed", "kind": "pilot-projection", "at": "2026-12-16"},
+      "conformance_receipt": {"status": "fail", "reason": "hazel-room-digest-mismatch-and-missing-three-layer-denominator"},
+      "issues": ["No canonical joined holder receipt exists", "Hazel-Lean crosswalk fails", "Three-layer WM authority denominator is incomplete"],
+      "intended_local_effect": "The hall shows current specification and conformance debt rather than an inherited done label"
+    }
+  ]
+}

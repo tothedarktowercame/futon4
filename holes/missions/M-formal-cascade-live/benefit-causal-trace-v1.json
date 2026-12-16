@@ -1,0 +1,138 @@
+{
+  "schema": "futon.cascade-live/benefit-causal-trace-v1",
+  "title": "Dallas learning to delayed PaperPrinter benefit",
+  "model_rule": "Encounter time, capability time, contribution time, and benefit-realisation time are distinct. An edge asserts only the relation and strength named on it.",
+  "episodes": [
+    {
+      "id": "episode/dallas-rob-2026",
+      "participants": ["person/joe", "person/rob"],
+      "location": "Dallas",
+      "start": {
+        "value": "2026-09-13",
+        "status": "observed",
+        "evidence_id": "emacs-8ce20dbbd022841704f4a652dab72c3f"
+      },
+      "end": {
+        "value": "2026-10-04",
+        "status": "inferred-from-reported-three-weeks",
+        "evidence_id": "emacs-b53779d415cd4aad535d0c22c49dee07"
+      }
+    },
+    {
+      "id": "episode/santa-fe-murch-2026",
+      "participants": ["person/joe", "person/murch"],
+      "location": "Santa Fe",
+      "start": {
+        "value": "2026-12-04",
+        "status": "planned-and-next-day-corroborated",
+        "evidence_ids": [
+          "emacs-f06da890fa1cbfb2ea5a47d078eca618",
+          "emacs-1a7cef1728a0720eea9df53089cd2471"
+        ]
+      },
+      "end": {
+        "value": null,
+        "status": "unknown"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "event/dallas-co-work",
+      "kind": "encounter",
+      "episode": "episode/dallas-rob-2026",
+      "holder": ["person/joe", "person/rob"],
+      "time": "2026-09-13/2026-10-04",
+      "status": "partly-observed"
+    },
+    {
+      "id": "capability/joe-reads-lean-compiler-pipeline",
+      "kind": "capability-acquired",
+      "holder": "person/joe",
+      "time": "2026-09-30",
+      "status": "artifact-observed",
+      "receipt": {
+        "repository": "/home/joe/code/mfuton-share",
+        "commit": "88be8767c3a7548f1b537543249e64747aa5ed2b",
+        "path": "docs/futon/how-we-found-this.md"
+      }
+    },
+    {
+      "id": "artifact/mfuton-ir-interpreter",
+      "kind": "capability-contributed",
+      "holder": "project/mfuton",
+      "time": "2026-10-09",
+      "status": "git-observed",
+      "receipt": {
+        "repository": "/home/joe/code/mfuton-share",
+        "commit": "0c41bdce6c1ab833674274d86f8fa2efbde7cf0c",
+        "path": "src/mfuton/lean/native/ir.py"
+      }
+    },
+    {
+      "id": "artifact/mfuton-emitpython",
+      "kind": "capability-contributed",
+      "holder": "project/mfuton",
+      "time": "2026-10-09",
+      "status": "git-observed",
+      "receipt": {
+        "repository": "/home/joe/code/mfuton-share",
+        "commit": "5724b63f1c1f51c41cca00b33ca54fbb2b39bb3f",
+        "path": "src/mfuton/lean/native/emit_python.py"
+      }
+    },
+    {
+      "id": "capability/paperprinter-readable-proofs",
+      "kind": "benefit-realised",
+      "holder": ["readers/ai-produced-proofs", "project/paperprinter"],
+      "time": "2026-12",
+      "status": "deployment-observed",
+      "receipt": {
+        "path": "/home/joe/storage/paperprinter-aligned/campaign/census-7-8947dcc9b/render.sh",
+        "observation": "PaperPrinter invokes mfuton.lean.blueprint_render.statement_dump and its proof-rendering modules."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "event/dallas-co-work",
+      "to": "capability/joe-reads-lean-compiler-pipeline",
+      "relation": "occasioned",
+      "strength": "operator-attributed"
+    },
+    {
+      "from": "capability/joe-reads-lean-compiler-pipeline",
+      "to": "artifact/mfuton-ir-interpreter",
+      "relation": "enabled",
+      "strength": "artifact-backed"
+    },
+    {
+      "from": "capability/joe-reads-lean-compiler-pipeline",
+      "to": "artifact/mfuton-emitpython",
+      "relation": "enabled",
+      "strength": "artifact-backed"
+    },
+    {
+      "from": "artifact/mfuton-ir-interpreter",
+      "to": "capability/paperprinter-readable-proofs",
+      "relation": "historical-precondition",
+      "strength": "operator-claimed-technical-lineage"
+    },
+    {
+      "from": "artifact/mfuton-emitpython",
+      "to": "capability/paperprinter-readable-proofs",
+      "relation": "historical-precondition",
+      "strength": "operator-claimed-technical-lineage"
+    }
+  ],
+  "open_obligations": [
+    "Replace Dallas's inferred end date with a travel or contemporaneous record.",
+    "Determine whether PaperPrinter depends specifically on the October IR/EmitPython path or more generally on the mfuton representation-learning trajectory.",
+    "Add benefit observations for readers: comprehension, error detection, or capability gain from readable proofs.",
+    "Populate the Santa Fe branch only when its later realised benefits have receipts."
+  ],
+  "projection": {
+    "reference": "https://hyperreal.enterprises/",
+    "difference": "The Minard diagram groups activity by operational kind; this projection should draw typed causal edges and allow benefit nodes to occur long after their originating encounter."
+  }
+}

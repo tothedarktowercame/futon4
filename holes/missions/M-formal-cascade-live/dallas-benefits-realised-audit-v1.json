@@ -1,0 +1,90 @@
+{
+  "schema": "futon.cascade-live/evidence-audit-v1",
+  "claim_id": "benefit/joe-rob-dallas-three-weeks",
+  "audited_at": "2026-12-16T03:41:44.918196933Z",
+  "natural_language": "Joe and Rob realised benefits from working together for three weeks in Dallas",
+  "evidence_landscape": {
+    "endpoint": "http://127.0.0.1:7073/api/alpha/evidence/text-search",
+    "scope": "all",
+    "queries": ["Rob AND Dallas", "Dallas AND weeks", "Dallas AND benefit"]
+  },
+  "findings": [
+    {
+      "kind": "retrospective-episode-and-network-effect",
+      "evidence_id": "emacs-b53779d415cd4aad535d0c22c49dee07",
+      "author": "joe",
+      "at": "2026-11-19T20:02:44.066820565Z",
+      "source_text_sha256": "2dde14594f685d73ec7e31314759820146fc3b32bd77571c021312db77d18ffc",
+      "supports": "Joe reports intentionally working with Rob in Dallas for three weeks, collaborating on software and testing a possible business; he attributes the subsequent expansion of the collaborator network partly to FUTON.",
+      "does_not_support": "It does not isolate a before/after capability for either participant or provide Rob's confirmation."
+    },
+    {
+      "kind": "retrospective-capability-and-artifact-account",
+      "evidence_id": "emacs-bd3153df91c92c7f291b59a02a15191c",
+      "author": "joe",
+      "at": "2026-12-12T02:56:50.768413703Z",
+      "source_text_sha256": "e42bac839706c213ec822ab4614f91122fb114aa16909d57572b6dc54e327a90",
+      "supports": "Joe reports learning how the M-FUTON IR worked and developing, with agents, a new approach to Rob's Lean-to-Python transcription problem; the episode therefore names a Joe capability gain and a candidate contribution useful to Rob.",
+      "does_not_support": "The account is Joe's retrospective report. It does not show Rob adopting the approach, quantify improvement, or contain Rob's attribution of a realised benefit."
+    },
+    {
+      "kind": "operator-confirmed-benefit-attribution",
+      "evidence_id": "emacs-34d507b89143c2bd9c46546744026cd6",
+      "author": "joe",
+      "at": "2026-12-16T03:50:21.244278673Z",
+      "supports": "Joe explicitly states that learning the IR was a benefit for Rob because Joe contributed the result back to mfuton and it broke a prolonged period of stalled work.",
+      "does_not_support": "This remains Joe's attribution rather than a direct Rob statement, and 'breakthrough' is not yet tied here to a Rob-authored assessment."
+    },
+    {
+      "kind": "repository-contribution-receipt",
+      "repository": "/home/joe/code/mfuton-share",
+      "author": "Joseph Corneli",
+      "commits": [
+        {
+          "sha": "0c41bdce6c1ab833674274d86f8fa2efbde7cf0c",
+          "at": "2026-10-09T05:48:24Z",
+          "subject": "Add Lean IR interpreter skeleton"
+        },
+        {
+          "sha": "5724b63f1c1f51c41cca00b33ca54fbb2b39bb3f",
+          "at": "2026-10-09T16:39:46Z",
+          "subject": "EmitPython: generate Python from Lean IR (counterpart of EmitC.lean)"
+        },
+        {
+          "sha": "df8c7cb2a569004f710f2da824aa9d85069709a5",
+          "at": "2026-10-09T17:05:35Z",
+          "subject": "EmitPython package (build/load/start), Lean-export externs, uproj and Array.toList fixes"
+        },
+        {
+          "sha": "42d32226fd1b3dd05ee0db5163401641b79d76ba",
+          "at": "2026-10-10T03:21:02Z",
+          "subject": "Run code from outside the package: IR from the environment, as ir_interpreter.cpp"
+        }
+      ],
+      "artifact_paths": [
+        "src/mfuton/lean/native/ir.py",
+        "src/mfuton/lean/native/emit_python.py"
+      ],
+      "supports": "The claimed learning was returned to the shared mfuton repository as an executable Lean-IR interpreter and an IR-to-Python emitter, followed by further semantic corrections. This supplies a durable treatment artifact and contribution path.",
+      "does_not_support": "Repository history alone does not identify Rob's subjective gain or prove the counterfactual that the project would otherwise have remained stalled."
+    }
+  ],
+  "certificate_accounting": {
+    "episode_occurred": "supported-by-joe-retrospective",
+    "joe_strict_capability_gain": "supported-by-retrospective-plus-repository-performance",
+    "rob_strict_capability_gain": "operator-attributed-project-capability-gain",
+    "joe_attribution_to_episode": "supported",
+    "rob_attribution_to_episode": "operator-reported-not-participant-confirmed",
+    "participant_confirmations": "joe-only",
+    "shared_artifact_or-practice": "mfuton-ir-interpreter-and-emitpython-commits"
+  },
+  "verdict": {
+    "standing": "mutual-benefit-supported-one-sided-attribution",
+    "reason": "Joe's learning, its contribution back to mfuton, and the resulting new executable project capability are supported by testimony and repository receipts. The benefit to Rob is therefore materially supported as a project capability gain, while Rob's own confirmation and counterfactual assessment remain absent.",
+    "smallest_next_evidence": [
+      "Find a contemporaneous or direct Rob statement saying what the IR/EmitPython contribution changed for him and whether he used it.",
+      "Bind the pre-breakthrough stalled state to an issue, branch, or dated Rob artifact for a counterfactual comparison.",
+      "Record a compact before/after task witness for Joe: interpret an IR construct and implement its corresponding Python behavior."
+    ]
+  }
+}

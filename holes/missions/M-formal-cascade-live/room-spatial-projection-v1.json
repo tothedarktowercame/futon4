@@ -1,0 +1,34 @@
+{
+  "schema": "futon.cascade-live/room-spatial-projection-v1",
+  "input": "wm-room-mission-benefit-v1.json",
+  "shape_rules": [
+    {
+      "guard": "room has one or more room/offers-mission relations",
+      "effect": "diamond",
+      "meaning": "mission-bearing room"
+    },
+    {
+      "guard": "room has no room/offers-mission relations",
+      "effect": "square",
+      "meaning": "room without a registered mission"
+    }
+  ],
+  "colour_rules": {
+    "conformant": "green",
+    "nonconformant": "red-hatched",
+    "check-failed": "amber",
+    "unknown": "grey"
+  },
+  "independence": [
+    "shape is derived only from typed mission relations",
+    "colour is derived only from holder standing",
+    "shape never implies completion or conformance",
+    "colour never implies a mission exists"
+  ],
+  "drill_down": [
+    "room id and holder revision",
+    "offered mission ids",
+    "benefit ids and standings",
+    "checker results and residuals"
+  ]
+}

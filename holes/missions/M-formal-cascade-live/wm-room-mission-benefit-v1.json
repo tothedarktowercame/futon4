@@ -1,0 +1,71 @@
+{
+  "schema": "futon.cascade-live/room-mission-benefit-alignment-v1",
+  "alignment_id": "alignment/wm-hazel-realignment",
+  "room": {
+    "id": "room/wm-hazel-realignment",
+    "holder_id": "wm/hazel-alignment",
+    "revision": "2026-12-16/80b66650",
+    "standing": "nonconformant",
+    "receipt": {
+      "path": "/home/joe/code/futon2/holes/labs/wm-contract/receipts/wm-hazel-holder-observation-2026-12-16T030500Z.edn",
+      "sha256": "80b666505de310066a1f34964378debcd6686d39d7c8a09cac2d6b69ab45cd0b"
+    }
+  },
+  "mission": {
+    "id": "mission/M-formal-cascade-live@futon4",
+    "path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live.md",
+    "sha256": "a95b51959f0b16fb722de66a8320843d4b200a4a5c57cd9bdda183617565ea5f",
+    "role": "governs-registry-and-benefit-alignment"
+  },
+  "benefit": {
+    "id": "benefit/inspectable-current-wm-development",
+    "beneficiary": "population/futon-collaborators",
+    "functioning": "can inspect which War Machine specification is current, what it warrants, and what remains nonconformant before taking work",
+    "mechanism": "a versioned Hazel observation is joined to its governing mission and exposed with its failed as well as passing checks",
+    "counterfactual": "without the join, work can proceed against a stale or decorative specification while Cascade Live reports an unrelated completion state",
+    "possible_harms": [
+      "registry maintenance can displace implementation work",
+      "a visible hypothesis can be mistaken for an observed benefit"
+    ],
+    "standing": "hypothesised"
+  },
+  "benefit_holder": {
+    "producer": "futon3c.cascade.mission-benefit-invariant",
+    "producer_path": "/home/joe/code/futon3c/src/futon3c/cascade/mission_benefit_invariant.clj",
+    "producer_sha256": "3f4ad146833543b025934b7ecae336a19951db2574a9eb9fa67161e15ccff413",
+    "adapter_manifest_path": "/home/joe/hazel/demo/mission-benefit-adapter-manifest.json",
+    "adapter_manifest_sha256": "27d0c4d3a103a86602fbd59bcf5085a6be156bfeda158f6d9df5a10f1d1f966e",
+    "claim_scope": "general open-item reachability to population capabilities; not evidence that this local benefit occurred"
+  },
+  "relations": [
+    {
+      "type": "room/offers-mission",
+      "from": "room/wm-hazel-realignment",
+      "to": "mission/M-formal-cascade-live@futon4"
+    },
+    {
+      "type": "mission/proposes-benefit",
+      "from": "mission/M-formal-cascade-live@futon4",
+      "to": "benefit/inspectable-current-wm-development"
+    },
+    {
+      "type": "benefit/uses-holder",
+      "from": "benefit/inspectable-current-wm-development",
+      "to": "holder/futon3c-missions-reach-benefits"
+    }
+  ],
+  "guards": [
+    "room-receipt-digest-resolves",
+    "mission-digest-resolves",
+    "benefit-holder-digests-resolve",
+    "room-offers-exactly-one-named-mission",
+    "mission-proposes-at-least-one-benefit",
+    "hypothesis-is-not-promoted-to-observed"
+  ],
+  "effect": {
+    "room_mission_visible": true,
+    "benefit_hypothesis_visible": true,
+    "work_admission": "reviewable-not-admitted",
+    "reason": "the mission and benefit hypothesis are present, but the room remains nonconformant and the benefit is not observed"
+  }
+}

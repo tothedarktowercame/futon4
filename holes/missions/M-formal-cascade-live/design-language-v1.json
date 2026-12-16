@@ -1,0 +1,60 @@
+{
+  "schema": "futon.cascade-live-design-language/v1",
+  "construction": "argument-cascade-v1.json",
+  "formal_witness": "argument-cascade-v1.lean#argument_design_closure",
+  "reading": "The same fitted occurrences are read first as an argument and then as the contracts of the proposed Cascade Live model.",
+  "contracts": [
+    {
+      "square": "registry",
+      "argument_yield": "correspondence-registry",
+      "design_contract": "correspondence-registry",
+      "model_role": "Bind halls, rooms, holes, missions, holders, revisions, and their typed relations without replacing their source systems.",
+      "live_data_required": ["holder revision", "holder digest", "relation provenance"]
+    },
+    {
+      "square": "ledger",
+      "argument_yield": "evidence-boundary",
+      "design_contract": "evidence-projector",
+      "model_role": "Retain append-only observations and derive a reproducible snapshot at a named evidence cut.",
+      "live_data_required": ["evidence event", "producer identity", "cut identity", "projector digest"],
+      "use_contract": ["subject binding", "currency check", "projection receipt", "changed-or-confirmed predicate"]
+    },
+    {
+      "square": "advisory",
+      "argument_yield": "advisory-comparison",
+      "design_contract": "advisory-admission",
+      "model_role": "Compare selection with and without visible problem and benefit evidence before introducing a refusal gate.",
+      "live_data_required": ["candidate work", "selection policy", "counterfactual result"]
+    },
+    {
+      "square": "contestation",
+      "argument_yield": "attributable-accounts",
+      "design_contract": "contestation-channel",
+      "model_role": "Keep claims, absences, challenges, responses, and commitments attributable without manufacturing stakeholder voice.",
+      "live_data_required": ["claim holder", "affected party or declared absence", "challenge receipt"]
+    },
+    {
+      "square": "observation",
+      "argument_yield": "component-observations",
+      "design_contract": "inhabitation-observation",
+      "model_role": "Project cadence, health, use, refusal, conformance, and local-effect receipts onto the inhabitation ladder.",
+      "live_data_required": ["component", "consumer", "cadence", "use receipt", "conformance receipt"],
+      "surface_standing": ["stored", "consulted", "decision-relevant", "effective", "beneficial"],
+      "disengagement": "If no named consumer consults the surface, or consultation produces no decision-relevant local effect within its review window, ownership must be renewed with a new warrant or reduced/ended."
+    },
+    {
+      "square": "capability",
+      "argument_yield": "capability-route",
+      "design_contract": "capability-trace",
+      "model_role": "Trace execution through design use and explanation to separately evidenced exercise, transfer, and lasting capability.",
+      "live_data_required": ["artifact", "design-use receipt", "explanation", "baseline", "later unaided observation"]
+    }
+  ],
+  "closure_invariants": [
+    "Every argument square maps to exactly one design contract.",
+    "Every design contract is justified by exactly one argument square.",
+    "Every inter-square dependency is a named yielded particular, not prose adjacency.",
+    "A design contract states required live data but does not claim that data exists.",
+    "Construction validity does not imply application order, effectiveness, benefit, or probability."
+  ]
+}

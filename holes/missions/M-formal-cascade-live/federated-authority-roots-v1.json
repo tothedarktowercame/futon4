@@ -1,0 +1,68 @@
+{
+  "schema": "futon.cascade-live/federated-authority-roots-v1",
+  "local_installation": {
+    "installation_id": "futon/ams-zone",
+    "site": "ams",
+    "authority_root": "/home/joe/code/futon0/specs",
+    "root_standing": "proposed-not-created",
+    "registry_role": "local-currentness-writer"
+  },
+  "peer_example": {
+    "installation_id": "futon/peer-example",
+    "site": "peer",
+    "authority_root": "authority://peer.example/futon/specs",
+    "root_standing": "hypothetical",
+    "registry_role": "remote-currentness-writer-at-home"
+  },
+  "invariants": [
+    "one canonical authority root per installation",
+    "one local current binding per locally owned object",
+    "only the home installation may author or advance its object's current binding",
+    "a peer claim is imported as an immutable digest-bound observation, never as local authority",
+    "local use or trust of an imported claim is a separate local decision",
+    "noncanonical local files are typed candidate, fixture, generated-projection, historical-evidence, or derived-cache",
+    "canonical leaves are read-only outside the one release transaction"
+  ],
+  "local_object_example": {
+    "object_id": "spec/war-machine/hazel",
+    "home_installation": "futon/ams-zone",
+    "canonical_leaf": "/home/joe/code/futon0/specs/war-machine/hazel",
+    "leaf_standing": "proposed-not-created",
+    "current_binding": {
+      "registry": "cascade-live/local",
+      "revision": "2026-12-16/80b66650",
+      "observation_id": "wm-hazel-observation-2026-12-16T030500Z",
+      "standing": "nonconformant"
+    }
+  },
+  "remote_object_example": {
+    "object_id": "mission/peer-example",
+    "home_installation": "futon/peer-example",
+    "home_revision": "peer-revision-placeholder",
+    "import": {
+      "mode": "pinned-observation-only",
+      "content_digest": "sha256:peer-placeholder",
+      "home_observation_id": "peer-observation-placeholder",
+      "local_import_observation_id": "ams-import-placeholder",
+      "local_decision": "unassessed"
+    },
+    "example_standing": "hypothetical-not-live-data"
+  },
+  "source_bridges": [
+    {
+      "bridge": "futon0-installation -> cascade-live authority contract",
+      "path": "/home/joe/code/futon0/README-public-install.md",
+      "sha256": "ec5c5858b6e29864e94c37ab7cf451c7a3bb66fdbf267b89122552b416e09ede"
+    },
+    {
+      "bridge": "futon3c federation home-site -> cascade-live home authority",
+      "path": "/home/joe/code/futon3c/src/futon3c/agency/federation.clj",
+      "sha256": "9dd7478972faaac652bf334660acc4bb7debf93aa2cdb0be8466e8141eeb83ff"
+    },
+    {
+      "bridge": "cascade-live registry -> federated currentness projection",
+      "path": "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/cascade_registry.py",
+      "sha256": "66764dd43bc54462666f6938555ce3e7e1386365dcbd561dd03ba4f456ae3a27"
+    }
+  ]
+}

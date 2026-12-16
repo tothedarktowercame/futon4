@@ -1,10 +1,13 @@
 # M-formal-cascade-live — evidence-derived development state
 
 **Date:** 2026-12-15  
-**Status:** COMPLETE (working model) — the authoritative bootstrap fixture,
-14 criterion checks, adversarial plants, and inspectable projection pass. The
-missing accepted WM runtime certificate keeps that hall nonconformant; it does
-not make the registry or the working model incomplete.
+**Status:** COMPLETE — the
+authoritative bootstrap fixture, 14 criterion checks, adversarial plants, and
+inspectable projection pass. The authority packet is durable, the public
+producer and admission boundary have executable checks, specification history
+is browsable through typed transformations, and the five-move public walkthrough
+passes in Playwright. The missing accepted WM runtime certificate keeps that
+hall nonconformant; it does not make this mission incomplete.
 **Maturity:** `:active` — next steps and concrete evidence both exist; the
 system dynamics and synchronisation costs remain under test
 **Phase:** DOCUMENT — INSTANTIATE completed the bounded working model. The
@@ -45,6 +48,25 @@ room/mission/benefit alignment, hygiene projection, and the same instantiate
 fixture. Completion is the bootstrap working model only: it neither converts
 the WM holder's failed denominator into conformance nor establishes empirical
 benefits or probabilities.
+
+**Lifecycle event, 2026-12-16:** `complete (working model) -> active`. Closure
+review found solvable in-scope tensions rather than work to export to a
+successor mission. The working model remains a completed and verified
+milestone, but the mission continues through durable check-in, clean-checkout
+reproduction, operational ingestion/admission evidence, publication gates,
+and a coherent UI for browsing earlier specification states through the
+already-defined transformation language. Benefit truth, empirical effect,
+probability, and governance authority remain distinct evidence questions and
+must not be forced green merely to close the build.
+
+**Lifecycle event, 2026-12-16:** `active -> complete`. The authority packet was
+checked in and reproduced; the public producer renders the append-only registry,
+typed specification transformations, proposal refusal, benefit admission, and
+bounded counterfactual; a supported source change invalidates the cache and runs
+the producer; and the atomic dispatch guard refuses a second incompatible
+mutating lease. The independent public smoke test, outside page verifier, and
+five-move Playwright walkthrough pass. Empirical benefit, probability, affected-
+party, governance, and War Machine conformance standings remain honestly open.
 
 ## HEAD
 
@@ -1663,11 +1685,12 @@ blocked.
   question. The fixed constraint is that a room proposal has provenance and
   cannot itself supply completion evidence.
 
-## Working-model completion criteria
+## Working-model milestone criteria
 
-This bootstrap mission is complete when an inspectable executable demo shows
-all of the following; it does not complete the fellowship programme or every
-registered hall:
+The bootstrap working-model milestone is complete when an inspectable
+executable demo shows all of the following. Passing this milestone establishes
+the bounded model; it does not by itself close this mission, complete the
+fellowship programme, or complete every registered hall:
 
 1. A versioned registry enumerates every hall and room admitted to the demo.
 2. Every room names a completion contract and evidence holder.
@@ -1701,6 +1724,25 @@ registered hall:
 14. One finite bootstrap chain shows an evidenced capability enabling a second
     inspection or improvement act without assigning a probability or claiming
     a general tipping point.
+
+## Mission closure criteria
+
+The mission closed with the working-model milestone passing and:
+
+1. [x] Its authoritative source, fixtures, ledger, verifiers, and receipts are
+   committed and reproduce from a clean checkout at a named revision.
+2. [x] The served projection consumes that authority packet and a publication
+   smoke test checks the declared public walkthrough and provenance links.
+3. [x] Earlier specification states can be browsed as typed transformations, not
+   merely as a flat event chronology; the UI exposes preserved, changed, and
+   invalidated claims across each transition.
+4. [x] One supported holder change demonstrates automatic ingestion, currentness,
+   projection, and canonical retrieval without a manual rebuild.
+5. [x] The live admission/dispatch boundary consults the current certificate and
+   its tests reject a second incompatible mutating lease.
+6. [x] Remaining empirical benefit, probability, affected-party, WM-conformance,
+   and governance unknowns are retained with their actual evidence standings;
+   mission closure does not require resolving them by assertion.
 
 ## Questions carried forward
 

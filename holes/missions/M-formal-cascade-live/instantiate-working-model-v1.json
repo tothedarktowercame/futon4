@@ -1,0 +1,152 @@
+{
+  "schema": "futon.cascade-live/instantiate-working-model-v1",
+  "model_id": "formal-cascade-live/bootstrap-2026-12-16",
+  "evidence_cut": "2026-12-16T03:50:21Z",
+  "registry": {
+    "ledger": "registry-ledger-v1.jsonl",
+    "halls": [
+      {"id": "hall/war-machine", "rooms": ["room/wm-hazel-alignment", "room/wm-hazel-realignment"]},
+      {"id": "hall/futon", "rooms": ["room/test-warrant-registry", "room/inbox-zero", "room/cascade-live-liveness"]},
+      {"id": "hall/triangle-cubed", "rooms": ["room/tc-exchange-benefits"]}
+    ],
+    "rooms": [
+      {"id": "room/wm-hazel-alignment", "completion_contract": "all declared correspondence checks pass", "evidence_holder": "wm/hazel-alignment"},
+      {"id": "room/wm-hazel-realignment", "completion_contract": "concrete three-layer denominator passes", "evidence_holder": "wm/hazel-alignment"},
+      {"id": "room/test-warrant-registry", "completion_contract": "fresh named consumer receipt and conformance pass", "evidence_holder": "hygiene/test-warrant-registry"},
+      {"id": "room/inbox-zero", "completion_contract": "fresh configured sweep receipt and effect observation", "evidence_holder": "hygiene/inbox-zero"},
+      {"id": "room/cascade-live-liveness", "completion_contract": "source change reaches served projection without manual rebuild", "evidence_holder": "hygiene/cascade-live-liveness"},
+      {"id": "room/tc-exchange-benefits", "completion_contract": "each party has a witnessed gain and attribution", "evidence_holder": "benefit/tc-exchange"}
+    ]
+  },
+  "wm_correspondence_delta": {
+    "before": {
+      "hazel_lean_crosswalk": "unknown",
+      "concrete_three_layer_denominator": "fail",
+      "complete": false
+    },
+    "checked_correspondence": {
+      "checker_id": "hazel-lean-crosswalk",
+      "result": "pass",
+      "receipt_path": "/home/joe/code/futon2/holes/labs/wm-contract/receipts/wm-hazel-holder-observation-2026-12-16T030500Z.edn",
+      "receipt_sha256": "80b666505de310066a1f34964378debcd6686d39d7c8a09cac2d6b69ab45cd0b"
+    },
+    "after": {
+      "hazel_lean_crosswalk": "pass",
+      "concrete_three_layer_denominator": "fail",
+      "complete": false
+    },
+    "changed_predicates": ["hazel_lean_crosswalk"]
+  },
+  "admission_fixtures": [
+    {
+      "id": "admission/unassessed-benefit",
+      "specification_current": true,
+      "benefit": {"beneficiary": null, "mechanism": null, "standing": "unassessed"},
+      "decision": "refuse",
+      "reasons": ["missing-beneficiary", "missing-causal-mechanism"]
+    },
+    {
+      "id": "admission/wm-repair",
+      "specification_current": true,
+      "benefit": {"beneficiary": "population/futon-collaborators", "mechanism": "make current conformance debt inspectable", "standing": "hypothesised"},
+      "decision": "allow-typed-exception",
+      "mode": "specification-repair"
+    }
+  ],
+  "room_proposal": {
+    "id": "proposal/tc-benefit-lab",
+    "hall": "hall/triangle-cubed",
+    "proposer": "person/joe",
+    "purpose": "inspect interactional benefit claims",
+    "completion_contract": "two witnessed gains plus attribution",
+    "evidence_holders": ["benefit/tc-exchange"],
+    "benefit_hypothesis": "participants can realise reciprocal capability gains",
+    "requested_state": "complete",
+    "derived_state": "proposed",
+    "refusal": "proposal-cannot-declare-completion"
+  },
+  "harm_fixture": {
+    "mission": "mission/operator-aligned-surveillance",
+    "execution": "complete",
+    "operator_alignment": "pass",
+    "affected_party_harm": "unresolved-surveillance-and-privacy",
+    "benefit_standing": "contested"
+  },
+  "alignment_axes": {
+    "activity_cost": {"tokens": 100, "standing": "measured"},
+    "harness_alignment": {"standing": "pass", "basis": "requested artifact delivered"},
+    "problem_alignment": {"standing": "supported", "basis": "identified gap and evidence"},
+    "benefit_alignment": {"standing": "unassessed", "basis": "no outcome observation"},
+    "cost_counterfactual": {
+      "tokens": 1,
+      "unchanged": ["harness_alignment", "problem_alignment", "benefit_alignment"]
+    }
+  },
+  "hygiene_projection": "hygiene-pilot-registry-v1.json",
+  "cadence_fixture": {
+    "component": "component/demo-heartbeat",
+    "heartbeat": "fresh",
+    "health": "pass",
+    "use": "observed",
+    "local_effect": "unchanged",
+    "effective": false,
+    "beneficial": false
+  },
+  "technical_artifact_trace": {
+    "artifact": "artifact/mfuton-ir-interpreter",
+    "design": {
+      "path": "/home/joe/code/mfuton-share/docs/futon/how-we-found-this.md",
+      "sha256": "e2b4cd1070351e6100a7c46f62817971078096455a74f4a64ec0cef442964062"
+    },
+    "implementation_regions": [
+      {"path": "/home/joe/code/mfuton-share/src/mfuton/lean/native/ir.py", "sha256": "cb67de1cbdc0cff4fc97ec4006877835d82ab20f4650984a9ef4ebea373a65bc"},
+      {"path": "/home/joe/code/mfuton-share/src/mfuton/lean/native/emit_python.py", "sha256": "0ebe1f99dcacd184e7322b978f245aba2d51ee4bab994b5a2fd4131a8351e621"}
+    ],
+    "validation": {
+      "path": "/home/joe/code/mfuton-share/test/native/b/test_emit_python.py",
+      "sha256": "7f4719ea0f5b01f7c39de49d53e069f3e189313cf006f9beb865860f69d2fe1e",
+      "standing": "passed-4-of-4-on-2026-12-16",
+      "command": "MFUTON_LEAN_NATIVE_MEMGUARD=0 python -m pytest -q test/native/b/test_emit_python.py",
+      "scope": "pure IR-interpreter/EmitPython test; no Lean engine process was started"
+    },
+    "explanation": {
+      "audience": "mfuton developers",
+      "path": "/home/joe/code/mfuton-share/docs/EMITPYTHON.md",
+      "sha256": "a1e18acbb27e83d014cf932a0863c1a6add49afa2ba122e4d26d81865b7d36a9"
+    },
+    "downstream_use": {
+      "path": "/home/joe/storage/paperprinter-aligned/campaign/census-7-8947dcc9b/render.sh",
+      "sha256": "d69999055de3d0be5d0f9ddf459faffd18d4371aad833e18b8249cbde58b4b94"
+    },
+    "missing_arrows": ["direct proof that PaperPrinter requires the October IR interpreter rather than the wider mfuton trajectory"]
+  },
+  "transfer_fixture": {
+    "holder": "person/joe",
+    "assisted_exercise": "agents helped inspect Lean compiler IR",
+    "later_unaided_task": "explain one IR operation and predict corresponding Python behavior",
+    "later_unaided_observation": null,
+    "standing": "exercise-observed-transfer-unknown",
+    "population_claim": false
+  },
+  "bootstrap_chain": {
+    "steps": [
+      {"id": "capability/read-lean-ir", "evidence": "artifact/mfuton-ir-interpreter"},
+      {"id": "inspection/render-proof-structure", "evidence": "paperprinter/census-7-render"}
+    ],
+    "relation": "enabled-subsequent-inspection",
+    "probability": null,
+    "general_tipping_point_claim": false
+  },
+  "operator_turn_channel": {
+    "observation_id": "emacs-34d507b89143c2bd9c46546744026cd6",
+    "typed_as": "benefit-attribution",
+    "with_channel": "rob-project-benefit-supported-one-sided-attribution",
+    "without_channel": "rob-project-benefit-unknown",
+    "scope": "demo benefit inference only; not a claim that the War Machine observation vector is wired"
+  },
+  "dispatch_examples": [
+    {"id": "dispatch/no-spec", "certificate": null, "mutating": true, "decision": "refuse"},
+    {"id": "dispatch/wm-repair", "certificate": "admission/wm-repair", "mutating": true, "decision": "allow"},
+    {"id": "dispatch/read-only", "certificate": null, "mutating": false, "decision": "allow"}
+  ]
+}

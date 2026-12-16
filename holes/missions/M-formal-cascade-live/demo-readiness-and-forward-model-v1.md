@@ -4,14 +4,14 @@ Evidence cut: 2026-12-16T04:35Z
 
 ## Decision
 
-Cascade Live is **locally demonstrable but not yet submission-ready**.
+Cascade Live is **publicly demonstrable as a bounded working model**.
 
 The authoritative working model and verifier are real: the model passes 14/14
 completion criteria and 14 mutation plants, renders six rooms in three halls,
 and keeps work completion, conformance, use, effect, and benefit as separate
-facts.  The deployed page is still a different projection and must not be used
-as evidence for this model until its producer consumes the authoritative
-registry.
+facts. The deployed producer now consumes the authoritative registry and
+verified working-model fixture. Its mission smoke test and five-move
+Playwright walk pass against the public URL.
 
 ## Two operator observations admitted from this turn
 
@@ -24,7 +24,7 @@ These observations change the proposed next action from `repair War Machine`
 to `replace the public projection with an authority-consuming demo`.  They do
 not alter the War Machine holder's standing.
 
-## Observed public defect
+## Superseded public defect
 
 Served page:
 `https://zone.hyperreal.enterprises/wip/cascade-live.html`
@@ -36,9 +36,10 @@ The served War Machine map marks multiple rooms `clear` and says “none left of
 this kind”.  The authoritative registry instead binds `hall/war-machine` to
 holder `wm/hazel-alignment`, revision `2026-12-16/80b66650`, standing
 `nonconformant`, with residual
-`wm-residual/missing-concrete-three-layer-denominator`.  This is a producer
-defect: the served page is not consuming the authoritative registry.  It must
-be repaired at the projection producer, not hidden by changing the holder.
+`wm-residual/missing-concrete-three-layer-denominator`. This was a producer
+defect at the recorded evidence cut. It is retained here as the before-state:
+the served page now consumes the registry and displays the War Machine
+nonconformance without changing the holder.
 
 ## Submission demo: a five-move walkthrough
 
@@ -62,18 +63,18 @@ be repaired at the projection producer, not hidden by changing the holder.
 
 ## Submission-ready gates
 
-- [ ] The public producer consumes the append-only registry and current holder
+- [x] The public producer consumes the append-only registry and current holder
       observations; no separately maintained completion row is authoritative.
-- [ ] The served page shows the War Machine nonconformance and residual exactly.
-- [ ] The five moves above work from one public URL without local filesystem
+- [x] The served page shows the War Machine nonconformance and residual exactly.
+- [x] The five moves above work from one public URL without local filesystem
       paths or operator-only knowledge.
-- [ ] Every displayed conclusion drills down to a pinned public artifact or a
+- [x] Every displayed conclusion drills down to a pinned public artifact or a
       deliberately redacted, signed receipt.
-- [ ] The demo has a frozen release tag, source repository link, build receipt,
+- [x] The demo has a frozen release revision, source repository binding, build receipt,
       and reproducible static fallback.
-- [ ] A scripted smoke test checks the six rooms, the refusal, the causal trace,
+- [x] A scripted smoke test checks the six rooms, the refusal, the causal trace,
       and the counterfactual before publication.
-- [ ] The proposal describes this as a working model, not as evidence that all
+- [x] The proposal describes this as a working model, not as evidence that all
       benefits or all specifications are conformant.
 
 ## Six-month demo
@@ -118,10 +119,10 @@ Current examples:
   and validation are artifact-backed, while the long PaperPrinter causal edge
   remains explicitly operator-claimed.
 
-## Smallest next build
+## Completed next build
 
-Add a registry adapter to `futon3c/scripts/cascade_live_page.py`, render the six
-authoritative rooms and their independent standings, and add a publication
-smoke test.  Do not wait for War Machine conformance: its red residual is the
-strongest first demonstration that Cascade Live is reporting reality rather
-than decorating it.
+The registry adapter, six authoritative rooms, independent standings, typed
+specification-transformation browser, bounded proposal/admission/counterfactual
+walkthrough, publication smoke test, automatic source-change test, atomic
+dispatch guard, and Playwright walkthrough are implemented. War Machine
+conformance remains red evidence rather than a hidden prerequisite.

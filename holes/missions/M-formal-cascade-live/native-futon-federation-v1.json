@@ -1,0 +1,63 @@
+{
+  "schema": "futon.cascade-live/native-futon-federation-v1",
+  "installation": {
+    "installation_id": "futon/ams-zone",
+    "authority_manifest": "authority-root://futon/ams-zone/manifest",
+    "currentness_registry": "cascade-live/local"
+  },
+  "component_delegations": [
+    {
+      "component_id": "futon1b/graph-memory",
+      "authority_kind": "typed-holder-producer",
+      "namespaces": ["entity", "relation", "attestation"],
+      "may_set_installation_currentness": false
+    },
+    {
+      "component_id": "futon3c/agency",
+      "authority_kind": "typed-event-producer",
+      "namespaces": ["turn", "invoke", "delivery", "work-order"],
+      "may_set_installation_currentness": false
+    },
+    {
+      "component_id": "futon4/mission-documents",
+      "authority_kind": "typed-holder-producer",
+      "namespaces": ["mission", "room", "benefit-hypothesis"],
+      "may_set_installation_currentness": false
+    }
+  ],
+  "federation_envelope": {
+    "required_fields": [
+      "home-installation-id",
+      "producer-component-id",
+      "object-id",
+      "schema-id",
+      "revision",
+      "content-digest",
+      "home-observation-id"
+    ],
+    "local_import_adds": [
+      "local-import-observation-id",
+      "local-trust-decision"
+    ]
+  },
+  "invariants": [
+    "component location is independent of installation ownership",
+    "every component claim names its installation and delegated producer",
+    "component delegates may write only their declared typed namespaces",
+    "no component delegate may set installation-level currentness",
+    "Cascade Live binds at most one current revision for each local object",
+    "remote claims remain home-authored pinned observations after import"
+  ],
+  "example": {
+    "producer_component_id": "futon1b/graph-memory",
+    "home_installation_id": "futon/ams-zone",
+    "runtime_location": "service://graph-memory.local-or-remote",
+    "object_id": "entity/example",
+    "schema_id": "entity/v1",
+    "revision": "example-revision",
+    "content_digest": "sha256:example",
+    "home_observation_id": "observation/example",
+    "currentness_decided_by": "cascade-live/local",
+    "standing": "illustrative-not-live-data"
+  }
+}

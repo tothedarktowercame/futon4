@@ -1,0 +1,77 @@
+{
+  "schema": "futon.applied-double-square-cascade/v1",
+  "formal_specification": "DarkTower.AIF.Construction.IsCascade",
+  "lean_witness": "argument-cascade-v1.lean",
+  "scope": "M-formal-cascade-live ARGUE",
+  "situation": [
+    "useful-records", "identity-drift", "missing-joins",
+    "changing-claims", "writable-labels", "visible-benefit",
+    "no-blocking-evidence", "affected-party-challenge",
+    "voice-cannot-be-manufactured", "independent-cadence",
+    "documentation-is-not-use", "fast-execution",
+    "execution-is-not-capability"
+  ],
+  "squares": [
+    {
+      "id": "registry",
+      "pattern": "storage/graph-memory-contract",
+      "if": ["useful-records"],
+      "however": ["identity-drift"],
+      "because": ["missing-joins"],
+      "then": ["correspondence-registry"]
+    },
+    {
+      "id": "ledger",
+      "pattern": "storage/deterministic-substrate",
+      "if": ["changing-claims"],
+      "however": ["writable-labels"],
+      "because": ["correspondence-registry"],
+      "then": ["evidence-boundary"]
+    },
+    {
+      "id": "advisory",
+      "pattern": "task-selection/find-out-before-building",
+      "if": ["visible-benefit"],
+      "however": ["no-blocking-evidence"],
+      "because": ["evidence-boundary"],
+      "then": ["advisory-comparison"]
+    },
+    {
+      "id": "contestation",
+      "pattern": "vsatelier/annotation-as-commitment",
+      "if": ["affected-party-challenge"],
+      "however": ["voice-cannot-be-manufactured"],
+      "because": ["evidence-boundary"],
+      "then": ["attributable-accounts"]
+    },
+    {
+      "id": "observation",
+      "pattern": "war-room/wr-16-operationalised-exploit-loops-are-first-class-observation-channels",
+      "if": ["independent-cadence"],
+      "however": ["documentation-is-not-use"],
+      "because": ["evidence-boundary"],
+      "then": ["component-observations"]
+    },
+    {
+      "id": "capability",
+      "pattern": "capability/capability-vocabulary-v0",
+      "if": ["fast-execution"],
+      "however": ["execution-is-not-capability"],
+      "because": ["component-observations"],
+      "then": ["capability-route"]
+    }
+  ],
+  "joins": [
+    {"from": "registry", "to": "ledger", "corner": "because", "particular": "correspondence-registry"},
+    {"from": "ledger", "to": "advisory", "corner": "because", "particular": "evidence-boundary"},
+    {"from": "ledger", "to": "contestation", "corner": "because", "particular": "evidence-boundary"},
+    {"from": "ledger", "to": "observation", "corner": "because", "particular": "evidence-boundary"},
+    {"from": "observation", "to": "capability", "corner": "because", "particular": "component-observations"}
+  ],
+  "non_claims": [
+    "The cascade is not a sequence of application.",
+    "The witness does not prove that these patterns are uniquely necessary.",
+    "The inEffect values are structural placeholders, not empirical probabilities.",
+    "The capability route is yielded as a design requirement, not established as an observed benefit."
+  ]
+}

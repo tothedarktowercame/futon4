@@ -1,0 +1,91 @@
+{
+  "schema": "futon.cascade-live/evidence-audit-v1",
+  "claim_id": "benefit/joe-murch-santa-fe-week",
+  "audited_at": "2026-12-16T03:41:44.918196933Z",
+  "evidence_landscape": {
+    "endpoint": "http://127.0.0.1:7073/api/alpha/evidence/text-search",
+    "scope": "all",
+    "queries": [
+      "\"85/100\"",
+      "Murch AND learned",
+      "Murch AND week",
+      "Murch AND visit",
+      "\"Santa Fe\" AND Murch"
+    ]
+  },
+  "findings": [
+    {
+      "kind": "reported-recollection",
+      "evidence_id": "emacs-5fcfe339ac11637e50cd13c201d6efaa",
+      "author": "joe",
+      "at": "2026-12-16T03:40:27.943604258Z",
+      "supports": "Joe currently recalls Murch describing a coding-capability increase from roughly 85/100 to 90/100 when working around Joe.",
+      "does_not_support": "This is not a recovered direct quotation, contemporaneous Murch record, calibrated score, or before/after observation."
+    },
+    {
+      "kind": "prospective-episode-record",
+      "evidence_id": "emacs-f06da890fa1cbfb2ea5a47d078eca618",
+      "author": "joe",
+      "at": "2026-11-29T21:14:18.030937306Z",
+      "supports": "A planned week-long visit by Murch beginning around 2026-12-04, intended partly to understand a developing collaborative pathway.",
+      "does_not_support": "The record predates the visit and therefore does not establish that it occurred or produced gains."
+    },
+    {
+      "kind": "direct-participant-statement",
+      "source": "/home/joe/storage/arxana-incubator/research/demo-reel-transcript-2026-11-23.txt",
+      "sha256": "37a559a24ad9732e7cecd0860dab6e357061f04df052990f8f605c4c3fcf20d5",
+      "speaker": "Murch",
+      "supports": "Murch directly describes FUTON's intended benefit mechanism and says Triangle Cubed is adopting it.",
+      "does_not_support": "The statement does not claim that Murch personally gained coding capability or that the Santa Fe episode benefited either participant."
+    },
+    {
+      "kind": "consented-participant-interview",
+      "source": "/home/joe/code/futon3c/holes/excursions/E-triangle-cubed-interview-run-2026-12-05.md",
+      "sha256": "cb2b9f31b5726081cccfde21cdedae392a77f1dbdcd9d4f97015ad3d6c32cef7",
+      "participants": ["Murch Ewings", "Joe Corneli"],
+      "supports": "T1 and T2 are dated witnessed readings attributed to Murch. T1 recognises with qualifications that work interactions can reveal friction, earn contributor credit, and create durable assets; T2 says agents can be first-class entities in a business.",
+      "does_not_support": "The interview concerns anticipated Triangle Cubed benefits and policies, not either participant's realised capability gain. Public Cascade publication permission was not granted."
+    },
+    {
+      "kind": "conversation-notes",
+      "source": "/home/joe/rob-murch-notes.md",
+      "sha256": "758ae5a6619e6f78ce9595db0f6bd81746381dadb08d62c98216fad22899bc78",
+      "supports": "The notes contain capability-graph, learning, programmer-development, software-factory, and interaction-as-asset themes associated with discussions involving Murch.",
+      "does_not_support": "They do not contain the recovered 85/100-to-90/100 statement and are Joe's notes rather than a participant-signed observation."
+    },
+    {
+      "kind": "beneficiary-analysis",
+      "source": "/home/joe/notes/claude-5/beneficiary-classes-2026-11-23.md",
+      "sha256": "6c810d7ecae591377b479b8e779433fd68ff753321c827561e5a20798d82f6d2",
+      "supports": "Murch's public account can be classified into intended beneficiary classes for Triangle Cubed and FUTON.",
+      "does_not_support": "The analysis explicitly leaves the bridge from external benefit claims to demonstrated present capability as future work."
+    },
+    {
+      "kind": "countervailing-reflection",
+      "evidence_id": "emacs-8a35a41f34829473f8413abbdf949f87",
+      "author": "joe",
+      "at": "2026-12-09T01:04:03.583923837Z",
+      "supports": "Joe reflected during the relevant period that a week spent only building software could also accrue portfolio debt.",
+      "does_not_support": "It is not evidence against every benefit, but it blocks treating co-presence or productive coding alone as net mutual benefit."
+    }
+  ],
+  "certificate_accounting": {
+    "episode_occurred": "unknown",
+    "joe_strict_capability_gain": "unknown",
+    "murch_strict_capability_gain": "reported-recollection-only",
+    "joe_attribution_to_episode": "unknown",
+    "murch_attribution_to_episode": "reported-recollection-only",
+    "participant_confirmations": "present-for-triangle-cubed-policy-claims-not-personal-gains",
+    "interaction_and_shared-purpose_context": "supported",
+    "triangle_cubed_intended_benefit_context": "directly-supported"
+  },
+  "verdict": {
+    "standing": "evidence-needed",
+    "reason": "Existing material supports the collaborative context and supplies a reported candidate Murch gain, but it does not inhabit both strict-gain and attribution fields required by the Lean MutualBenefitCertificate.",
+    "smallest_next_evidence": [
+      "Obtain Murch's direct confirmation of a realised personal capability change and his attribution to the episode; the existing consented interview confirms different Triangle Cubed policy claims.",
+      "Record Joe's own before/after capability witness and attribution.",
+      "Bind both observations to an identified Santa Fe episode interval and concrete artifacts or changed practices."
+    ]
+  }
+}
