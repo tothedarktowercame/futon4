@@ -29,13 +29,43 @@
   (with-temp-buffer
     (mojira-session-benefits-mode)
     (setq mojira-session-benefits--clock
-          '((mission-id . "M-formal-cascade-live") (futon-room-address . "F 2.13"))
+          '((mission-id . "M-formal-cascade-live") (futon-room-address . "F 2.13")
+            (hazel-room-binding
+             (room-endpoint . "room/capability-k7")
+             (futon-address . "F 2.13")
+             (admission-basis . "relation/capability-k7-offers-m-formal-cascade-live")))
           mojira-session-benefits--certificate
           '((invariant/status . "holds") (reached-items)))
     (mojira-session-benefits--render)
     (should (string-match-p "Room     F 2.13" (buffer-string)))
     (should (string-match-p "Benefits  not reached by certificate (holds)" (buffer-string)))
-    (should (string-match-p "Admission is not benefit attestation" (buffer-string)))))
+    (should (string-match-p "missing from certificate population/store projection"
+                            (buffer-string)))
+    (should (string-match-p "Press c for the evidence-bearing correction route"
+                            (buffer-string)))))
+
+(ert-deftest mojira-session-benefits-correction-is-grounded-in-clock-binding ()
+  (let ((source (generate-new-buffer " *benefits-source*")))
+    (unwind-protect
+        (with-current-buffer source
+          (mojira-session-benefits-mode)
+          (setq mojira-session-benefits--clock
+                '((mission-id . "M-formal-cascade-live")
+                  (hazel-room-binding
+                   (room-endpoint . "room/capability-k7")
+                   (futon-address . "F 2.13")
+                   (admission-basis . "relation/capability-k7-offers-m-formal-cascade-live"))))
+          (cl-letf (((symbol-function 'display-buffer-in-side-window) (lambda (&rest _) nil)))
+            (mojira-session-benefits-correction))
+          (with-current-buffer "*※ s b correction*"
+            (should (string-match-p "WANT  M-formal-cascade-live appears" (buffer-string)))
+            (should (string-match-p "HAVE  relation/capability-k7-offers-m-formal-cascade-live admits it to K7 (F 2.13)"
+                                    (buffer-string)))
+            (should (string-match-p "both writes are required" (buffer-string)))
+            (should (string-match-p ":item \"M-formal-cascade-live\" :capability \"K7\""
+                                    (buffer-string)))))
+      (kill-buffer source)
+      (when (get-buffer "*※ s b correction*") (kill-buffer "*※ s b correction*")))))
 
 (ert-deftest mojira-session-benefits-refresh-binds-agent-and-session ()
   (with-temp-buffer

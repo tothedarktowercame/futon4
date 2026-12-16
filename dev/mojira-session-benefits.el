@@ -13,6 +13,60 @@
 (defvar-local mojira-session-benefits--clock nil)
 (defvar-local mojira-session-benefits--certificate nil)
 
+(defconst mojira-session-benefits--relation-file
+  "/home/joe/storage/cascade-live/work-grammar/relation.json")
+(defconst mojira-session-benefits--registry-file
+  "/home/joe/code/futon4/holes/missions/M-formal-cascade-live/registry-ledger-v1.jsonl")
+
+(defun mojira-session-benefits--capability (clock)
+  "Return the capability id named by CLOCK's registry room endpoint."
+  (let ((endpoint (alist-get 'room-endpoint (alist-get 'hazel-room-binding clock))))
+    (when (and (stringp endpoint)
+               (string-match "\\`room/capability-\\(.+\\)\\'" endpoint))
+      (upcase (match-string 1 endpoint)))))
+
+(defun mojira-session-benefits--file-button (label file)
+  (insert-text-button label 'face 'link 'follow-link t 'file file
+                      'action (lambda (button)
+                                (find-file-other-window (button-get button 'file)))))
+
+(defun mojira-session-benefits-correction ()
+  "Open a review packet for the current mission's missing benefit path."
+  (interactive)
+  (let* ((clock mojira-session-benefits--clock)
+         (mission (alist-get 'mission-id clock))
+         (binding (alist-get 'hazel-room-binding clock))
+         (capability (mojira-session-benefits--capability clock))
+         (basis (alist-get 'admission-basis binding))
+         (buffer (get-buffer-create "*※ s b correction*")))
+    (with-current-buffer buffer
+      (special-mode)
+      (let ((inhibit-read-only t))
+        (erase-buffer)
+        (insert (format "Benefit-path correction · %s\n\n" (or mission "no mission")))
+        (if (not (and mission capability basis))
+            (insert "No correction can be prepared: the clock lacks a registry-authorized capability binding.\n")
+          (insert (format "WANT  %s appears in missions-reach-benefits.\n" mission))
+          (insert (format "HAVE  %s admits it to %s (%s).\n" basis capability
+                          (or (alist-get 'futon-address binding) "no F-number")))
+          (insert "\nDISCHARGE (both writes are required; neither is an attestation of realised benefit):\n")
+          (insert "1. Add the reviewed item→capability edge to the certificate population source.\n")
+          (insert "2. Materialise the same edge as cascade/builds in Arxana.\n")
+          (insert "3. Reset the certificate cache and confirm this mission reaches the capability's population.\n\n")
+          (insert "Population-source edge\n")
+          (insert (format "[\"item:%s\", \"builds\", \"capability:%s\",\n {\"source\": \"%s\"}]\n\n"
+                          mission capability basis))
+          (insert "Arxana loader row\n")
+          (insert (format "{:item %S :capability %S :source %S}\n\n"
+                          mission capability basis))
+          (insert "Open authority: ")
+          (mojira-session-benefits--file-button "relation.json" mojira-session-benefits--relation-file)
+          (insert "\nOpen admission evidence: ")
+          (mojira-session-benefits--file-button "registry ledger" mojira-session-benefits--registry-file)
+          (insert "\n\nThis packet does not write either authority. A reviewed loader input is the admission boundary.\n"))
+        (goto-char (point-min))))
+    (display-buffer-in-side-window buffer '((side . right) (window-width . 0.42)))))
+
 (defun mojira-session-benefits--item (mission)
   "Find MISSION in the current benefit certificate."
   (seq-find (lambda (item) (equal mission (alist-get 'item/id item)))
@@ -29,7 +83,7 @@
     (insert (format "※ s b · %s · %s\n\n"
                     (or mojira-session-benefits--session "no session")
                     (or mojira-session-benefits--agent "no agent")))
-    (insert "g refresh · q quit\n\n")
+    (insert "g refresh · c correction route · q quit\n\n")
     (cond
      ((null mojira-session-benefits--clock) (insert "Loading session clock…\n"))
      ((alist-get 'error mojira-session-benefits--clock)
@@ -45,7 +99,9 @@
        ((not item)
         (insert (format "Benefits  not reached by certificate (%s)\n\n"
                         (or status "unknown status")))
-        (insert "The room assignment is real, but this certificate contains no\nbenefit path for the mission. Admission is not benefit attestation.\n"))
+        (insert (if (mojira-session-benefits--capability mojira-session-benefits--clock)
+                    "Cause     missing from certificate population/store projection\n\nPress c for the evidence-bearing correction route.\n"
+                  "The room assignment is real, but this certificate contains no\nbenefit path for the mission. Admission is not benefit attestation.\n")))
        (t
         (insert (format "Benefits  %s (%s)\n"
                         (string-join (or (alist-get 'benefits item) '("none")) ", ")
@@ -99,6 +155,7 @@
   (let ((map (make-sparse-keymap)))
     (set-keymap-parent map special-mode-map)
     (define-key map (kbd "g") #'mojira-session-benefits-refresh)
+    (define-key map (kbd "c") #'mojira-session-benefits-correction)
     (define-key map (kbd "q") #'quit-window)
     map))
 

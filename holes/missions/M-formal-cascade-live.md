@@ -1792,6 +1792,7 @@ graph LR
 | `admission-refusals` | `mission-room-admission-report-v1` refusal rows | operator/reviewer | Missing, non-`HOLDS`, non-capability, and ambiguous classifications. |
 | `work-item-room` | `cascade-live/v1/work-item→room` | substrate-2 and Agency clocks | The unique registry-authorized F-number for an admitted work item. |
 | `session-benefit-view` | Emacs side-window projection (`※ s b`) | operator | Joins session, clocked mission, room, and certified benefit paths without treating room admission as benefit evidence. |
+| `benefit-correction-packet` | typed `WANT/HAVE/DISCHARGE` review view (`※ s b`, then `c`) | operator/reviewer and Cascade loader | Names the population-source and Arxana `cascade/builds` writes required to project a registry-admitted mission into the certificate. It performs neither write itself. |
 
 Composition constraint: the compiler is specified here, implemented by
 `mission_room_admission.py`, tested by `test_mission_room_admission.py`, and
@@ -1802,6 +1803,11 @@ explicitly refused; no classification may silently become a room assignment.
 The session view is implemented by `dev/mojira-session-benefits.el`, tested by
 `test/mojira-session-benefits-test.el`, and consumes the live clock and benefit
 certificate as separate typed inputs.
+When a registry-bound mission is absent from the certificate, the correction
+packet is implemented by `mojira-session-benefits-correction` and tested against
+the live clock-binding shape. Its composition constraint is deliberate: the UI
+may prepare the exact two-source review packet, but only a reviewed Cascade
+loader input may mutate the certificate population and Arxana graph.
 
 ## Questions carried forward
 
