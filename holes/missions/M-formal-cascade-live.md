@@ -1744,6 +1744,27 @@ The mission closed with the working-model milestone passing and:
    and governance unknowns are retained with their actual evidence standings;
    mission closure does not require resolving them by assertion.
 
+## Spatial-address interface (2026-12-16)
+
+The append-only registry now assigns room coordinates with
+`spatial-address-assigned` events.  An assignment is accepted only for a room
+already contained in its named hall; its `F <hall>.<room>` coordinate is
+immutable and unique.  `registry_substrate_bridge.py` projects those witnessed
+assignments into substrate-2, and the Agency clock resolver consumes only
+bindings whose address source is `cascade-live-registry`.  Cascade Live renders
+the same address from the same ledger event.
+
+- WANT: admit `E-pattern-monkey` to a numbered room. HAVE: an open Hazel room,
+  an excursion-to-room substrate relation, and no benefit/admission decision.
+  DISCHARGE: record the benefit and admissibility analysis, append the hall
+  containment and spatial assignment, then project it through the bridge.
+- WANT: show the registry room for `M-autoclock-in`. HAVE: a completed mission,
+  a second-reading `HOLDS` association to capability K5, and an argued B01
+  benefit relation. K5 is not presently a room in the authoritative registry.
+  DISCHARGE: decide whether capability K5 is itself a room or name an existing
+  registered room that offers this mission; append that reviewed relation and
+  let the bridge publish its address.
+
 ## Questions carried forward
 
 1. Who may propose, revise, admit, archive, or reopen a room, and is that best
