@@ -82,6 +82,12 @@ The model is not a claim that the live surface or dispatcher already conforms.
 It specifies the facts the surface validator and dispatch boundary must later
 read and refuse.
 
+The first production read is recorded in
+`admission-surface-validation-2026-12-17.json`.  Against the byte-pinned public
+authority, the validator reports `not-projecting-admission-semantics`: neither
+the `admission_evidence` nor `checkout_observations` port exists yet.  This is
+not treated as an empty conforming trace.
+
 ## Deferred autoclock-in correspondence
 
 `futon3c/holes/missions/M-autoclock-in.md` already governs exact target

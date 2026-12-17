@@ -212,6 +212,8 @@ stronger proof.
 | `task-events` | append-only `CascadeTaskEvent/v1` stream | Agency, git, checkers, reviewers, and runtime observers | leases, artifacts, checks, reviews, dependency changes, and observations |
 | `wm-build-certificate` | `AlignedBuildCertificate/v1` plus `AlignedBuildResidualSnapshot/v1` | aligned WM build verifier | pinned alignment result and declared residual for the WM task |
 | `selection-roster` | finite versioned set of evidenced pattern cascades | Cascade Live history and reviewed pattern library | task-selection policies eligible for outer-loop scoring |
+| `admission-evidence` | `CascadeAdmissionEvidence/v1` | co-admission constructor plus independent reviewer | named hole and benefit witnesses, source pins, author, reviewer, and admission identity |
+| `checkout-observations` | `CascadeCheckoutObservation/v1` | Agency clock lineage; later the upgraded autoclock-in path | mutating checkout identity joined to mission and admission evidence ID |
 
 #### Output ports
 
@@ -220,6 +222,7 @@ stronger proof.
 | `task-state-certificate` | `CascadeTaskStateCertificate/v1` | Cascade Live renderer and dispatch guard | derived task state, evidence boundary, violations, freshness, and residuals |
 | `dispatch-decision` | `CascadeDispatchDecision/v1` | Agency dispatcher | allow/refuse with the selected task, policy, active leases, and reasons |
 | `selection-observation` | `CascadeSelectionObservation/v1` | later outer-loop learning | selected policy, selected task, circumstances, enactment, and observed result |
+| `admission-surface-validation` | `CascadeAdmissionSurfaceValidation/v1` | Cascade Live renderer and dispatch correspondence gate | typed absent ports or invariant violations against the pinned published authority |
 
 #### Composition constraint
 

@@ -1,0 +1,16 @@
+{
+  "schema": "cascade-live/admission-surface-validation-v1",
+  "source": {
+    "path": "/var/www/zone.hyperreal.enterprises/wip/cascade-live-authority.json",
+    "sha256": "7333ca88c38bd7e816a18535a3dee5d6c576ef843d28ae25e8f1239345179a6a",
+    "schema": "futon.cascade-live/public-authority-projection-v1"
+  },
+  "status": "not-projecting-admission-semantics",
+  "findings": [
+    {"finding": "surface-port-absent", "port": "admission_evidence"},
+    {"finding": "surface-port-absent", "port": "checkout_observations"}
+  ],
+  "violations": null,
+  "counts": {"admissions": null, "checkouts": null},
+  "interpretation": "The published authority does not yet expose the two ports required to test admission/runtime correspondence. Absence is not a conforming empty trace."
+}
