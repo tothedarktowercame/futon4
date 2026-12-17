@@ -51,6 +51,19 @@ through that constructor.  Closing that correspondence requires:
 4. a planted checkout that bypasses either witness and is refused by the real
    dispatch boundary.
 
+## Co-tool for constructing the witnesses
+
+`co_admission.py` complements the refusal law.  An agent supplies a mission,
+a named access hole, and a benefit statement containing its beneficiary,
+gain, mechanism, epistemic standing, and byte-pinned sources.  The tool checks
+the pins and constructs the two relation proposals plus a stable evidence ID.
+It returns `ready-for-independent-review`, never `admitted`: a second act must
+review and install the relations in the authoritative graph.
+
+Missing mechanism, missing fields, changed source bytes, and unknown standing
+are typed refusals.  The output explicitly withholds claims of realised
+benefit, established magnitude, completed harm review, and approved admission.
+
 Nor does `servesBenefit` say that a benefit occurred.  It is an admission
 alignment relation; empirical standing, magnitude, affected parties, harms,
 and causal attribution remain separate evidence.
