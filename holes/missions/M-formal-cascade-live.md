@@ -68,6 +68,15 @@ mutating lease. The independent public smoke test, outside page verifier, and
 five-move Playwright walkthrough pass. Empirical benefit, probability, affected-
 party, governance, and War Machine conformance standings remain honestly open.
 
+**Semantic extension, 2026-12-17:** The first abstract admission kernel is
+proved in `mathlib4/DarkTower/CascadeLive/Admission.lean` and described in
+`holes/missions/M-formal-cascade-live/cascade-live-semantics-v0.md`.  An
+admission constructively retains both a named hole-to-mission witness and a
+named mission-to-benefit witness; Lean proves that a mission lacking either
+relation cannot be admitted.  This does not reopen the completed working-model
+milestone.  Correspondence between the formal constructor and every live
+mutating checkout is the next, explicitly open, semantic obligation.
+
 ## HEAD
 
 ### Operator-voice anchor

@@ -1,0 +1,56 @@
+# Cascade Live semantics v0 — admission through holes and benefits
+
+**Standing:** proved abstract kernel; runtime correspondence open.  
+**Lean authority:** `mathlib4/DarkTower/CascadeLive/Admission.lean`
+
+## Vocabulary
+
+The first semantic slice has three entity types and two typed relations:
+
+| Entity/relation | Meaning |
+|---|---|
+| `Mission` | a governed unit of work that may be admitted |
+| `Hole` | a named access point expressing missing or requested work |
+| `Benefit` | a named state or capability the mission is proposed to serve |
+| `throughHole : Hole → Mission → Prop` | this hole is an access path to this mission |
+| `servesBenefit : Mission → Benefit → Prop` | this mission is linked to this benefit |
+
+`AdmissionEvidence graph mission` is constructible only with witnesses for
+both relations.  `Admission graph` retains that evidence rather than reducing
+the decision to a Boolean label.
+
+## Proved laws
+
+1. `admitted_through_hole`: every admitted mission has a named access hole.
+2. `admitted_serves_benefit`: every admitted mission has a named benefit.
+3. `no_admission_without_hole`: if no hole reaches a mission, no admission
+   evidence for it can exist.
+4. `no_admission_without_benefit`: if a mission serves no benefit, no
+   admission evidence for it can exist.
+
+The Lean file includes one admissible finite example and an orphan mission
+rejected independently by each missing relation.  These are falsifiers for
+accidentally weakening either requirement.
+
+## Deliberate scope
+
+The laws quantify over **admitted missions**, not every mission document in
+the repositories.  Discovery, incident response, and specification repair can
+exist before ordinary admission, as already stated by
+`minimum-operating-contract-v1.edn`; they require typed modes rather than a
+fictional benefit link.
+
+This kernel proves a property of the formal constructor.  It does not yet
+prove that every mutating Agency checkout or Cascade Live admission passes
+through that constructor.  Closing that correspondence requires:
+
+1. a canonical mapping from live hole, mission, and benefit identifiers into
+   the formal graph;
+2. a dispatch receipt that retains the hole and benefit witnesses;
+3. a checker showing every admitted mutating lease has such a receipt; and
+4. a planted checkout that bypasses either witness and is refused by the real
+   dispatch boundary.
+
+Nor does `servesBenefit` say that a benefit occurred.  It is an admission
+alignment relation; empirical standing, magnitude, affected parties, harms,
+and causal attribution remain separate evidence.
