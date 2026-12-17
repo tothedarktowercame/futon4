@@ -77,6 +77,17 @@ relation cannot be admitted.  This does not reopen the completed working-model
 milestone.  Correspondence between the formal constructor and every live
 mutating checkout is the next, explicitly open, semantic obligation.
 
+**Admission trace VERIFY, 2026-12-17:**
+`futon3c.logic.cascade-live-admission-invariants` now states that
+correspondence as an offline core.logic/pldb design: admission retains hole,
+benefit and source-pin evidence; independent review precedes admission; the
+surface exposes the admitted evidence ID; and a mutating checkout names that
+same admission.  A conforming trace is clean and six isolated adversarial
+traces are caught.  This is a verified design, not live-harness conformance.
+Future work must also improve `futon3c/holes/missions/M-autoclock-in.md` so an
+automatic clock promotion can retain and expose the admission evidence ID.
+That autoclock-in change is deliberately not part of this VERIFY slice.
+
 ## HEAD
 
 ### Operator-voice anchor

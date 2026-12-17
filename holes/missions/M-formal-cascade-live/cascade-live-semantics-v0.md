@@ -67,3 +67,28 @@ benefit, established magnitude, completed harm review, and approved admission.
 Nor does `servesBenefit` say that a benefit occurred.  It is an admission
 alignment relation; empirical standing, magnitude, affected parties, harms,
 and causal attribution remain separate evidence.
+
+## Offline surface and checkout model
+
+`futon3c.logic.cascade-live-admission-invariants` verifies the next design
+slice over an abstract pldb trace before the live harness is changed.  Its
+conforming trace constructs and reviews an admission, projects the same
+admission onto the Cascade Live surface, and then opens a matching mutating
+checkout.  Six isolated plants remove or corrupt, respectively: the hole
+witness, benefit witness, source pins, independent review, surface projection,
+and checkout/admission correspondence.
+
+The model is not a claim that the live surface or dispatcher already conforms.
+It specifies the facts the surface validator and dispatch boundary must later
+read and refuse.
+
+## Deferred autoclock-in correspondence
+
+`futon3c/holes/missions/M-autoclock-in.md` already governs exact target
+resolution, single-active clocking, provenance, and override behavior.  A
+later upgrade should make its promotion witness coherent with this admission
+model: an auto-clocked mutating mission should carry the admitted evidence ID,
+and Cascade Live should be able to trace that ID back to its hole, benefit,
+source pins, and independent review.  This is deferred; the present slice does
+not alter autoclock-in or claim that ordinary mission mention constitutes
+admission.
