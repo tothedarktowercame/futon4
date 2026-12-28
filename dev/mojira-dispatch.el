@@ -447,5 +447,20 @@ possible next characters."
 (global-set-key (kbd "<f9>") #'mojira-dispatch)
 (global-set-key (kbd "※") #'mojira-dispatch)
 
+;; Hyper is the ※ key (Joe, 2026-12-28: "I don't actually have a key called any key").
+;; H-<char> opens ※ with <char> already typed, so H-c 9 is ※ c 9 and H-p acts at once.
+;; The character goes in as a typed event, so the prompt's own completion and spacing
+;; (`mojira--maybe-exit') handle it exactly as if it had been typed after <f9>.  The
+;; spoken form is "lizard ..." (voxterm/voxterm-commands.el).
+(defun mojira-dispatch-hyper ()
+  "Open the ※ prompt with the key pressed with Hyper already typed."
+  (interactive)
+  (let ((char (logand last-command-event (1- (ash 1 22)))))
+    (setq unread-command-events (list char))
+    (call-interactively #'mojira-dispatch)))
+
+(dolist (char (string-to-list "0123456789abcdefghijklmnopqrstuvwxyz?"))
+  (global-set-key (kbd (format "H-%c" char)) #'mojira-dispatch-hyper))
+
 (provide 'mojira-dispatch)
 ;;; mojira-dispatch.el ends here
