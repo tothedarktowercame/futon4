@@ -65,11 +65,12 @@ The mission file (`M-<name>.md`) begins no later than `HEAD`; if `HEAD`
 is skipped, IDENTIFY is the first required authored section. Everything
 else accretes onto that file.
 
-**Exit criterion:** A judge who did not write the proposal has read it and
-agrees the gap is real and the scope is right, citing the lines the
-judgment rests on. The judge may be an agent: the operator's permission is
-given in advance and the mission does not return to the operator for this
-exit (operator, 2026-12-21 and 2026-12-29).
+**Exit criterion:** The gap is stated so that it can be checked (what exists
+and what is missing, each with a cited location), the scope is stated, and
+the mission has a benefit reading: who benefits from completing it, or from
+attempting it. Whoever wrote the proposal may record this exit; it does not
+return to the operator and needs no second reviewer (operator, 2026-12-21
+and 2026-12-29).
 
 #### Born-ready mission creation
 
