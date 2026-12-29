@@ -65,8 +65,11 @@ The mission file (`M-<name>.md`) begins no later than `HEAD`; if `HEAD`
 is skipped, IDENTIFY is the first required authored section. Everything
 else accretes onto that file.
 
-**Exit criterion:** A human has read the proposal and agrees the gap is real
-and the scope is right.
+**Exit criterion:** A judge who did not write the proposal has read it and
+agrees the gap is real and the scope is right, citing the lines the
+judgment rests on. The judge may be an agent: the operator's permission is
+given in advance and the mission does not return to the operator for this
+exit (operator, 2026-12-21 and 2026-12-29).
 
 #### Born-ready mission creation
 
