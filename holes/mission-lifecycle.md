@@ -68,9 +68,10 @@ else accretes onto that file.
 **Exit criterion:** The gap is stated so that it can be checked (what exists
 and what is missing, each with a cited location), the scope is stated, and
 the mission has a benefit reading: who benefits from completing it, or from
-attempting it. Whoever wrote the proposal may record this exit; it does not
-return to the operator and needs no second reviewer (operator, 2026-12-21
-and 2026-12-29).
+attempting it. Writing the gap down does not exit the phase. The exit is a separate
+act: whoever takes the mission on into MAP records it, and by taking it on
+agrees that the gap exists. It does not return to the operator (operator,
+2026-12-21 and 2026-12-29).
 
 #### Born-ready mission creation
 
