@@ -1,6 +1,6 @@
 # M-implementation-reconsidered — ways of working as programs: chains, rules, and the record of what happened
 
-**Status:** IDENTIFY (opened 2026-11-22 by claude-5, at Joe's request).
+**Status:** OPEN — IDENTIFY (opened 2026-11-22 by claude-5, at Joe's request).
 **Owner:** Joe (operator); claude-5 drafting.
 **Repos:** `futon4` (this mission; the grid it grows from,
 `holes/labs/M-arxana-incubator/GRID-peeragogy-problems-x-futon.md`), `futon7` (the

@@ -1,7 +1,7 @@
 # M-formal-cascade-live — evidence-derived development state
 
 **Date:** 2026-12-15  
-**Status:** COMPLETE — the
+**Status:** CLOSED — COMPLETE — the
 authoritative bootstrap fixture, 14 criterion checks, adversarial plants, and
 inspectable projection pass. The authority packet is durable, the public
 producer and admission boundary have executable checks, specification history

@@ -1,6 +1,6 @@
 # M-file-change-hygiene — make changed files drive bounded upkeep
 
-**Status:** INSTANTIATE — VERIFY preregistration accepted (2026-11-05)
+**Status:** OPEN — INSTANTIATE — VERIFY preregistration accepted (2026-11-05)
 
 Chartered from Joe's observation that Inbox Zero, warrant currentness, and
 Giraffe task refresh share a `file changed` observation, followed by his ruling

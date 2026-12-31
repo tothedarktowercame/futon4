@@ -1,6 +1,6 @@
 # M-arxana-demos — from walkthroughs to live Arxana documents
 
-**Status:** IDENTIFY (opened 2026-12-11 from Joe’s review of the public walkthrough)
+**Status:** OPEN — IDENTIFY (opened 2026-12-11 from Joe’s review of the public walkthrough)
 
 **Owner:** Joe (operator); technical driver to be assigned
 

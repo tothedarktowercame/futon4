@@ -1,4 +1,4 @@
-**Status:** IDENTIFY (2026-05-05, draft 1)
+**Status:** OPEN — IDENTIFY (2026-05-05, draft 1)
 
 # M-or-training-as-learning-system
 

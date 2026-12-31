@@ -1,6 +1,6 @@
 # M-arxana-together-apart — editing one Arxana document without a hub
 
-**Status:** NOTED 2026-11-20, not started. Joe, 2026-11-20: "make the server-centred
+**Status:** OPEN — NOTED 2026-11-20, not started. Joe, 2026-11-20: "make the server-centred
 version and see it working. Then later (if we want) make a peer sync version as a new
 research project"; and, of this file, "not to action it just to note it for later".
 Written by fable-1 while the research for M-arxana-together was fresh.

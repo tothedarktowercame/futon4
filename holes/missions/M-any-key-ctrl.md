@@ -1,6 +1,6 @@
 # M-any-key-ctrl — CTRL moves behind ※, so that any item is a few keys away
 
-**Status:** IDENTIFY (opened 2026-11-21 by claude-5, from Joe's turns that night).
+**Status:** OPEN — IDENTIFY (opened 2026-11-21 by claude-5, from Joe's turns that night).
 **Owner:** Joe (operator); claude-5 drafting. Builds go to Codex seats and are reviewed.
 **Repos:** `futon4` (this mission; the ※ prompt `dev/mojira-dispatch.el`, codes
 `dev/mojira-codes.json`, views `dev/mojira-*.el`), `futon3c` (the endpoints under
