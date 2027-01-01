@@ -162,7 +162,8 @@ Replaced from the shared table when it can be read.")
         (if dir (dired dir) (user-error "%s has no %s" root (car spec)))))))
 
 (defvar mojira-agent-kinds '(("c" . "claude") ("x" . "codex") ("z" . "zai") ("k" . "kimi"))
-  "Agent shortcode letter -> agent kind; REPL buffers are named *KIND-repl:KIND-N*.
+  "Agent shortcode letter -> agent kind.
+REPL buffers are named *KIND-N* (*KIND-repl:KIND-N* before 2027).
 Replaced from the shared table when it can be read.")
 
 (defun mojira--agents ()
@@ -173,7 +174,8 @@ buffer, as `buffer-list' orders them."
     (dolist (b (buffer-list))
       (let ((n (buffer-name b)))
         (dolist (k mojira-agent-kinds)
-          (when (string-match (format "\\`\\*%s-repl:%s-\\([0-9]+\\)\\*\\'" (cdr k) (cdr k)) n)
+          ;; *claude-9* since 2027-01-01; *claude-repl:claude-9* before.
+          (when (string-match (format "\\`\\*\\(?:%s-repl:\\)?%s-\\([0-9]+\\)\\*\\'" (cdr k) (cdr k)) n)
             (push (cons (concat (car k) " " (match-string 1 n)) n) out)
             (when (and (not (eq b (current-buffer))) (not (assoc (car k) last)))
               (push (cons (car k) n) last))))))
